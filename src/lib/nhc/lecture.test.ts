@@ -8,10 +8,8 @@ const fluxEnCache = vi.fn();
 const watchesEnCache = vi.fn();
 const positionsEnCache = vi.fn();
 vi.mock("./cache", () => ({ fluxEnCache, positionsEnCache, watchesEnCache }));
-const baseLecture = { query: vi.fn() };
-vi.mock("@/lib/db/pool", () => ({ connexion: () => baseLecture }));
-const lireDerniereLecture = vi.fn();
-vi.mock("@/lib/db/dernieresLectures", () => ({ lireDerniereLecture }));
+const derniereLectureEnCache = vi.fn();
+vi.mock("@/lib/db/secoursEnCache", () => ({ derniereLectureEnCache }));
 
 const { alertesNhc, fluxNhc, fluxNhcEnDirect, positionsNhc, positionsNhcEnDirect } = await import("./lecture");
 
@@ -26,7 +24,7 @@ describe("fluxNhc : point d'entrée unique des pages vers le flux CurrentStorms"
   afterEach(() => {
     fluxEnCache.mockReset();
     watchesEnCache.mockReset();
-    lireDerniereLecture.mockReset();
+    derniereLectureEnCache.mockReset();
     fetchSimule.mockReset();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
@@ -35,21 +33,21 @@ describe("fluxNhc : point d'entrée unique des pages vers le flux CurrentStorms"
   it("rend la dernière lecture réussie, gardée en base, quand le NHC ne répond pas (US-11)", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     fluxEnCache.mockRejectedValue(new Error("HTTP 503"));
-    lireDerniereLecture.mockResolvedValue({ contenu: actifs, luLe: "2026-09-10T12:00:00.000Z" });
+    derniereLectureEnCache.mockResolvedValue({ contenu: actifs, luLe: "2026-09-10T12:00:00.000Z" });
 
     const flux = await fluxNhc(null, maintenant);
 
-    expect(lireDerniereLecture).toHaveBeenCalledWith(baseLecture, "nhc-systemes");
+    expect(derniereLectureEnCache).toHaveBeenCalledWith("nhc-systemes");
     expect(flux).toMatchObject({ etat: "ok", luLe: "2026-09-10T12:00:00.000Z", echecLe: "2026-09-10T16:00:00.000Z" });
   });
 
   it("en direct (vérification des alertes), ne rend jamais une lecture ancienne", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     fluxEnCache.mockRejectedValue(new Error("HTTP 503"));
-    lireDerniereLecture.mockResolvedValue({ contenu: actifs, luLe: "2026-09-10T12:00:00.000Z" });
+    derniereLectureEnCache.mockResolvedValue({ contenu: actifs, luLe: "2026-09-10T12:00:00.000Z" });
 
     expect(await fluxNhcEnDirect(null, maintenant)).toEqual({ etat: "indisponible", luLe: "2026-09-10T16:00:00.000Z" });
-    expect(lireDerniereLecture).not.toHaveBeenCalled();
+    expect(derniereLectureEnCache).not.toHaveBeenCalled();
   });
 
   it("lit le flux à travers le cache partagé, jamais directement", async () => {
@@ -122,11 +120,11 @@ describe("alertesNhc : watches/warnings d'une île, par le cache partagé ou la 
     vi.spyOn(console, "warn").mockImplementation(() => {});
     fluxEnCache.mockResolvedValue({ ...lireCurrentStorms(actifs), luLe: "2026-09-10T15:59:00.000Z" });
     watchesEnCache.mockRejectedValue(new Error("HTTP 503"));
-    lireDerniereLecture.mockResolvedValue({ contenu: { alertes: [] }, luLe: "2026-09-10T14:00:00.000Z" });
+    derniereLectureEnCache.mockResolvedValue({ contenu: { alertes: [] }, luLe: "2026-09-10T14:00:00.000Z" });
 
     const etat = await alertesNhc(null, DOMINIQUE, maintenant);
 
-    expect(lireDerniereLecture).toHaveBeenCalledWith(baseLecture, "alertes-nhc:dominique");
+    expect(derniereLectureEnCache).toHaveBeenCalledWith("alertes-nhc:dominique");
     expect(etat).toEqual({ etat: "ok", alertes: [], luLe: "2026-09-10T14:00:00.000Z", echecLe: "2026-09-10T16:00:00.000Z" });
   });
 });
@@ -157,7 +155,7 @@ describe("positionsNhc : positions prévues des systèmes actifs, par le cache p
   it("écarte un système dont la lecture en cache échoue, sans lever d'erreur", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     positionsEnCache.mockRejectedValue(new Error("HTTP 503"));
-    lireDerniereLecture.mockResolvedValue(null);
+    derniereLectureEnCache.mockResolvedValue(null);
 
     expect(await positionsNhc(null, systemes)).toEqual({});
   });
@@ -169,21 +167,21 @@ describe("positionsNhc : positions prévues des systèmes actifs, par le cache p
       if (emplacement === "AT1") throw new Error("HTTP 503");
       return null;
     });
-    lireDerniereLecture.mockResolvedValue({ contenu: gardees, luLe: "2026-09-10T10:00:00.000Z" });
+    derniereLectureEnCache.mockResolvedValue({ contenu: gardees, luLe: "2026-09-10T10:00:00.000Z" });
 
     const lues = await positionsNhc(null, systemes, maintenant);
 
-    expect(lireDerniereLecture).toHaveBeenCalledWith(baseLecture, "positions:al112026");
+    expect(derniereLectureEnCache).toHaveBeenCalledWith("positions:al112026");
     expect(lues).toEqual({ al112026: { ...gardees, luLe: "2026-09-10T10:00:00.000Z", echecLe: "2026-09-10T16:00:00.000Z" } });
   });
 
   it("en direct (vérification des alertes), ne rend jamais des positions anciennes", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     positionsEnCache.mockRejectedValue(new Error("HTTP 503"));
-    lireDerniereLecture.mockReset();
+    derniereLectureEnCache.mockReset();
 
     expect(await positionsNhcEnDirect(null, systemes)).toEqual({});
-    expect(lireDerniereLecture).not.toHaveBeenCalled();
+    expect(derniereLectureEnCache).not.toHaveBeenCalled();
   });
 
   it("lit la fixture demandée sans toucher au cache ni au réseau", async () => {
