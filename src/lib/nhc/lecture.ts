@@ -2,8 +2,7 @@
 // si elle est demandée, sinon le cache partagé (une lecture du NHC par minute au plus).
 // Quand le NHC ne répond pas, les pages montrent la dernière lecture réussie, gardée en base (US-11).
 import "server-only";
-import { lireDerniereLecture } from "@/lib/db/dernieresLectures";
-import { connexion } from "@/lib/db/pool";
+import { derniereLectureEnCache } from "@/lib/db/secoursEnCache";
 import type { Emprise } from "@/lib/iles";
 import { type EtatAlertesNhc, chargerAlertesNhc } from "./alertes";
 import { fluxEnCache, positionsEnCache, watchesEnCache } from "./cache";
@@ -16,7 +15,7 @@ export async function fluxNhc(fixture: NomFixture | null, maintenant: () => Date
   return chargerSystemesActifs({
     lire: fluxEnCache,
     maintenant,
-    secours: () => lireDerniereLecture(connexion(), "nhc-systemes"),
+    secours: () => derniereLectureEnCache("nhc-systemes"),
   });
 }
 
@@ -41,7 +40,7 @@ export async function alertesNhc(
   const flux = await fluxNhc(fixture, maintenant);
   if (fixture) return chargerAlertesNhc(flux, emprise, watchesFixture(fixture));
   return chargerAlertesNhc(flux, emprise, watchesEnCache, {
-    secours: () => lireDerniereLecture(connexion(), `alertes-nhc:${slug}`),
+    secours: () => derniereLectureEnCache(`alertes-nhc:${slug}`),
     maintenant,
   });
 }
@@ -57,7 +56,7 @@ export async function positionsNhc(
 ): Promise<Record<string, PositionsPrevues>> {
   if (fixture) return positionsFixture(fixture);
   return chargerToutesPositions(systemes, positionsEnCache, {
-    secours: (id) => lireDerniereLecture(connexion(), `positions:${id}`),
+    secours: (id) => derniereLectureEnCache(`positions:${id}`),
     maintenant,
   });
 }

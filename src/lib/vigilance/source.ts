@@ -3,8 +3,7 @@
 import "server-only";
 import { cacheLife } from "next/cache";
 import { INTERVALLE_CONTROLE_VIGILANCE_S } from "@/lib/constantes";
-import { lireDerniereLecture } from "@/lib/db/dernieresLectures";
-import { connexion } from "@/lib/db/pool";
+import { derniereLectureEnCache } from "@/lib/db/secoursEnCache";
 import type { FichierVigilance } from "@/lib/iles";
 import { telechargerArchive, telechargerControle } from "./client";
 import { chargerVigilance, type EtatVigilance, lireBulletins, type Sources } from "./vigilance";
@@ -38,6 +37,6 @@ export const SOURCES_METEO_FRANCE: Sources = { controle: controleEnCache, bullet
  */
 export function vigilanceAffichee(fichier: FichierVigilance): Promise<EtatVigilance> {
   return chargerVigilance(fichier, SOURCES_METEO_FRANCE, {
-    secours: () => lireDerniereLecture(connexion(), `vigilance:${fichier}`),
+    secours: () => derniereLectureEnCache(`vigilance:${fichier}`),
   });
 }
