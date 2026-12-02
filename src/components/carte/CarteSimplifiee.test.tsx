@@ -1,0 +1,90 @@
+import { render, screen, within } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import type { Prevision } from "@/lib/nhc/previsions";
+import type { SystemeActif } from "@/lib/nhc/systemes";
+import { FournisseurLangue } from "@/components/langue/ContexteLangue";
+import { CarteSimplifiee } from "./CarteSimplifiee";
+
+const kyle: SystemeActif = {
+  id: "al112026",
+  emplacement: "AT1",
+  nom: "Kyle",
+  classification: "HU",
+  ventKt: 120,
+  pressionHpa: 948,
+  latitude: 16.8,
+  longitude: -58.2,
+  avis: { numero: "14", emisLe: "2026-09-10T15:00:00.000Z" },
+};
+
+const prevision: Prevision = {
+  avis: "14",
+  trajectoire: [
+    [
+      [-58.2, 16.8],
+      [-61, 17.5],
+      [-64, 18.4],
+    ],
+  ],
+  cone: [],
+};
+
+describe("CarteSimplifiee", () => {
+  it("se présente comme une image nommée, pour le lecteur d'écran", () => {
+    render(<CarteSimplifiee systemes={[kyle]} />);
+
+    expect(screen.getByRole("img", { name: "Carte simplifiée des systèmes actifs" })).toBeInTheDocument();
+  });
+
+  it("montre chaque système avec sa pastille et son nom", () => {
+    render(<CarteSimplifiee systemes={[kyle]} />);
+    const carte = screen.getByRole("img", { name: "Carte simplifiée des systèmes actifs" });
+
+    expect(within(carte).getByText("Kyle")).toBeInTheDocument();
+    // Pastille d'un ouragan de catégorie 4.
+    expect(within(carte).getByText("4")).toBeInTheDocument();
+  });
+
+  it("trace la trajectoire prévue de chaque système", () => {
+    const { container } = render(<CarteSimplifiee systemes={[kyle]} previsions={{ al112026: prevision }} />);
+
+    // Un halo puis le trait, comme sur la carte interactive.
+    const traces = container.querySelectorAll("polyline");
+    expect(traces).toHaveLength(2);
+    expect(traces[1].getAttribute("points")?.split(" ")).toHaveLength(3);
+  });
+
+  it("situe les îles du référentiel par un point et, quand la place le permet, leur nom", () => {
+    const { container } = render(<CarteSimplifiee systemes={[kyle]} />);
+
+    expect(container.querySelectorAll("circle")).toHaveLength(13);
+    expect(screen.getByText("Guadeloupe")).toBeInTheDocument();
+    expect(screen.getByText("Cuba")).toBeInTheDocument();
+  });
+
+  it("place un système et une île à des positions cohérentes (l'est à droite, le nord en haut)", () => {
+    const { container } = render(<CarteSimplifiee systemes={[kyle]} />);
+    const marqueur = screen.getByText("Kyle").closest<HTMLElement>("[data-systeme]")!;
+    const cercles = [...container.querySelectorAll("circle")];
+    // Les îles sont dessinées dans l'ordre du référentiel : Guadeloupe d'abord, Trinité en 8e.
+    const [guadeloupe, trinite] = [cercles[0], cercles[7]].map((c) => ({
+      gauche: (Number(c.getAttribute("cx")) / 400) * 100,
+      haut: (Number(c.getAttribute("cy")) / 300) * 100,
+    }));
+
+    // Kyle (58,2° O, 16,8° N) est à l'est de la Guadeloupe (61,5° O) et au nord de Trinité (10,7° N).
+    expect(Number.parseFloat(marqueur.style.left)).toBeGreaterThan(guadeloupe.gauche);
+    expect(Number.parseFloat(marqueur.style.top)).toBeLessThan(trinite.haut);
+  });
+
+  it("en anglais, nomme la carte et les îles en anglais (US-10)", () => {
+    render(
+      <FournisseurLangue langue="en">
+        <CarteSimplifiee systemes={[kyle]} />
+      </FournisseurLangue>,
+    );
+
+    expect(screen.getByRole("img", { name: "Simplified map of active systems" })).toBeInTheDocument();
+    expect(screen.getByText("Jamaica")).toBeInTheDocument();
+  });
+});

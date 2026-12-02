@@ -341,6 +341,7 @@ Les tests et le code utilisent ces noms ; aucune valeur en dur ailleurs.
 | `INTERVALLE_CONTROLE_VIGILANCE_S` | 60 | Le fichier de contrôle de la vigilance Météo-France est relu chaque minute (US-11). |
 | `RETARD_MAX_JOURNAL_MIN` | 30 | Âge maximal du journal des lectures `dernieres_lectures`, toutes sources confondues (#164). Au-delà, la route publique `/api/sante` répond « en retard » (503, sans autre détail) et le surveillant GitHub Actions (`.github/workflows/surveillance.yml`, toutes les 15 minutes, indépendant de pg_cron) ouvre une issue, fermée au retour à la normale. Deux fois `INTERVALLE_MAX_LECTURE_NHC_MIN`, pour ne pas alerter sur une source lente ou un déploiement. |
 | `DUREE_APRES_PASSAGE_JOURS` | 7 (à confirmer) | Durée du mode « Après le passage » (US-22). Proposition, à valider avant de coder. |
+| `DELAI_CARTE_INTERACTIVE_S` | 8 | Délai laissé à la carte interactive pour se charger (US-14). Au-delà, ou dès que le téléphone signale l'économiseur de données ou une connexion 2G, la carte simplifiée en SVG la remplace. Choix produit du 2 décembre 2026. |
 
 Toutes les distances sont des distances orthodromiques (sur la sphère)
 entre le centre du système et le point de référence de l'île.
