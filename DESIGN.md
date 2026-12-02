@@ -139,7 +139,14 @@ https://claude.ai/artifact/DnRE5t57qgUzCwVyaztsjz (artboards Icone, LogoApp).
 - Cône et trajectoire tracés à partir des fichiers officiels du NHC.
 - Zone de surveillance (`RADIUS_WATCH_KM`) en cercle pointillé autour de
   l'île suivie.
-- Carte simplifiée en SVG en secours quand la connexion est trop faible.
+- Carte simplifiée en SVG en secours quand la connexion est trop faible
+  (US-14) : MapLibre en échec, pas prête après `DELAI_CARTE_INTERACTIVE_S`,
+  ou économiseur de données et 2G signalés par le téléphone (MapLibre n'est
+  alors pas téléchargée). Fond `--map-sea`, trajectoire prévue (trait
+  `--text` sur halo `--surface`), îles du référentiel en points nommés
+  (noms omis faute de place, jamais superposés), marqueurs des systèmes
+  identiques à ceux de la carte interactive. Pas de trait de côte. Une
+  phrase sous le dessin dit pourquoi la carte est simplifiée.
 
 ## Accessibilité
 - Vrais éléments interactifs (`button`, `a`, `input` avec `label`),
