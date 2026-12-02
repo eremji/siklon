@@ -5,7 +5,7 @@ import { formaterHeureAntilles } from "@/lib/nhc/fraicheur";
 import { descriptionSysteme } from "@/lib/nhc/systemes";
 import { ALERTE } from "@/lib/textes/alerte";
 import type { CodeAlerte } from "@/lib/nhc/watches";
-import { EnTeteIle } from "./BandeauVigilance";
+import { EnTeteIle, type NiveauTitre } from "./BandeauVigilance";
 
 // Couleurs des watches/warnings (DESIGN.md) : l'en-tête prend celle du type le plus grave.
 const COULEURS: Record<CodeAlerte, string> = {
@@ -52,12 +52,17 @@ function Echec({ etat, langue }: { etat: EtatAlertesNhc; langue: Langue }) {
 }
 
 /** Watches/warnings NHC d'une île sans vigilance Météo-France (US-06b). */
-export function AlertesNhc({ nomIle, etat, langue }: { nomIle: string; etat: EtatAlertesNhc; langue: Langue }) {
+export function AlertesNhc({ nomIle, etat, langue, titre }: {
+  nomIle: string;
+  etat: EtatAlertesNhc;
+  langue: Langue;
+  titre?: NiveauTitre;
+}) {
   const textes = ALERTE[langue].nhc;
   if (etat.etat === "indisponible") {
     return (
       <>
-        <EnTeteIle nomIle={nomIle}>
+        <EnTeteIle nomIle={nomIle} titre={titre}>
           <p className="text-3xl font-bold">{textes.indisponible}</p>
         </EnTeteIle>
         <Source langue={langue} />
@@ -69,7 +74,7 @@ export function AlertesNhc({ nomIle, etat, langue }: { nomIle: string; etat: Eta
   if (!plusGrave) {
     return (
       <>
-        <EnTeteIle nomIle={nomIle}>
+        <EnTeteIle nomIle={nomIle} titre={titre}>
           <p className="text-3xl font-bold">{textes.aucune}</p>
         </EnTeteIle>
         <Echec etat={etat} langue={langue} />
@@ -82,7 +87,7 @@ export function AlertesNhc({ nomIle, etat, langue }: { nomIle: string; etat: Eta
   const type = libelles(plusGrave.code, langue);
   return (
     <>
-      <EnTeteIle nomIle={nomIle} className={COULEURS[plusGrave.code]}>
+      <EnTeteIle nomIle={nomIle} className={COULEURS[plusGrave.code]} titre={titre}>
         <p className="text-3xl font-bold">{type.titre}</p>
         {type.origine && <p className="text-xl font-bold">{type.origine}</p>}
         <p className="text-base">{textes.definitions[plusGrave.code]}</p>

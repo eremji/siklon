@@ -17,14 +17,18 @@ const COULEURS: Record<Niveau, string> = {
   gris: "bg-vig-gris text-on-vig-fonce",
 };
 
-export function EnTeteIle({ nomIle, className = COULEURS.vert, children }: {
+/** Niveau du titre de l'en-tête : h1 sur la page de l'île, h2 sur l'accueil, sous le logo (US-14). */
+export type NiveauTitre = "h1" | "h2";
+
+export function EnTeteIle({ nomIle, className = COULEURS.vert, titre: Titre = "h1", children }: {
   nomIle: string;
   className?: string;
+  titre?: NiveauTitre;
   children?: ReactNode;
 }) {
   return (
     <header className={`flex flex-col gap-2 rounded-3xl p-6 ${className}`}>
-      <h1 className="text-3xl font-bold">{nomIle}</h1>
+      <Titre className="text-3xl font-bold">{nomIle}</Titre>
       {children}
     </header>
   );
@@ -49,17 +53,18 @@ function Source({ fichier, misAJour, langue }: { fichier: FichierVigilance; misA
   );
 }
 
-export function BandeauVigilance({ nomIle, fichier, etat, langue }: {
+export function BandeauVigilance({ nomIle, fichier, etat, langue, titre }: {
   nomIle: string;
   fichier: FichierVigilance;
   etat: EtatVigilance;
   langue: Langue;
+  titre?: NiveauTitre;
 }) {
   const textes = ALERTE[langue].vigilance;
   if (etat.etat === "indisponible") {
     return (
       <>
-        <EnTeteIle nomIle={nomIle}>
+        <EnTeteIle nomIle={nomIle} titre={titre}>
           <p className="text-3xl font-bold">{textes.indisponible}</p>
         </EnTeteIle>
         <Source fichier={fichier} langue={langue} />
@@ -72,7 +77,7 @@ export function BandeauVigilance({ nomIle, fichier, etat, langue }: {
   const origine = langue === "fr" ? null : infoNiveau(etat.niveau, "fr");
   return (
     <>
-      <EnTeteIle nomIle={nomIle} className={COULEURS[etat.niveau]}>
+      <EnTeteIle nomIle={nomIle} className={COULEURS[etat.niveau]} titre={titre}>
         <p className="text-5xl font-bold">{libelle}</p>
         <p className="text-xl font-bold">{consigne}</p>
         {origine && (

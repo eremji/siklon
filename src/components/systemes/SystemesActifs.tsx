@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { connection } from "next/server";
+import { ilesSuiviesCourantes } from "@/lib/accueil/ilesSuiviesCourantes";
 import { CarteSystemes } from "@/components/carte/CarteSystemes";
 import { langueDeLaPage } from "@/lib/langueDeLaPage";
 import { previsionEnCache } from "@/lib/nhc/cache";
@@ -15,11 +16,23 @@ export async function SystemesActifs() {
   const fixture = fixtureDemandee(process.env, (await cookies()).get(COOKIE_FIXTURE)?.value);
   const flux = await fluxNhc(fixture);
   const systemes = flux.etat === "ok" ? flux.systemes : [];
-  const previsions = fixture ? previsionsFixture(fixture) : await chargerPrevisions(systemes, previsionEnCache);
-  return (
+  const [previsions, ilesSuivies] = await Promise.all([
+    fixture ? previsionsFixture(fixture) : chargerPrevisions(systemes, previsionEnCache),
+    ilesSuiviesCourantes(),
+  ]);
+  const carte = flux.etat === "ok" && <CarteSystemes systemes={systemes} previsions={previsions} />;
+  const liste = <ListeSystemes langue={await langueDeLaPage()} flux={flux} previsions={previsions} />;
+  // US-14 : l'essentiel avant la carte. Un compte qui suit une île a déjà son résumé en haut de
+  // l'accueil ; pour un visiteur, l'essentiel est la liste des systèmes.
+  return ilesSuivies.length > 0 ? (
     <>
-      {flux.etat === "ok" && <CarteSystemes systemes={systemes} previsions={previsions} />}
-      <ListeSystemes langue={await langueDeLaPage()} flux={flux} previsions={previsions} />
+      {carte}
+      {liste}
+    </>
+  ) : (
+    <>
+      {liste}
+      {carte}
     </>
   );
 }

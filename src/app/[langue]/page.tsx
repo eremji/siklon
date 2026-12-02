@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { ResumesIlesSuivies } from "@/components/accueil/ResumesIlesSuivies";
 import { LogoSiklon } from "@/components/logo/LogoSiklon";
 import { SystemesActifs } from "@/components/systemes/SystemesActifs";
 import { MentionOfficielle } from "@/components/MentionOfficielle";
@@ -12,6 +13,10 @@ export default async function Home() {
       <h1>
         <LogoSiklon />
       </h1>
+      {/* US-14 : l'essentiel des îles suivies (vigilance, délai) avant la carte ; rien pour un visiteur. */}
+      <Suspense fallback={null}>
+        <ResumesIlesSuivies />
+      </Suspense>
       <section aria-labelledby="titre-systemes" className="flex flex-col gap-3">
         <h2 id="titre-systemes" className="text-xl font-bold">
           {accueil.titre}
