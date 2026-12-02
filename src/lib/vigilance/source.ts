@@ -5,6 +5,7 @@ import { cacheLife } from "next/cache";
 import { INTERVALLE_CONTROLE_VIGILANCE_S } from "@/lib/constantes";
 import { derniereLectureEnCache } from "@/lib/db/secoursEnCache";
 import type { FichierVigilance } from "@/lib/iles";
+import { issue, valeurOuRejet } from "@/lib/issue";
 import { telechargerArchive, telechargerControle } from "./client";
 import { chargerVigilance, type EtatVigilance, lireBulletins, type Sources } from "./vigilance";
 
@@ -15,18 +16,32 @@ export const DUREE_CACHE_CONTROLE = {
   expire: 5 * INTERVALLE_CONTROLE_VIGILANCE_S,
 };
 
-async function controleEnCache() {
+// Un échec est gardé aussi longtemps (#175) : quand Météo-France ne répond plus, les visites passent
+// tout de suite au secours au lieu d'attendre DELAI_MAX_MS chacune. Les appelants voient toujours un rejet.
+export async function issueControleEnCache() {
   "use cache: remote";
   cacheLife(DUREE_CACHE_CONTROLE);
-  return telechargerControle(process.env.METEOFRANCE_API_KEY);
+  return issue(() => telechargerControle(process.env.METEOFRANCE_API_KEY));
 }
 
 // Une entrée par checksum : l'archive n'est retéléchargée que quand il change.
-async function bulletinsEnCache(checksum: string) {
+// Une lecture réussie est gardée des jours, un échec une minute seulement : le checksum ne change pas
+// pendant une panne, un échec gardé des jours bloquerait cette archive jusqu'à son expiration.
+export async function issueBulletinsEnCache(checksum: string) {
   "use cache: remote";
-  cacheLife("days");
   void checksum; // clé de cache uniquement
-  return lireBulletins(await telechargerArchive(process.env.METEOFRANCE_API_KEY));
+  const lue = await issue(async () => lireBulletins(await telechargerArchive(process.env.METEOFRANCE_API_KEY)));
+  if (lue.ok) cacheLife("days");
+  else cacheLife(DUREE_CACHE_CONTROLE);
+  return lue;
+}
+
+async function controleEnCache() {
+  return valeurOuRejet(await issueControleEnCache());
+}
+
+async function bulletinsEnCache(checksum: string) {
+  return valeurOuRejet(await issueBulletinsEnCache(checksum));
 }
 
 export const SOURCES_METEO_FRANCE: Sources = { controle: controleEnCache, bulletins: bulletinsEnCache };
