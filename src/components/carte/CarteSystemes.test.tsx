@@ -198,13 +198,52 @@ describe("CarteSystemes", () => {
     expect(conteneur).toHaveAttribute("aria-busy", "false");
   });
 
-  it("renvoie vers la liste quand la carte interactive ne peut pas s'afficher", async () => {
+  it("affiche la carte simplifiée quand la carte interactive ne peut pas s'afficher (US-14)", async () => {
     espion.echoue = true;
     render(<CarteSystemes systemes={systemes} />);
 
     expect(await screen.findByRole("status")).toHaveTextContent(
-      "La carte interactive n'a pas pu s'afficher. La liste des systèmes reste à jour ci-dessous.",
+      "La carte interactive n'a pas pu s'afficher : voici une carte simplifiée. La liste des systèmes reste à jour ci-dessous.",
     );
+    const simplifiee = screen.getByRole("img", { name: "Carte simplifiée des systèmes actifs" });
+    expect(within(simplifiee).getByText("Kyle")).toBeInTheDocument();
+  });
+
+  it("remplace par la carte simplifiée une carte interactive encore en chargement après le délai (US-14)", async () => {
+    render(<CarteSystemes systemes={systemes} delaiMs={30} />);
+    await waitFor(() => expect(espion.options).toHaveLength(1));
+
+    expect(await screen.findByRole("img", { name: "Carte simplifiée des systèmes actifs" })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("voici une carte simplifiée");
+    // La carte interactive est libérée : elle ne remplacera pas le dessin plus tard.
+    expect(espion.retraits).toBe(1);
+    expect(screen.getByRole("region", { name: "Carte des systèmes actifs" }).querySelector("[aria-busy]")).toBeNull();
+  });
+
+  it("garde la carte interactive chargée avant le délai", async () => {
+    render(<CarteSystemes systemes={systemes} delaiMs={60} />);
+    await waitFor(() => expect(espion.surChargement).toHaveLength(1));
+    act(() => espion.surChargement[0]());
+
+    await new Promise((resolve) => setTimeout(resolve, 120));
+    expect(screen.queryByRole("img", { name: "Carte simplifiée des systèmes actifs" })).toBeNull();
+    expect(espion.retraits).toBe(0);
+  });
+
+  it("affiche d'emblée la carte simplifiée, sans télécharger MapLibre, sur une connexion économe (US-14)", async () => {
+    Object.defineProperty(navigator, "connection", { value: { saveData: true }, configurable: true });
+    try {
+      render(<CarteSystemes systemes={systemes} />);
+
+      expect(screen.getByRole("img", { name: "Carte simplifiée des systèmes actifs" })).toBeInTheDocument();
+      expect(screen.getByRole("status")).toHaveTextContent(
+        "Connexion lente ou économiseur de données : voici une carte simplifiée, plus légère.",
+      );
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(espion.options).toHaveLength(0);
+    } finally {
+      Reflect.deleteProperty(navigator, "connection");
+    }
   });
 
   it("en anglais, décrit la carte, ses commandes et ses marqueurs en anglais (US-10)", async () => {
@@ -226,7 +265,7 @@ describe("CarteSystemes", () => {
     });
   });
 
-  it("en anglais, renvoie vers la liste si la carte ne peut pas s'afficher", async () => {
+  it("en anglais, affiche la carte simplifiée si la carte interactive ne peut pas s'afficher", async () => {
     espion.echoue = true;
     render(
       <FournisseurLangue langue="en">
@@ -235,7 +274,8 @@ describe("CarteSystemes", () => {
     );
 
     expect(await screen.findByRole("status")).toHaveTextContent(
-      "The interactive map could not be displayed. The list of systems below is still up to date.",
+      "The interactive map could not be displayed, so here is a simplified map. The list of systems below is still up to date.",
     );
+    expect(screen.getByRole("img", { name: "Simplified map of active systems" })).toBeInTheDocument();
   });
 });

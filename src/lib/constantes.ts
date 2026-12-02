@@ -33,3 +33,6 @@ export const INTERVALLE_CONTROLE_VIGILANCE_S = 60;
 
 /** Âge maximal du journal des lectures (#164) ; au-delà, la vérification planifiée est tenue pour arrêtée. */
 export const RETARD_MAX_JOURNAL_MIN = 30;
+
+/** Délai laissé à la carte interactive pour se charger ; au-delà, la carte simplifiée la remplace (US-14). */
+export const DELAI_CARTE_INTERACTIVE_S = 8;

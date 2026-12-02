@@ -31,7 +31,9 @@ export const SYSTEMES = traductions(
       titre: "Carte interactive des systèmes actifs",
       credits: "Afficher ou masquer les crédits de la carte",
       signaler: "Signaler une erreur sur la carte",
-      echec: "La carte interactive n'a pas pu s'afficher. La liste des systèmes reste à jour ci-dessous.",
+      echec: "La carte interactive n'a pas pu s'afficher : voici une carte simplifiée. La liste des systèmes reste à jour ci-dessous.",
+      econome: "Connexion lente ou économiseur de données : voici une carte simplifiée, plus légère.",
+      simplifiee: "Carte simplifiée des systèmes actifs",
     },
     fiche: {
       titreOnglet: "Fiche d'un système actif · Siklon",
@@ -87,7 +89,9 @@ export const SYSTEMES = traductions(
       titre: "Interactive map of active systems",
       credits: "Show or hide map credits",
       signaler: "Report an error on the map",
-      echec: "The interactive map could not be displayed. The list of systems below is still up to date.",
+      echec: "The interactive map could not be displayed, so here is a simplified map. The list of systems below is still up to date.",
+      econome: "Slow connection or data saver: here is a lighter, simplified map.",
+      simplifiee: "Simplified map of active systems",
     },
     fiche: {
       titreOnglet: "Active system · Siklon",
