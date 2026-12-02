@@ -14,7 +14,7 @@ describe("Page de confidentialité", () => {
     expect((await generateMetadata()).title).toBe("Confidentialité · Siklon");
   });
 
-  it("dit que le compte est facultatif et liste les seules données qu'il contient", async () => {
+  it("dit que le compte est facultatif et liste les données qu'il contient", async () => {
     render(await Page());
     const section = screen.getByRole("region", { name: "Ce que Siklon collecte" });
     expect(section).toHaveTextContent(/sans compte/i);
@@ -22,8 +22,22 @@ describe("Page de confidentialité", () => {
     expect(section).toHaveTextContent(/langue/i);
     expect(section).toHaveTextContent(/îles que vous suivez/i);
     expect(section).toHaveTextContent(/jamais en clair/i);
+    expect(section).toHaveTextContent(/accord pour les alertes par e-mail/i);
+    expect(section).toHaveTextContent(/appareils abonnés aux alertes/i);
+    expect(section).toHaveTextContent(/sessions de connexion/i);
+    expect(section).toHaveTextContent(/réinitialisation du mot de passe, valable 1 heure/i);
+    expect(section).not.toHaveTextContent(/contient seulement/i);
     expect(section).toHaveTextContent(/aucune mesure d'audience/i);
     expect(section).toHaveTextContent("Cette langue change si vous changez de langue en bas de page en étant connecté.");
+  });
+
+  it("cite la checklist enregistrée et le journal des alertes envoyées", async () => {
+    render(await Page());
+    const section = screen.getByRole("region", { name: "Ce que Siklon collecte" });
+    expect(section).toHaveTextContent(/checklist de préparation : les éléments cochés ou masqués/i);
+    expect(section).toHaveTextContent(/ceux que vous ajoutez, avec le texte que vous écrivez/i);
+    expect(section).toHaveTextContent(/journal des alertes/i);
+    expect(section).toHaveTextContent(/deux fois la même/i);
   });
 
   it("explique ce que garde un appareil abonné aux alertes, et qui transmet ces alertes", async () => {
@@ -44,13 +58,32 @@ describe("Page de confidentialité", () => {
     expect(section).toHaveTextContent(/décochez/);
   });
 
-  it("annonce le cookie de session, déposé seulement à la connexion, et celui, temporaire, de Google", async () => {
+  it("annonce le cookie de langue, posé avec ou sans compte et gardé un an", async () => {
+    render(await Page());
+    const section = screen.getByRole("region", { name: "Cookies" });
+    expect(section).toHaveTextContent(/changez de langue avec le lien en bas de page, avec ou sans compte/i);
+    expect(section).toHaveTextContent("siklon-langue");
+    expect(section).toHaveTextContent(/pendant un an/);
+    expect(section).not.toHaveTextContent(/un cookie seulement si vous vous connectez/i);
+  });
+
+  it("annonce le cookie de session, déposé à la connexion, et celui, temporaire, de Google", async () => {
     render(await Page());
     const section = screen.getByRole("region", { name: "Cookies" });
     expect(section).toHaveTextContent(/si vous vous connectez/i);
     expect(section).toHaveTextContent(/7 jours/);
     expect(section).toHaveTextContent(/avec Google/);
     expect(section).toHaveTextContent(/quelques minutes/);
+  });
+
+  it("explique le mémo de la proposition d'écran d'accueil, gardé sur l'appareil seulement", async () => {
+    render(await Page());
+    const section = screen.getByRole("region", { name: "Stockage sur votre appareil" });
+    expect(section).toHaveTextContent(/iPhone et iPad, dans Safari/);
+    expect(section).toHaveTextContent(/première visite/);
+    expect(section).toHaveTextContent(/nombre de refus/);
+    expect(section).toHaveTextContent(/jamais envoyé/);
+    expect(section).toHaveTextContent(/effaciez les données du site/);
   });
 
   it("dit ce que Google reçoit et ce que Siklon garde d'une connexion avec Google", async () => {
@@ -71,11 +104,19 @@ describe("Page de confidentialité", () => {
     const section = screen.getByRole("region", { name: "Où et combien de temps" });
     expect(section).toHaveTextContent("Supabase");
     expect(section).toHaveTextContent(/Paris/);
-    expect(section).toHaveTextContent(/10 minutes/);
+    expect(section).toHaveTextContent(/journal des alertes est gardé jusqu'à la suppression du compte/);
     expect(within(section).getByRole("link", { name: /Supabase/ })).toHaveAttribute(
       "href",
       "https://supabase.com/privacy",
     );
+  });
+
+  it("ne promet pas que le compteur d'adresses IP disparaît dès la fin de son délai", async () => {
+    render(await Page());
+    const section = screen.getByRole("region", { name: "Où et combien de temps" });
+    expect(section).toHaveTextContent(/ce compteur sert pendant 10 minutes au plus/i);
+    expect(section).toHaveTextContent(/effacé ensuite, lors d'une autre tentative, donc parfois plus tard/);
+    expect(section).not.toHaveTextContent(/effacé au bout de/);
   });
 
   it("nomme le service qui envoie les emails du compte et ce qu'il reçoit", async () => {
@@ -108,7 +149,10 @@ describe("Page de confidentialité", () => {
     expect(section).toHaveTextContent(/immédiatement/i);
     expect(section).toHaveTextContent(/toutes ses données/i);
     expect(section).toHaveTextContent(/îles suivies/i);
-    expect(section).toHaveTextContent(/y compris chez Brevo/);
+    expect(section).toHaveTextContent(/checklist/);
+    expect(section).toHaveTextContent(/journal des alertes/);
+    expect(section).toHaveTextContent(/y compris chez Brevo, à qui Siklon demande d'effacer/);
+    expect(section).toHaveTextContent(/cookie de langue et le mémo gardés sur votre appareil restent/);
     expect(section).toHaveTextContent(/reconnecter avec Google/);
     expect(within(section).getByRole("link", { name: "page Compte" })).toHaveAttribute("href", "/fr/compte");
   });
@@ -129,7 +173,7 @@ describe("Page de confidentialité", () => {
 
   it("indique sa date de mise à jour", async () => {
     render(await Page());
-    expect(screen.getByText(/Mise à jour : 26 novembre 2026/)).toBeInTheDocument();
+    expect(screen.getByText(/Mise à jour : 2 décembre 2026/)).toBeInTheDocument();
   });
 });
 
@@ -151,7 +195,7 @@ describe("Page de confidentialité en anglais (US-10)", () => {
     });
   });
 
-  it("donne les dix sections en anglais", async () => {
+  it("donne toutes les sections en anglais", async () => {
     await rendre();
     expect(screen.getByRole("heading", { level: 1, name: "Privacy" })).toBeInTheDocument();
     for (const titre of [
@@ -160,6 +204,7 @@ describe("Page de confidentialité en anglais (US-10)", () => {
       "Email alerts",
       "Signing in with Google",
       "Cookies",
+      "Storage on your device",
       "Where and for how long",
       "Deleting your data",
       "Who sees your IP address",
@@ -177,11 +222,31 @@ describe("Page de confidentialité en anglais (US-10)", () => {
     expect(section).toHaveTextContent("This language changes if you switch language at the bottom of the page while signed in.");
   });
 
+  it("dit en anglais la checklist, le journal des alertes, le cookie de langue et le mémo de l'appareil", async () => {
+    await rendre();
+    const compte = screen.getByRole("region", { name: "What Siklon collects" });
+    expect(compte).toHaveTextContent("your preparation checklist: the items ticked or hidden");
+    expect(compte).toHaveTextContent("those you add, with the text you write");
+    expect(compte).toHaveTextContent("a log of the alerts");
+    expect(compte).toHaveTextContent("password reset link, valid for 1 hour");
+    expect(compte).not.toHaveTextContent("It only contains");
+    const cookies = screen.getByRole("region", { name: "Cookies" });
+    expect(cookies).toHaveTextContent("with or without an account");
+    expect(cookies).toHaveTextContent("siklon-langue");
+    expect(cookies).toHaveTextContent("for one year");
+    expect(cookies).not.toHaveTextContent("only sets a cookie if you sign in");
+    const appareil = screen.getByRole("region", { name: "Storage on your device" });
+    expect(appareil).toHaveTextContent("iPhone and iPad, in Safari");
+    expect(appareil).toHaveTextContent("never sent");
+    expect(screen.getByRole("region", { name: "Deleting your data" })).toHaveTextContent("checklist");
+    expect(screen.getByRole("region", { name: "Deleting your data" })).toHaveTextContent("alert log");
+  });
+
   it("garde les nombres calculés et les liens externes en version anglaise", async () => {
     await rendre();
     expect(screen.getByRole("region", { name: "Cookies" })).toHaveTextContent("for up to 7 days");
     const conservation = screen.getByRole("region", { name: "Where and for how long" });
-    expect(conservation).toHaveTextContent("this counter is erased after 10 minutes");
+    expect(conservation).toHaveTextContent("This counter is used for 10 minutes at most");
     expect(within(conservation).getByRole("link", { name: "Brevo" })).toHaveAttribute(
       "href",
       "https://www.brevo.com/legal/privacypolicy/",
@@ -202,7 +267,7 @@ describe("Page de confidentialité en anglais (US-10)", () => {
       "href",
       "https://vercel.com/legal/privacy-policy",
     );
-    expect(screen.getByText("Last updated: 26 November 2026.")).toBeInTheDocument();
+    expect(screen.getByText("Last updated: 2 December 2026.")).toBeInTheDocument();
   });
 });
 
