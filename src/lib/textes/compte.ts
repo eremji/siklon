@@ -65,6 +65,9 @@ export const COMPTE = traductions(
       confirmerTitre: "Confirmer mon adresse",
       confirmerTexte: "Ouvrez le lien envoyé à votre adresse email. Les alertes ne seront envoyées qu'à une adresse confirmée.",
       deconnexion: "Se déconnecter",
+      donneesTitre: "Mes données",
+      donneesTexte: "Un fichier JSON avec tout ce que Siklon garde de votre compte, sans mot de passe ni clé secrète.",
+      donneesTelecharger: "Télécharger mes données",
     },
     formulaires: {
       email: "Adresse email",
@@ -246,6 +249,9 @@ export const COMPTE = traductions(
       confirmerTitre: "Confirm my address",
       confirmerTexte: "Open the link sent to your email address. Alerts are only sent to a confirmed address.",
       deconnexion: "Sign out",
+      donneesTitre: "My data",
+      donneesTexte: "A JSON file with everything Siklon keeps about your account, without any password or secret key.",
+      donneesTelecharger: "Download my data",
     },
     formulaires: {
       email: "Email address",

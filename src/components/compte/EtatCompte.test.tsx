@@ -144,3 +144,31 @@ describe("EtatCompte en anglais (US-10)", () => {
   });
 });
 
+
+describe("EtatCompte : télécharger ses données (US-13)", () => {
+  const utilisateur = { id: "id-1", email: "a@b.fr", emailVerifie: false, motDePasse: true, langue: "fr" as const };
+
+  it("connecté, même sans adresse confirmée : un lien télécharge le fichier de ses données", () => {
+    render(<EtatCompte utilisateur={utilisateur} {...actions} />);
+    expect(screen.getByRole("heading", { level: 2, name: "Mes données" })).toBeInTheDocument();
+    const lien = screen.getByRole("link", { name: "Télécharger mes données" });
+    expect(lien).toHaveAttribute("href", "/api/compte/export");
+    expect(lien).toHaveAttribute("download");
+    expect(screen.getByText(/fichier JSON/)).toBeInTheDocument();
+  });
+
+  it("sur la page anglaise : en anglais, avec la même adresse", () => {
+    render(
+      <FournisseurLangue langue="en">
+        <EtatCompte utilisateur={utilisateur} {...actions} langue="en" />
+      </FournisseurLangue>,
+    );
+    expect(screen.getByRole("heading", { level: 2, name: "My data" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Download my data" })).toHaveAttribute("href", "/api/compte/export");
+  });
+
+  it("sans session : rien à télécharger", () => {
+    render(<EtatCompte utilisateur={null} {...actions} />);
+    expect(screen.queryByRole("link", { name: "Télécharger mes données" })).not.toBeInTheDocument();
+  });
+});
