@@ -13,12 +13,12 @@ const PAGE: Record<Langue, { titre: string; description: string; miseAJour: stri
   fr: {
     titre: "Confidentialité",
     description: "Les données que Siklon collecte, où elles sont gardées, et les tiers qui voient votre adresse IP.",
-    miseAJour: "Mise à jour : 2 décembre 2026.",
+    miseAJour: "Mise à jour : 3 décembre 2026.",
   },
   en: {
     titre: "Privacy",
     description: "The data Siklon collects, where it is kept, and the third parties that see your IP address.",
-    miseAJour: "Last updated: 2 December 2026.",
+    miseAJour: "Last updated: 3 December 2026.",
   },
 };
 
@@ -86,6 +86,15 @@ function TexteFr() {
         </ul>
         <p>Ces informations sont enregistrées avec leurs dates. Siklon ne demande ni votre nom, ni votre photo.</p>
         <p>Cette langue change si vous changez de langue en bas de page en étant connecté.</p>
+        <p>
+          Depuis la{" "}
+          <Lien href="/compte" className="text-accent underline underline-offset-4">
+            page Compte
+          </Lien>
+          , vous pouvez télécharger ces données dans un fichier JSON. Il ne contient ni votre empreinte de mot de passe,
+          ni vos jetons de session, ni le code de réinitialisation, ni l&apos;adresse et les clés de vos appareils
+          abonnés.
+        </p>
         <p>
           Les filtres de l&apos;historique (période, intensité) restent dans l&apos;adresse de la page : ils ne sont pas
           enregistrés.
@@ -260,6 +269,14 @@ function TexteEn() {
         </ul>
         <p>This information is stored with its dates. Siklon does not ask for your name or your photo.</p>
         <p>This language changes if you switch language at the bottom of the page while signed in.</p>
+        <p>
+          From the{" "}
+          <Lien href="/compte" className="text-accent underline underline-offset-4">
+            Account page
+          </Lien>
+          , you can download this data as a JSON file. It contains neither your password hash, nor your session tokens,
+          nor the reset code, nor the address and keys of your subscribed devices.
+        </p>
         <p>History filters (period, intensity) stay in the page address: they are not saved.</p>
       </Section>
 

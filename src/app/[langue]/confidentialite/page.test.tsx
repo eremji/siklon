@@ -40,6 +40,15 @@ describe("Page de confidentialité", () => {
     expect(section).toHaveTextContent(/deux fois la même/i);
   });
 
+  it("dit qu'on peut télécharger ses données, et ce que le fichier ne contient pas", async () => {
+    render(await Page());
+    const section = screen.getByRole("region", { name: "Ce que Siklon collecte" });
+    expect(section).toHaveTextContent(/télécharger ces données dans un fichier JSON/);
+    expect(section).toHaveTextContent(/ni votre empreinte de mot de passe, ni vos jetons de session/);
+    expect(section).toHaveTextContent(/ni l'adresse et les clés de vos appareils abonnés/);
+    expect(within(section).getByRole("link", { name: "page Compte" })).toHaveAttribute("href", "/fr/compte");
+  });
+
   it("explique ce que garde un appareil abonné aux alertes, et qui transmet ces alertes", async () => {
     render(await Page());
     const section = screen.getByRole("region", { name: "Alertes sur un appareil" });
@@ -173,7 +182,7 @@ describe("Page de confidentialité", () => {
 
   it("indique sa date de mise à jour", async () => {
     render(await Page());
-    expect(screen.getByText(/Mise à jour : 2 décembre 2026/)).toBeInTheDocument();
+    expect(screen.getByText(/Mise à jour : 3 décembre 2026/)).toBeInTheDocument();
   });
 });
 
@@ -222,6 +231,14 @@ describe("Page de confidentialité en anglais (US-10)", () => {
     expect(section).toHaveTextContent("This language changes if you switch language at the bottom of the page while signed in.");
   });
 
+  it("dit en anglais qu'on peut télécharger ses données", async () => {
+    await rendre();
+    const section = screen.getByRole("region", { name: "What Siklon collects" });
+    expect(section).toHaveTextContent("download this data as a JSON file");
+    expect(section).toHaveTextContent("neither your password hash, nor your session tokens");
+    expect(within(section).getByRole("link", { name: "Account page" })).toHaveAttribute("href", "/en/compte");
+  });
+
   it("dit en anglais la checklist, le journal des alertes, le cookie de langue et le mémo de l'appareil", async () => {
     await rendre();
     const compte = screen.getByRole("region", { name: "What Siklon collects" });
@@ -267,7 +284,7 @@ describe("Page de confidentialité en anglais (US-10)", () => {
       "href",
       "https://vercel.com/legal/privacy-policy",
     );
-    expect(screen.getByText("Last updated: 2 December 2026.")).toBeInTheDocument();
+    expect(screen.getByText("Last updated: 3 December 2026.")).toBeInTheDocument();
   });
 });
 

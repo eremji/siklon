@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { type Page, expect, test } from "@playwright/test";
 import { randomInt } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import { emailsRecus, lienRecu } from "./emails";
 
 // Comptes (US-05). Base Postgres locale de test (voir playwright.config.ts), jamais celle du site.
@@ -157,6 +158,51 @@ test("supprimer son compte efface tout : on ne peut plus s'y connecter", async (
   await champ(page, "Mot de passe").fill(MOT_DE_PASSE);
   await envoyer(page, "Se connecter");
   await expect(alerte(page)).toHaveText("Email ou mot de passe incorrect.");
+});
+
+// Fichier téléchargé depuis la page Compte, relu comme le ferait la personne (US-13).
+async function telechargerMesDonnees(page: Page) {
+  const [telechargement] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("link", { name: "Télécharger mes données" }).click(),
+  ]);
+  expect(telechargement.suggestedFilename()).toMatch(/^siklon-mes-donnees-\d{4}-\d{2}-\d{2}\.json$/);
+  return readFile(await telechargement.path(), "utf8");
+}
+
+test("télécharger ses données : chacun reçoit les siennes, et rien sans session", async ({ page, browser, baseURL }, testInfo) => {
+  const email = nouvelEmail(testInfo);
+  await inscrire(page, email);
+  await page.getByRole("checkbox", { name: "Martinique", exact: true }).filter({ visible: true }).check();
+  await page.getByRole("button", { name: "Enregistrer mes îles" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Vos îles sont enregistrées." })).toBeVisible();
+
+  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(violations).toEqual([]);
+
+  const fichier = JSON.parse(await telechargerMesDonnees(page));
+  expect(fichier.compte).toMatchObject({ email, langue: "fr" });
+  expect(fichier.ilesSuivies.map((i: { ile: string }) => i.ile)).toEqual(["martinique"]);
+
+  // Un autre visiteur, sur un autre appareil : sans session il n'a rien, puis seulement son compte.
+  const autre = await browser.newContext({
+    baseURL,
+    locale: "fr-FR",
+    extraHTTPHeaders: { "x-forwarded-for": `10.${randomInt(256)}.${randomInt(256)}.${randomInt(1, 255)}` },
+  });
+  const refus = await autre.request.get("/api/compte/export");
+  expect(refus.status()).toBe(401);
+  expect(await refus.text()).not.toContain(email);
+
+  const autrePage = await autre.newPage();
+  const autreEmail = nouvelEmail(testInfo);
+  await inscrire(autrePage, autreEmail);
+  await expect(texteVisible(autrePage, autreEmail)).toBeVisible();
+  const sien = await telechargerMesDonnees(autrePage);
+  expect(sien).toContain(autreEmail);
+  expect(sien).not.toContain(email);
+  expect(sien).not.toContain("martinique");
+  await autre.close();
 });
 
 // Le serveur écrit l'email juste après sa réponse (after) : on attend qu'il apparaisse.

@@ -110,6 +110,16 @@ export function EtatCompte({
           <FormulaireAlertesEmail action={enregistrerAlertesEmail} accord={accordEmail} email={utilisateur.email} />
         </>
       )}
+      <section aria-labelledby="donnees-titre" className="flex flex-col gap-3 rounded-2xl bg-surface p-4">
+        <h2 id="donnees-titre" className="text-xl font-bold">
+          {textes.donneesTitre}
+        </h2>
+        <p className="text-base">{textes.donneesTexte}</p>
+        {/* Un fichier, pas une page : lien ordinaire, sans langue ni préchargement. */}
+        <a href="/api/compte/export" download className={LIEN_SECONDAIRE}>
+          {textes.donneesTelecharger}
+        </a>
+      </section>
       <form action={deconnecter}>
         <ChampLangueInterface />
         <button type="submit" className={`${LIEN_SECONDAIRE} w-full`}>
