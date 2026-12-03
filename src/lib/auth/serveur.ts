@@ -85,6 +85,12 @@ export async function utilisateurCourant(): Promise<UtilisateurCourant | null> {
   return { id, email, emailVerifie: emailVerified, motDePasse, langue: langue as Langue };
 }
 
+/** Identifiant du compte connecté, sans autre lecture ; null sans session (accueil, US-14). */
+export async function idUtilisateurCourant(): Promise<string | null> {
+  const session = await auth().api.getSession({ headers: await headers() });
+  return session?.user.id ?? null;
+}
+
 /**
  * Langue du compte connecté (emails, notifications) : suit la bascule de langue du site (US-10).
  * Renvoie faux sans session. Lit la requête : à appeler depuis une route ou une server action.

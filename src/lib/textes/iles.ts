@@ -22,6 +22,7 @@ export const ILES_TEXTES = traductions(
       historique: "Historique des cyclones",
       menaces: "Systèmes qui menacent l'île",
       chargementPrevisions: "Chargement des prévisions du NHC…",
+      voirPage: (ile: string) => `Voir la page de ${ile}`,
     },
     menace: {
       rayon: (km: number, ville: string, jours: number) =>
@@ -70,6 +71,7 @@ export const ILES_TEXTES = traductions(
       historique: "Hurricane history",
       menaces: "Systems threatening the island",
       chargementPrevisions: "Loading NHC forecasts…",
+      voirPage: (ile: string) => `Open the ${ile} page`,
     },
     menace: {
       rayon: (km: number, ville: string, jours: number) =>
