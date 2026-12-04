@@ -81,6 +81,8 @@ describe("ResumeIle", () => {
     expect(within(region).getByRole("heading", { level: 2, name: "Dominique" })).toBeInTheDocument();
     expect(within(region).getByText("Aucune veille ni aucun avertissement")).toBeInTheDocument();
     expect(within(region).getByText("Aucun système ne menace Dominique pour le moment.")).toBeInTheDocument();
+    // US-12 : sans menace, l'heure de lecture du flux NHC date la réponse, comme sur la page de l'île.
+    expect(region).toHaveTextContent("Flux NHC lu le 10 septembre à 12 h 00 (heure des Antilles françaises).");
   });
 
   it("mène à la page de l'île", () => {

@@ -92,7 +92,7 @@ test("une adresse de fiche mal formée mène à la page introuvable", async ({ p
   await fixtureNhc(context, baseURL, "actifs");
   await page.goto("/systemes/inconnu");
 
-  await expect(page.getByText("This page could not be found.")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Page introuvable" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Kyle" })).toHaveCount(0);
 });
 

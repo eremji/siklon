@@ -67,6 +67,8 @@ test("la page indique qu'aucun système ne menace l'île", async ({ page, contex
   await page.goto("/iles/martinique");
 
   await expect(page.getByText("Aucun système ne menace Martinique pour le moment.")).toBeVisible();
+  // US-12 : la réponse est datée, avec sa source.
+  await expect(page.getByText(/Source : positions prévues du NHC .*Flux NHC lu le \d+ \S+ à \d{2} h \d{2}/)).toBeVisible();
   await expect(page.getByRole("list", { name: /Systèmes qui menacent/ })).toHaveCount(0);
 });
 
