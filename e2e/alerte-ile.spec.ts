@@ -116,7 +116,7 @@ test("la page signale des données NHC indisponibles sans afficher d'alerte", as
 test("une île inconnue affiche une page introuvable, non indexée", async ({ page }) => {
   await page.goto("/iles/atlantide/alerte");
 
-  await expect(page.getByRole("heading", { level: 1, name: "404" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Page introuvable" })).toBeVisible();
   await expect(page.locator('meta[name="robots"][content*="noindex"]').first()).toBeAttached();
   await expect(page.getByText(/^Vigilance /)).toHaveCount(0);
 });

@@ -79,7 +79,7 @@ test("la fiche d'un cyclone affiche sa trajectoire sur une carte", async ({ page
 
 test("une île inconnue affiche une page introuvable", async ({ page }) => {
   await page.goto("/iles/atlantide/historique");
-  await expect(page.getByText("This page could not be found.")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Page introuvable" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 1, name: /Historique des cyclones :/ })).toHaveCount(0);
 });
 
