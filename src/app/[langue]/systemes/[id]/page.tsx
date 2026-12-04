@@ -4,11 +4,13 @@ import { Lien } from "@/components/langue/Lien";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { ChronologieDuSysteme } from "@/components/systemes/ChronologieDuSysteme";
 import { FicheSystemeActif } from "@/components/systemes/FicheSystemeActif";
 import { langueDeLaPage } from "@/lib/langueDeLaPage";
 import { fluxNhc } from "@/lib/nhc/lecture";
 import { COOKIE_FIXTURE, fixtureDemandee } from "@/lib/nhc/source";
 import { MentionOfficielle } from "@/components/MentionOfficielle";
+import { CHRONOLOGIE } from "@/lib/textes/chronologie";
 import { SYSTEMES } from "@/lib/textes/systemes";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -40,5 +42,12 @@ async function Fiche({ params }: Pick<PageProps<"/[langue]/systemes/[id]">, "par
   await connection();
   const fixture = fixtureDemandee(process.env, (await cookies()).get(COOKIE_FIXTURE)?.value);
   const flux = await fluxNhc(fixture);
-  return <FicheSystemeActif langue={await langueDeLaPage()} flux={flux} id={id} />;
+  const langue = await langueDeLaPage();
+  // L'historique des alertes (US-09) se charge à part : la fiche n'attend jamais la base.
+  const chronologie = (
+    <Suspense fallback={<p className="text-base text-muted">{CHRONOLOGIE[langue].chargement}</p>}>
+      <ChronologieDuSysteme langue={langue} id={id} />
+    </Suspense>
+  );
+  return <FicheSystemeActif langue={langue} flux={flux} id={id} chronologie={chronologie} />;
 }

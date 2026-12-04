@@ -27,6 +27,15 @@ describe("FicheSystemeActif", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Kyle" })).toBeInTheDocument();
   });
 
+  it("montre la chronologie des alertes sous la fiche du système, jamais pour un système absent du flux", () => {
+    const chronologie = <section aria-label="Chronologie" />;
+    const { rerender } = render(<FicheSystemeActif langue="fr" flux={ok} id="al112026" chronologie={chronologie} />);
+    expect(screen.getByRole("region", { name: "Chronologie" })).toBeInTheDocument();
+
+    rerender(<FicheSystemeActif langue="fr" flux={ok} id="al992026" chronologie={chronologie} />);
+    expect(screen.queryByRole("region", { name: "Chronologie" })).not.toBeInTheDocument();
+  });
+
   it("indique qu'un système absent du flux n'est plus suivi, et renvoie vers la carte", () => {
     render(<FicheSystemeActif langue="fr" flux={ok} id="al992026" />);
 
