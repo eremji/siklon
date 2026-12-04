@@ -104,6 +104,29 @@ describe("MenaceIle", () => {
     expect(screen.queryByRole("list")).not.toBeInTheDocument();
   });
 
+  it("date la lecture du flux NHC quand aucun système ne menace l'île (US-12)", () => {
+    render(<MenaceIle langue="fr" ile={martinique} flux={ok([])} positions={{}} />);
+
+    expect(screen.getByText(/Source : positions prévues du NHC/)).toHaveTextContent(
+      "Flux NHC lu le 10 septembre à 12 h 00 (heure des Antilles françaises).",
+    );
+    expect(screen.getByRole("link", { name: "nhc.noaa.gov" })).toHaveAttribute("href", "https://www.nhc.noaa.gov/");
+  });
+
+  it("date aussi le flux quand une prévision manque, sans rien menacer d'autre (US-12)", () => {
+    render(<MenaceIle langue="en" ile={martinique} flux={ok([systeme(), leah])} positions={positionsKyle} />);
+
+    expect(screen.getByText(/Source: NHC forecast positions/)).toHaveTextContent(
+      /NHC feed read 10 September at .+\(Atlantic Standard Time, UTC−4\)\./,
+    );
+  });
+
+  it("ne répète pas l'heure du flux quand une menace affiche déjà l'heure de son avis", () => {
+    render(<MenaceIle langue="fr" ile={guadeloupe} flux={ok([systeme()])} positions={positionsKyle} />);
+
+    expect(screen.queryByText(/Flux NHC lu le/)).not.toBeInTheDocument();
+  });
+
   it("indique qu'aucun système ne menace l'île quand les trajectoires prévues restent hors du rayon", () => {
     render(<MenaceIle langue="fr" ile={martinique} flux={ok([systeme()])} positions={positionsKyle} />);
 
