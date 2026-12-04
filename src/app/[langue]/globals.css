@@ -127,7 +127,54 @@
   }
 }
 
+/* US-15 : un élément qui reçoit le focus ne reste pas sous la barre de navigation flottante
+   (même hauteur que le pb-24 du body). */
+html {
+  scroll-padding-bottom: 6rem;
+}
+
 body {
   background: var(--bg);
   color: var(--text);
+}
+
+/* Bouton d'attribution de la carte (US-15) : zone tactile de 44 px (DESIGN.md). La bordure
+   transparente agrandit la zone sans grossir le rond de 24 px dessiné par MapLibre ; la marge
+   laisse la place à son halo de focus, que le cadre de la carte rognerait. */
+.maplibregl-map .maplibregl-ctrl-bottom-right .maplibregl-ctrl-attrib.maplibregl-compact {
+  margin: 14px;
+}
+
+.maplibregl-map .maplibregl-ctrl-bottom-right .maplibregl-ctrl-attrib.maplibregl-compact .maplibregl-ctrl-attrib-button {
+  top: -10px;
+  right: -10px;
+  width: 44px;
+  height: 44px;
+  border: 10px solid transparent;
+  border-radius: 22px;
+  background-clip: padding-box;
+}
+
+.maplibregl-map .maplibregl-ctrl-bottom-right .maplibregl-ctrl-attrib.maplibregl-compact-show {
+  padding-right: 40px;
+}
+
+/* Focus au clavier (US-15). Celui de la zone de dessin serait rogné par le cadre : c'est le cadre
+   qui est entouré. */
+.maplibregl-map:has(.maplibregl-canvas:focus-visible) {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.maplibregl-map:has(.maplibregl-canvas:focus-visible) .maplibregl-canvas {
+  outline: 2px solid transparent;
+}
+
+/* Trait --text sur halo --surface, comme la trajectoire : lisible sur la mer comme sur la terre.
+   Le contour transparent reste visible en contraste forcé. */
+.maplibregl-map .maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--text);
+  outline: 2px solid transparent;
 }
