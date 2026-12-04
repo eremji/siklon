@@ -8,7 +8,7 @@ import type { CodeAlerte } from "@/lib/nhc/watches";
 import { EnTeteIle, type NiveauTitre } from "./BandeauVigilance";
 
 // Couleurs des watches/warnings (DESIGN.md) : l'en-tête prend celle du type le plus grave.
-const COULEURS: Record<CodeAlerte, string> = {
+export const COULEURS_NHC: Record<CodeAlerte, string> = {
   HWR: "bg-nhc-hwr text-on-vig-fonce",
   TWR: "bg-nhc-twr text-on-vig-fonce",
   HWA: "bg-nhc-hwa text-on-vig-clair",
@@ -16,7 +16,7 @@ const COULEURS: Record<CodeAlerte, string> = {
 };
 
 // Libellé d'un type dans la langue de la page : en français avec le terme d'origine, en anglais le terme seul.
-function libelles(code: CodeAlerte, langue: Langue) {
+export function libelles(code: CodeAlerte, langue: Langue) {
   const { libelle, origine } = TYPES_ALERTE[code];
   return langue === "fr" ? { titre: libelle, origine: `(${origine})`, complet: `${libelle} (${origine})` } : { titre: origine, origine: null, complet: origine };
 }
@@ -87,7 +87,7 @@ export function AlertesNhc({ nomIle, etat, langue, titre }: {
   const type = libelles(plusGrave.code, langue);
   return (
     <>
-      <EnTeteIle nomIle={nomIle} className={COULEURS[plusGrave.code]} titre={titre}>
+      <EnTeteIle nomIle={nomIle} className={COULEURS_NHC[plusGrave.code]} titre={titre}>
         <p className="text-3xl font-bold">{type.titre}</p>
         {type.origine && <p className="text-xl font-bold">{type.origine}</p>}
         <p className="text-base">{textes.definitions[plusGrave.code]}</p>
