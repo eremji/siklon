@@ -50,6 +50,7 @@ export const ILES_TEXTES = traductions(
       indisponible: "Les données du NHC sont momentanément indisponibles : la menace ne peut pas être évaluée.",
       source: "Source : positions prévues du NHC (",
       sourceFin: "). Le délai et la distance sont des estimations, pas des prévisions officielles.",
+      fluxLu: (heure: string, fuseau: string) => `Flux NHC lu le ${heure} (${fuseau}).`,
     },
   },
   {
@@ -99,6 +100,7 @@ export const ILES_TEXTES = traductions(
       indisponible: "NHC data is temporarily unavailable: the threat cannot be assessed.",
       source: "Source: NHC forecast positions (",
       sourceFin: "). The time and distance are estimates, not official forecasts.",
+      fluxLu: (heure: string, fuseau: string) => `NHC feed read ${heure} (${fuseau}).`,
     },
   },
 );

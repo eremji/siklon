@@ -7,6 +7,7 @@ import { type Ile, nomIle, nomVille } from "@/lib/iles";
 import type { Langue } from "@/lib/langues";
 import { formaterDistance, formaterHeureAvis, formaterHeurePassage } from "@/lib/menace/formatage";
 import type { EtatFlux } from "@/lib/nhc/client";
+import { formaterHeureAntilles, libelleHeureAntilles } from "@/lib/nhc/fraicheur";
 import { type Menace, evaluerMenaces } from "@/lib/nhc/menace";
 import { ECHEANCE_MAX_H, type PositionsPrevues } from "@/lib/nhc/positions";
 import { type SystemeActif, descriptionSysteme } from "@/lib/nhc/systemes";
@@ -132,6 +133,9 @@ export function MenaceIle({
         {textes.source}
         <LienNhc />
         {textes.sourceFin}
+        {/* Sans menace, aucun avis n'est cité : c'est l'heure de lecture du flux qui date la réponse (US-12). */}
+        {menaces.length === 0 &&
+          ` ${textes.fluxLu(formaterHeureAntilles(flux.luLe, langue), libelleHeureAntilles(langue))}`}
       </p>
     </div>
   );
