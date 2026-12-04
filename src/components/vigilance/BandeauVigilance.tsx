@@ -8,7 +8,7 @@ import type { EtatVigilance } from "@/lib/vigilance/vigilance";
 import { ALERTE } from "@/lib/textes/alerte";
 
 // En-tête aux couleurs de la vigilance en cours (DESIGN.md) ; le vert garde la couleur de marque.
-const COULEURS: Record<Niveau, string> = {
+export const COULEURS_VIGILANCE: Record<Niveau, string> = {
   vert: "bg-header text-header-foreground",
   jaune: "bg-vig-jaune text-on-vig-clair",
   orange: "bg-vig-orange text-on-vig-clair",
@@ -20,7 +20,7 @@ const COULEURS: Record<Niveau, string> = {
 /** Niveau du titre de l'en-tête : h1 sur la page de l'île, h2 sur l'accueil, sous le logo (US-14). */
 export type NiveauTitre = "h1" | "h2";
 
-export function EnTeteIle({ nomIle, className = COULEURS.vert, titre: Titre = "h1", children }: {
+export function EnTeteIle({ nomIle, className = COULEURS_VIGILANCE.vert, titre: Titre = "h1", children }: {
   nomIle: string;
   className?: string;
   titre?: NiveauTitre;
@@ -77,7 +77,7 @@ export function BandeauVigilance({ nomIle, fichier, etat, langue, titre }: {
   const origine = langue === "fr" ? null : infoNiveau(etat.niveau, "fr");
   return (
     <>
-      <EnTeteIle nomIle={nomIle} className={COULEURS[etat.niveau]} titre={titre}>
+      <EnTeteIle nomIle={nomIle} className={COULEURS_VIGILANCE[etat.niveau]} titre={titre}>
         <p className="text-5xl font-bold">{libelle}</p>
         <p className="text-xl font-bold">{consigne}</p>
         {origine && (

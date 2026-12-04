@@ -6,12 +6,13 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { MenaceIle } from "@/components/menace/MenaceIle";
 import { PartageIle } from "@/components/partage/PartageIle";
+import { EnTeteAlerteIle } from "@/components/vigilance/EnTeteAlerteIle";
 import { ILES, type Ile, nomIle, trouverIle } from "@/lib/iles";
 import { langueDeLaPage } from "@/lib/langueDeLaPage";
 import type { Langue } from "@/lib/langues";
 import { fluxNhc, positionsNhc } from "@/lib/nhc/lecture";
 import { COOKIE_FIXTURE, fixtureDemandee } from "@/lib/nhc/source";
-import { chargerPartageIle, fixturesDemandees } from "@/lib/partage/chargement";
+import { chargerEnTeteIle, chargerPartageIle, fixturesDemandees } from "@/lib/partage/chargement";
 import { ileMenacee } from "@/lib/partage/ile";
 import { MentionOfficielle } from "@/components/MentionOfficielle";
 import { ILES_TEXTES } from "@/lib/textes/iles";
@@ -43,6 +44,13 @@ async function Menaces({ ile, langue }: { ile: Ile; langue: Langue }) {
   return <MenaceIle ile={ile} flux={flux} positions={positions} langue={langue} />;
 }
 
+// #191 : en alerte, l'en-tête de la page prend la couleur de la vigilance et mène à la page d'alerte.
+async function EnTete({ ile, langue }: { ile: Ile; langue: Langue }) {
+  await connection();
+  const { alerte, menaces } = await chargerEnTeteIle(ile, fixturesDemandees(await cookies()));
+  return <EnTeteAlerteIle ile={ile} alerte={alerte} menaces={menaces} langue={langue} />;
+}
+
 // Bouton « Partager » (US-21), seulement pour une île menacée : un système dans le rayon de
 // surveillance ou une alerte officielle en cours. Mêmes lectures que l'image d'aperçu du lien.
 async function Partage({ ile }: { ile: Ile }) {
@@ -62,7 +70,9 @@ async function ContenuIle({ params }: Pick<Props, "params">) {
 
   return (
     <>
-      <h1 className="text-3xl font-bold">{nom}</h1>
+      <Suspense fallback={<h1 className="text-3xl font-bold">{nom}</h1>}>
+        <EnTete ile={ile} langue={langue} />
+      </Suspense>
       <nav aria-label={textes.autresInfos(nom)} className="flex flex-wrap gap-x-4">
         <Lien
           href={`/iles/${ile.slug}/alerte`}

@@ -14,7 +14,7 @@ import {
   etatFixture,
   fixtureDemandee as fixtureVigilance,
 } from "@/lib/vigilance/fixtures";
-import { SOURCES_METEO_FRANCE } from "@/lib/vigilance/source";
+import { SOURCES_METEO_FRANCE, vigilanceAffichee } from "@/lib/vigilance/source";
 import { chargerVigilance } from "@/lib/vigilance/vigilance";
 import type { AlerteIle } from "./ile";
 
@@ -36,6 +36,26 @@ export async function chargerAlerteIle(ile: Ile, fixtures: Fixtures): Promise<Al
   const etat = fixtures.vigilance
     ? etatFixture(fixtures.vigilance)
     : await chargerVigilance(ile.alerte.fichier, SOURCES_METEO_FRANCE);
+  return { source: "meteo-france", etat };
+}
+
+/**
+ * Alerte montrée en haut de la page de l'île (#191) : comme la page d'alerte, le dernier niveau
+ * Météo-France lu quand la source ne répond plus (US-11), et les systèmes qui menacent l'île.
+ */
+export async function chargerEnTeteIle(
+  ile: Ile,
+  fixtures: Fixtures,
+): Promise<{ menaces: Menace<SystemeActif>[]; alerte: AlerteIle }> {
+  const flux = await fluxNhc(fixtures.nhc);
+  const systemes = flux.etat === "ok" ? flux.systemes : [];
+  const [positions, alerte] = await Promise.all([positionsNhc(fixtures.nhc, systemes), alerteAffichee(ile, fixtures)]);
+  return { menaces: evaluerMenaces(ile, systemes, positions).menaces, alerte };
+}
+
+async function alerteAffichee(ile: Ile, fixtures: Fixtures): Promise<AlerteIle> {
+  if (ile.alerte.source === "nhc") return chargerAlerteIle(ile, fixtures);
+  const etat = fixtures.vigilance ? etatFixture(fixtures.vigilance) : await vigilanceAffichee(ile.alerte.fichier);
   return { source: "meteo-france", etat };
 }
 
