@@ -3,7 +3,7 @@ import points from "./__fixtures__/prevision-at1-points.json";
 import { RADIUS_WATCH_KM, RAYON_TERRE_KM } from "../constantes";
 import { distanceKm } from "../distance";
 import { trouverIle } from "../iles";
-import { evaluerMenaces, plusProchePassage } from "./menace";
+import { evaluerMenaces, plusProchePassage, systemeLePlusProche } from "./menace";
 import { type PositionPrevue, type PositionsPrevues, lirePositionsPrevues } from "./positions";
 
 const KM_PAR_DEGRE = (RAYON_TERRE_KM * Math.PI) / 180;
@@ -87,5 +87,23 @@ describe("evaluerMenaces", () => {
     const { menaces } = evaluerMenaces(guadeloupe, [systeme("tardif"), systeme("proche")], { tardif, proche });
 
     expect(menaces.map((m) => m.systeme.id)).toEqual(["proche", "tardif"]);
+  });
+});
+
+describe("systemeLePlusProche (US-09)", () => {
+  const passage = (distanceKm: number, heure = "2026-09-11T00:00:00.000Z") => ({ heure, distanceKm });
+  const avis = { numero: "7", emisLe: "2026-09-10T15:00:00.000Z" };
+
+  it("rattache au système dont le passage prévu est le plus proche, pas au plus tôt", () => {
+    const menaces = [
+      { systeme: { id: "al052027" }, passage: passage(250, "2026-09-11T00:00:00.000Z"), avis },
+      { systeme: { id: "al062027" }, passage: passage(80, "2026-09-12T00:00:00.000Z"), avis },
+    ];
+
+    expect(systemeLePlusProche(menaces)).toBe("al062027");
+  });
+
+  it("aucun système dans le rayon : aucun rattachement", () => {
+    expect(systemeLePlusProche([])).toBeNull();
   });
 });

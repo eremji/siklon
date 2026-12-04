@@ -1,20 +1,23 @@
 // Vérification planifiée des alertes (US-07) : lit les sources, détecte les événements de chaque île
 // (entrée d'un système dans le rayon, changement de niveau d'alerte) et prévient ceux qui la suivent.
 // Appelée chaque minute (route /api/alertes/verifier) ; mémorise aussi le flux NHC, les niveaux de
-// vigilance, les alertes NHC et les positions prévues lus en direct (US-11).
+// vigilance, les alertes NHC et les positions prévues lus en direct (US-11), et garde chaque changement
+// d'alerte dans l'historique (US-09).
 // Deux vérifications simultanées ne préviennent qu'une fois : le niveau est enregistré par
 // compare-and-set, chaque envoi réservé par canal.
 import { INTERVALLE_MAX_LECTURE_NHC_MIN } from "../constantes";
 import { enregistrerLecture, lireDerniereLecture, type SourceLue } from "../db/dernieresLectures";
 import type { Executeur } from "../db/historique";
+import { changerNiveauVigilance, synchroniserAlertesNhc } from "../db/historiqueAlertes";
 import { destinataires, enregistrerNiveau, lireNiveauxIles } from "../db/notifications";
 import { type Emprise, type FichierVigilance, ILES, type Ile } from "../iles";
 import type { Langue } from "../langues";
 import type { EtatAlertesNhc } from "../nhc/alertes";
 import type { EtatFlux } from "../nhc/client";
-import { evaluerMenaces } from "../nhc/menace";
+import { type Menace, evaluerMenaces, systemeLePlusProche } from "../nhc/menace";
 import type { PositionsPrevues } from "../nhc/positions";
 import type { SystemeActif } from "../nhc/systemes";
+import { estNiveau } from "../vigilance/niveaux";
 import type { EtatVigilance } from "../vigilance/vigilance";
 import {
   type Evenement,
@@ -144,6 +147,38 @@ async function memoriserPositions(db: Executeur, positions: Record<string, Posit
 }
 
 /**
+ * Garde le nouveau niveau de vigilance dans l'historique (US-09), rattaché au système le plus proche
+ * qui menace l'île. Une panne d'écriture est signalée au journal sans empêcher de prévenir.
+ */
+async function historiserVigilance(
+  db: Executeur,
+  ile: Ile,
+  { niveau, misAJour }: ObservationNiveau,
+  menaces: Menace<SystemeActif>[],
+): Promise<void> {
+  if (ile.alerte.source !== "meteo-france" || !estNiveau(niveau)) return;
+  try {
+    await changerNiveauVigilance(db, ile.slug, { niveau, systemeId: systemeLePlusProche(menaces), heure: misAJour });
+  } catch (erreur) {
+    console.error(`[alertes] historique de ${ile.slug} non enregistré (${typeErreur(erreur)})`);
+  }
+}
+
+/**
+ * Garde dans l'historique (US-09) toutes les alertes NHC lues en direct pour l'île, par code et par
+ * système : jamais des alertes de secours ni une source indisponible, qui cloraient une alerte à tort.
+ */
+async function historiserAlertesNhc(db: Executeur, ile: Ile, etat: EtatAlertesNhc | undefined): Promise<void> {
+  if (etat?.etat !== "ok" || etat.echecLe) return;
+  try {
+    const alertes = etat.alertes.map(({ code, systeme, avis }) => ({ code, systemeId: systeme.id, debut: avis.emisLe }));
+    await synchroniserAlertesNhc(db, ile.slug, alertes, etat.luLe);
+  } catch (erreur) {
+    console.error(`[alertes] historique de ${ile.slug} non enregistré (${typeErreur(erreur)})`);
+  }
+}
+
+/**
  * Enregistre le niveau observé s'il diffère du dernier connu, et rend l'événement à notifier.
  * Le premier niveau connu d'une île est enregistré ; il n'est notifié que s'il y a une alerte.
  */
@@ -152,11 +187,14 @@ async function evenementNiveau(
   ile: Ile,
   precedent: NiveauAlerte | undefined,
   observation: ObservationNiveau | null,
+  menaces: Menace<SystemeActif>[],
 ): Promise<Evenement | null> {
   if (!observation || observation.niveau === precedent) return null;
   const ecrit = await enregistrerNiveau(db, ile.slug, precedent, observation);
   // Une autre vérification a déjà enregistré ce changement : elle prévient, pas celle-ci.
-  return ecrit ? changementNiveau(ile, precedent, observation) : null;
+  if (!ecrit) return null;
+  await historiserVigilance(db, ile, observation, menaces);
+  return changementNiveau(ile, precedent, observation);
 }
 
 /** Sources surveillées : le flux NHC et chaque fichier de vigilance Météo-France. */
@@ -197,9 +235,11 @@ export async function verifierAlertes(
   const alertesNhcLues = new Map<string, EtatAlertesNhc>();
 
   for (const ile of ILES) {
-    const evenements: Evenement[] = entreesRayon(ile, evaluerMenaces(ile, systemes, positions).menaces);
+    const { menaces } = evaluerMenaces(ile, systemes, positions);
+    const evenements: Evenement[] = entreesRayon(ile, menaces);
     const observation = await observerNiveau(ile, flux, sources, vigilances, alertesNhcLues);
-    const niveau = await evenementNiveau(db, ile, niveaux.get(ile.slug), observation);
+    await historiserAlertesNhc(db, ile, alertesNhcLues.get(ile.slug));
+    const niveau = await evenementNiveau(db, ile, niveaux.get(ile.slug), observation, menaces);
     if (niveau) evenements.push(niveau);
     if (evenements.length === 0) continue;
 

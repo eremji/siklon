@@ -8,6 +8,7 @@ import { generateVAPIDKeys } from "web-push";
 import { enregistrerAbonnement } from "../db/abonnementsPush";
 import { lireDerniereLecture } from "../db/dernieresLectures";
 import { enregistrerIlesSuivies } from "../db/ilesSuivies";
+import { lirePeriodes } from "../db/historiqueAlertes";
 import { lireNiveauxIles } from "../db/notifications";
 import { type FichierVigilance, trouverIle } from "../iles";
 import type { EtatAlertesNhc } from "../nhc/alertes";
@@ -428,5 +429,85 @@ describe("cadence et surveillance des lectures (US-11, livraison 4)", () => {
       "[alertes] aucune lecture réussie de nhc-systemes depuis plus de 15 min",
       "[alertes] aucune lecture réussie de vigilance:CDPV85TFFF depuis plus de 15 min",
     ]);
+  });
+});
+
+describe("historique des alertes (US-09)", () => {
+  const KYLE = { flux: etatFixture("actifs", LU_LE), positions: positionsFixture("actifs") };
+  const jaune = (misAJour: string) => ({ CDPV85TFFR: { etat: "ok", niveau: "jaune", misAJour } as const });
+  const alerte = (code: "HWA" | "TWA", id: string, nom: string) => ({
+    code,
+    systeme: { id, nom, classification: "HU" as const, ventKt: 100 },
+    avis: { numero: "12", emisLe: "2026-09-10T15:00:00.000Z" },
+  });
+  const service = () => servicePush().envoyer;
+
+  it("enregistre une vigilance avec le système qui menace l'île, puis la clôt au retour au vert", async () => {
+    const flux = KYLE.flux;
+    if (flux.etat !== "ok") throw new Error("fixture « actifs » illisible");
+    const [{ systeme }] = evaluerMenaces(trouverIle("guadeloupe")!, flux.systemes, KYLE.positions).menaces;
+
+    await verifier({ ...KYLE, vigilance: jaune("2026-09-10T16:00:00.000Z") }, service());
+    await verifier({ ...KYLE, vigilance: jaune("2026-09-10T16:00:00.000Z") }, service());
+    await verifier({ ...KYLE, vigilance: { CDPV85TFFR: { ...VERT, misAJour: "2026-09-11T06:00:00.000Z" } } }, service());
+
+    expect(await lirePeriodes(db, "guadeloupe")).toEqual([
+      {
+        ile: "guadeloupe",
+        source: "meteo-france",
+        niveau: "jaune",
+        systemeId: systeme.id,
+        debut: "2026-09-10T16:00:00.000Z",
+        fin: "2026-09-11T06:00:00.000Z",
+      },
+    ]);
+  });
+
+  it("une vigilance sans système dans le rayon n'est rattachée à aucun cyclone", async () => {
+    await verifier({ vigilance: jaune("2026-09-10T16:00:00.000Z") }, service());
+
+    expect(await lirePeriodes(db, "guadeloupe")).toMatchObject([{ niveau: "jaune", systemeId: null, fin: null }]);
+  });
+
+  it("enregistre toutes les alertes NHC d'une île, pas seulement la plus grave", async () => {
+    const nhc: EtatAlertesNhc = {
+      etat: "ok",
+      luLe: LU_LE,
+      alertes: [alerte("HWA", "al112026", "Kyle"), alerte("TWA", "al122026", "Leslie")],
+    };
+
+    await verifier({ nhc: { cuba: nhc } }, service());
+
+    expect(await lirePeriodes(db, "cuba")).toMatchObject([
+      { source: "nhc", niveau: "HWA", systemeId: "al112026", fin: null },
+      { source: "nhc", niveau: "TWA", systemeId: "al122026", fin: null },
+    ]);
+  });
+
+  it("ne clôt rien sur une source indisponible ou des alertes de secours, clôt à la lecture suivante", async () => {
+    const kyle = alerte("HWA", "al112026", "Kyle");
+    await verifier({ nhc: { cuba: { etat: "ok", luLe: LU_LE, alertes: [kyle] } } }, service());
+
+    await verifier({ nhc: { cuba: { etat: "indisponible", luLe: "2026-09-10T16:00:00.000Z" } } }, service());
+    await verifier(
+      { nhc: { cuba: { etat: "ok", luLe: LU_LE, echecLe: "2026-09-10T17:00:00.000Z", alertes: [] } } },
+      service(),
+    );
+    expect(await lirePeriodes(db, "cuba")).toMatchObject([{ niveau: "HWA", fin: null }]);
+
+    await verifier({ nhc: { cuba: { etat: "ok", luLe: "2026-09-11T09:00:00.000Z", alertes: [] } } }, service());
+    expect(await lirePeriodes(db, "cuba")).toMatchObject([{ niveau: "HWA", fin: "2026-09-11T09:00:00.000Z" }]);
+  });
+
+  it("un historique impossible à écrire n'empêche pas de prévenir", async () => {
+    const guadeloupe = await abonne(["guadeloupe"]);
+    const push = servicePush();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    await db.exec("reset role; revoke insert, update on public.historique_alertes from siklon_comptes; set role siklon_comptes");
+
+    await verifier({ vigilance: jaune("2026-09-10T16:00:00.000Z") }, push.envoyer);
+
+    expect(push.recus).toEqual([guadeloupe.endpoint]);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining("historique"));
   });
 });
