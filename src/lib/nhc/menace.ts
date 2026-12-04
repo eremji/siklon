@@ -65,3 +65,12 @@ export function evaluerMenaces<S extends { id: string }>(
   menaces.sort((a, b) => Date.parse(a.passage.heure) - Date.parse(b.passage.heure));
   return { menaces, sansPrevision };
 }
+
+/**
+ * Système auquel rattacher une vigilance de l'île (US-09) : parmi ceux qui la menacent (dans
+ * RADIUS_WATCH_KM), celui dont le passage prévu est le plus proche ; null s'il n'y en a aucun.
+ */
+export function systemeLePlusProche(menaces: Menace<{ id: string }>[]): string | null {
+  const [proche] = [...menaces].sort((a, b) => a.passage.distanceKm - b.passage.distanceKm);
+  return proche?.systeme.id ?? null;
+}

@@ -91,6 +91,34 @@ describe("droits des rôles de l'API Supabase", () => {
     await expect(enTantQue("siklon_comptes", () => db.query(`select 1 from public.${table}`))).resolves.toBeDefined();
   });
 
+  describe("historique des alertes (US-09)", () => {
+    const AJOUT = `insert into public.historique_alertes (ile, source, niveau, debut)
+      values ('guadeloupe', 'meteo-france', 'jaune', now())`;
+
+    it("siklon_comptes ouvre et clôt des périodes, sans jamais les supprimer", async () => {
+      await expect(enTantQue("siklon_comptes", () => db.query(AJOUT))).resolves.toBeDefined();
+      await expect(
+        enTantQue("siklon_comptes", () => db.query("update public.historique_alertes set fin = debut")),
+      ).resolves.toBeDefined();
+      await expect(enTantQue("siklon_comptes", () => db.query("delete from public.historique_alertes"))).rejects.toThrow(
+        /permission denied/,
+      );
+    });
+
+    it("siklon_lecture lit l'historique mais ne peut ni l'écrire, ni le modifier, ni le supprimer", async () => {
+      await expect(enTantQue("siklon_lecture", () => db.query("select 1 from public.historique_alertes"))).resolves.toBeDefined();
+      for (const requete of [AJOUT, "update public.historique_alertes set fin = null", "delete from public.historique_alertes"]) {
+        await expect(enTantQue("siklon_lecture", () => db.query(requete))).rejects.toThrow(/permission denied/);
+      }
+    });
+
+    it.each(["anon", "authenticated", "siklon_import"])("%s n'y accède pas", async (role) => {
+      await expect(enTantQue(role, () => db.query("select 1 from public.historique_alertes"))).rejects.toThrow(
+        /permission denied/,
+      );
+    });
+  });
+
   it("les rôles du site gardent leurs droits", async () => {
     await expect(enTantQue("siklon_lecture", () => db.query("select 1 from public.hurdat2_tempetes"))).resolves.toBeDefined();
     await expect(enTantQue("siklon_import", () => db.query("delete from public.passages_iles"))).resolves.toBeDefined();
