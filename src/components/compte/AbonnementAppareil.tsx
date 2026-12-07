@@ -6,6 +6,7 @@
 import { useLangue } from "@/components/langue/ContexteLangue";
 import { Lien } from "@/components/langue/Lien";
 import { useEffect, useState } from "react";
+import { BoutonEnvoi } from "@/components/BoutonEnvoi";
 import { EtapesEcranAccueil } from "@/components/ecranAccueil/EtapesEcranAccueil";
 import {
   type Appareil,
@@ -29,9 +30,9 @@ type Etat =
   | "non-abonne"
   | "abonne";
 
-const BOUTON = "min-h-12 rounded-full bg-accent px-6 text-base font-bold text-on-accent disabled:opacity-70";
+const BOUTON = "min-h-12 rounded-full bg-accent px-6 text-base font-bold text-on-accent aria-disabled:opacity-70";
 const BOUTON_SECONDAIRE =
-  "min-h-12 rounded-full border border-accent px-6 text-base font-bold text-accent disabled:opacity-70";
+  "min-h-12 rounded-full border border-accent px-6 text-base font-bold text-accent aria-disabled:opacity-70";
 
 /** Phrase d'état de l'appareil, dans la langue de la page. */
 function texteEtat(etat: Etat, langue: Langue): string | undefined {
@@ -181,16 +182,16 @@ export function AbonnementAppareil({
         </>
       )}
       {etat === "non-abonne" && (
-        <button type="button" onClick={activer} disabled={enCours} aria-busy={enCours} className={BOUTON}>
+        <BoutonEnvoi type="button" onClick={activer} enCours={enCours} aria-busy={enCours} className={BOUTON}>
           {textes.activer}
-        </button>
+        </BoutonEnvoi>
       )}
       {etat === "abonne" && (
         <>
           <p className="text-base font-bold">{textes.abonne}</p>
-          <button type="button" onClick={desactiver} disabled={enCours} aria-busy={enCours} className={BOUTON_SECONDAIRE}>
+          <BoutonEnvoi type="button" onClick={desactiver} enCours={enCours} aria-busy={enCours} className={BOUTON_SECONDAIRE}>
             {textes.desabonner}
-          </button>
+          </BoutonEnvoi>
         </>
       )}
       {erreur && (

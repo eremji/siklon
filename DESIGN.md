@@ -212,3 +212,5 @@ choisie sera mémorisée sur le téléphone (US-24).
 - Les états ne reposent jamais sur la couleur seule : texte, position ou
   icône les accompagnent toujours.
 - Icônes en trait (SVG en ligne), jamais d'emoji.
+- Pendant un envoi, le bouton reste à sa place dans le parcours du clavier :
+  `BoutonEnvoi` (`aria-disabled`), jamais `disabled`, qui lui retirerait le focus.
