@@ -4,6 +4,8 @@ const racine = vi.hoisted(() => ({ langue: "fr" }));
 vi.mock("next/root-params", () => ({ langue: async () => racine.langue }));
 // Lecture du flux NHC (serveur seulement) : couverte par ses propres tests et par les e2e.
 vi.mock("@/lib/nhc/lecture", () => ({ fluxNhc: vi.fn() }));
+// Lecture de l'historique des alertes (serveur seulement) : couverte par ChronologieDuSysteme.test.tsx.
+vi.mock("@/lib/db/chronologieEnCache", () => ({ periodesDuSystemeEnCache: vi.fn() }));
 
 import { generateMetadata } from "./page";
 
