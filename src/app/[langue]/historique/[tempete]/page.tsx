@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { Lien } from "@/components/langue/Lien";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { MentionOfficielle } from "@/components/MentionOfficielle";
 import { CarteTrajectoire } from "@/components/historique/CarteTrajectoire";
 import { SourceHurdat2 } from "@/components/historique/SourceHurdat2";
 import { TableauTrajectoire } from "@/components/historique/TableauTrajectoire";
+import { SourceSaison } from "@/components/saisons/SourceSaison";
 import type { DernierImport, TempeteHistorique } from "@/lib/db/historique";
 import { chargerDernierImport, chargerTempete } from "@/lib/historique/chargement";
 import {
@@ -18,7 +22,11 @@ import {
 import { calculerPassage, categorieVent } from "@/lib/hurdat2/passages";
 import { nomIle, nomVille, trouverIle } from "@/lib/iles";
 import { langueDeLaPage } from "@/lib/langueDeLaPage";
+import { COOKIE_FIXTURE, fixtureDemandee } from "@/lib/nhc/source";
+import { chargerSaisonProvisoire } from "@/lib/saisons/chargement";
+import { tempeteProvisoire } from "@/lib/saisons/fiche";
 import { HISTORIQUE } from "@/lib/textes/historique";
+import { SAISONS } from "@/lib/textes/saisons";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: HISTORIQUE[await langueDeLaPage()].fiche.titreOnglet };
@@ -47,9 +55,9 @@ async function Fiche({ params, searchParams }: PageProps<"/[langue]/historique/[
 
   let tempete: TempeteHistorique | null;
   let dernierImport: DernierImport | null;
-  try {
-    [tempete, dernierImport] = await Promise.all([chargerTempete(id), chargerDernierImport()]);
-  } catch (erreur) {
+  // Système d'une saison pas encore publiée dans HURDAT2 (US-18) : heure de mise à jour de ses b-decks.
+  let provisoire: { misAJourLe: string | null } | null = null;
+  const indisponible = (erreur: unknown) => {
     console.error("Fiche historique indisponible :", erreur instanceof Error ? erreur.message : "erreur inconnue");
     return (
       <>
@@ -59,6 +67,24 @@ async function Fiche({ params, searchParams }: PageProps<"/[langue]/historique/[
         <SourceHurdat2 langue={langue} dernierImport={null} />
       </>
     );
+  };
+  try {
+    [tempete, dernierImport] = await Promise.all([chargerTempete(id), chargerDernierImport()]);
+  } catch (erreur) {
+    return indisponible(erreur);
+  }
+  if (!tempete) {
+    // Hors du try : le pré-rendu s'arrête ici, et son rejet ne doit pas passer pour une panne.
+    await connection();
+    const fixture = fixtureDemandee(process.env, (await cookies()).get(COOKIE_FIXTURE)?.value);
+    try {
+      const trouvee = await tempeteProvisoire(id, dernierImport?.derniereAnnee ?? null, (annee) =>
+        chargerSaisonProvisoire(annee, fixture),
+      );
+      if (trouvee) [tempete, provisoire] = [trouvee.tempete, { misAJourLe: trouvee.misAJourLe }];
+    } catch (erreur) {
+      return indisponible(erreur);
+    }
   }
   if (!tempete || tempete.points.length === 0) notFound();
 
@@ -78,6 +104,11 @@ async function Fiche({ params, searchParams }: PageProps<"/[langue]/historique/[
         </Lien>
       )}
       <h1 className="text-3xl font-bold">{titre}</h1>
+      {provisoire && (
+        <p className="rounded-2xl bg-surface p-4 text-base">
+          <strong>{SAISONS[langue].bilan.provisoire}</strong> · {SAISONS[langue].bilan.explicationProvisoire}
+        </p>
+      )}
       <dl className="grid grid-cols-1 gap-y-1 rounded-2xl bg-surface p-4 text-base">
         <dt className="text-muted">{textes.intensiteMax}</dt>
         <dd>
@@ -112,7 +143,14 @@ async function Fiche({ params, searchParams }: PageProps<"/[langue]/historique/[
         </summary>
         <TableauTrajectoire langue={langue} points={tempete.points} />
       </details>
-      <SourceHurdat2 langue={langue} dernierImport={dernierImport} />
+      {provisoire ? (
+        <>
+          <SourceSaison langue={langue} source={{ type: "provisoire", misAJourLe: provisoire.misAJourLe }} />
+          <MentionOfficielle className="text-sm text-muted" />
+        </>
+      ) : (
+        <SourceHurdat2 langue={langue} dernierImport={dernierImport} />
+      )}
     </>
   );
 }

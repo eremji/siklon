@@ -4,6 +4,7 @@ const racine = vi.hoisted(() => ({ langue: "fr" }));
 vi.mock("next/root-params", () => ({ langue: async () => racine.langue }));
 // Lecture de la base (serveur seulement) : couverte par ses propres tests et par les e2e.
 vi.mock("@/lib/historique/chargement", () => ({ chargerTempete: vi.fn(), chargerDernierImport: vi.fn() }));
+vi.mock("@/lib/saisons/chargement", () => ({ chargerSaisonProvisoire: vi.fn() }));
 
 import { generateMetadata } from "./page";
 
