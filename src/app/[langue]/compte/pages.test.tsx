@@ -58,7 +58,7 @@ describe("pages du compte", () => {
     render(await Supprime.default());
     expect(screen.getByRole("heading", { level: 1, name: "Compte supprimé" })).toBeInTheDocument();
     expect(screen.getByText(/toutes ses données ont été effacés/i)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Revenir à la carte" })).toHaveAttribute("href", "/fr");
+    expect(screen.getByRole("link", { name: "Revenir à la carte" })).toHaveAttribute("href", "/fr/carte");
     expect((await Supprime.generateMetadata()).title).toBe("Compte supprimé · Siklon");
   });
 
@@ -167,7 +167,7 @@ describe("pages du compte en anglais (US-10)", () => {
     expect(
       screen.getByText("Your account and all its data have been erased. You can keep following cyclones without an account."),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Back to the map" })).toHaveAttribute("href", "/en");
+    expect(screen.getByRole("link", { name: "Back to the map" })).toHaveAttribute("href", "/en/carte");
   });
 });
 

@@ -10,7 +10,7 @@ async function fixtureNhc(context: BrowserContext, baseURL: string | undefined, 
 }
 
 // DESIGN.md : zones tactiles de 44 px minimum, y compris pour un lien placé dans une phrase.
-for (const chemin of ["/", "/iles/guadeloupe", "/systemes/al112026"]) {
+for (const chemin of ["/carte", "/iles/guadeloupe", "/systemes/al112026"]) {
   test(`le lien nhc.noaa.gov du texte de ${chemin} fait au moins 44 px de haut`, async ({ page, context, baseURL }) => {
     await fixtureNhc(context, baseURL, "indisponible");
     await page.goto(chemin);
