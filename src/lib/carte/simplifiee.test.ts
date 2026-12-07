@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { Emprise } from "./emprise";
-import { type Etiquette, HAUTEUR_SVG, LARGEUR_SVG, MARGES_SVG, cadreSvg, placerEtiquettes } from "./simplifiee";
+import {
+  type Etiquette,
+  HAUTEUR_SVG,
+  LARGEUR_SVG,
+  MARGES_SVG,
+  cadreSvg,
+  cadreVisible,
+  placerEtiquettes,
+} from "./simplifiee";
 
 const EMPRISE: Emprise = [
   [-80, 10],
@@ -44,6 +52,35 @@ describe("cadreSvg", () => {
     const unDegreLongitude = projeter(-69, 15).x - projeter(-70, 15).x;
     const unDegreLatitude = projeter(-70, 14).y - projeter(-70, 15).y;
     expect(unDegreLongitude / unDegreLatitude).toBeCloseTo(Math.cos((15 * Math.PI) / 180), 6);
+  });
+});
+
+// US-23 : les côtes sont découpées à la zone réellement visible, plus large que l'emprise
+// à cause des marges et du rapport 4:3.
+describe("cadreVisible", () => {
+  for (const [nom, empriseTestee] of [
+    ["une emprise plus large que haute", EMPRISE],
+    ["une emprise plus haute que large", [[-62, 10], [-58, 30]] as Emprise],
+  ] as const) {
+    it(`couvre tout le dessin, du coin nord-ouest au coin sud-est, pour ${nom}`, () => {
+      const { projeter } = cadreSvg(empriseTestee);
+      const { lonMin, lonMax, latMin, latMax } = cadreVisible(empriseTestee);
+
+      const nordOuest = projeter(lonMin, latMax);
+      const sudEst = projeter(lonMax, latMin);
+      expect(nordOuest.x).toBeCloseTo(0, 6);
+      expect(nordOuest.y).toBeCloseTo(0, 6);
+      expect(sudEst.x).toBeCloseTo(LARGEUR_SVG, 6);
+      expect(sudEst.y).toBeCloseTo(HAUTEUR_SVG, 6);
+    });
+  }
+
+  it("contient l'emprise, marges comprises", () => {
+    const { lonMin, lonMax, latMin, latMax } = cadreVisible(EMPRISE);
+    expect(lonMin).toBeLessThan(-80);
+    expect(lonMax).toBeGreaterThan(-60);
+    expect(latMin).toBeLessThan(10);
+    expect(latMax).toBeGreaterThan(20);
   });
 });
 

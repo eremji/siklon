@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { ilesSuiviesCourantes } from "@/lib/accueil/ilesSuiviesCourantes";
 import { CarteSystemes } from "@/components/carte/CarteSystemes";
+import { terresCarteSimplifiee } from "@/lib/carte/terres";
 import { langueDeLaPage } from "@/lib/langueDeLaPage";
 import { previsionEnCache } from "@/lib/nhc/cache";
 import { fluxNhc } from "@/lib/nhc/lecture";
@@ -20,7 +21,14 @@ export async function SystemesActifs() {
     fixture ? previsionsFixture(fixture) : chargerPrevisions(systemes, previsionEnCache),
     ilesSuiviesCourantes(),
   ]);
-  const carte = flux.etat === "ok" && <CarteSystemes systemes={systemes} previsions={previsions} />;
+  const carte = flux.etat === "ok" && (
+    <CarteSystemes
+      systemes={systemes}
+      previsions={previsions}
+      // US-23 : les côtes de la carte de secours, découpées ici pour rester hors du navigateur.
+      terres={terresCarteSimplifiee(systemes, Object.values(previsions))}
+    />
+  );
   const liste = <ListeSystemes langue={await langueDeLaPage()} flux={flux} previsions={previsions} />;
   // US-14 : l'essentiel avant la carte. Un compte qui suit une île a déjà son résumé en haut de
   // l'accueil ; pour un visiteur, l'essentiel est la liste des systèmes.

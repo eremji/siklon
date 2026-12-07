@@ -54,3 +54,39 @@ test("avec l'économiseur de données, la carte simplifiée s'affiche sans tél�
   await page.waitForLoadState("load");
   expect(workers).toEqual([]);
 });
+
+// US-23 : les côtes, découpées sur le serveur. Début du fichier complet des côtes (cotes-atlantique.json).
+const EMPREINTE_COTES = "[-81.33,24.65],[-81.42,24.73]";
+
+test("la carte simplifiée dessine les côtes avec le jeton des terres, sans envoyer le fichier des côtes", async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "connection", { value: { saveData: true, effectiveType: "4g" } });
+  });
+  const corps: Promise<string>[] = [];
+  page.on("response", (reponse) => {
+    if (["document", "script", "fetch"].includes(reponse.request().resourceType())) {
+      corps.push(reponse.text().catch(() => ""));
+    }
+  });
+  await fixtureNhc(context, baseURL, "actifs");
+  await page.goto("/");
+
+  const carte = page
+    .getByRole("region", { name: "Carte des systèmes actifs" })
+    .getByRole("img", { name: "Carte simplifiée des systèmes actifs" });
+  const terres = carte.locator("path[data-terres]");
+  await expect(terres).toBeVisible();
+  // Jeton --map-land de DESIGN.md : #6B7470 en clair, #6A7376 en Veilleuse.
+  await expect(terres).toHaveCSS("fill", "rgb(107, 116, 112)");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(terres).toHaveCSS("fill", "rgb(106, 115, 118)");
+
+  await page.waitForLoadState("load");
+  const textes = await Promise.all(corps);
+  expect(textes.length).toBeGreaterThan(0);
+  expect(textes.filter((texte) => texte.includes(EMPREINTE_COTES))).toEqual([]);
+});

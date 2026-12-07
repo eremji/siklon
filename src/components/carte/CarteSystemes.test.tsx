@@ -224,6 +224,14 @@ describe("CarteSystemes", () => {
     expect(within(simplifiee).getByText("Kyle")).toBeInTheDocument();
   });
 
+  it("transmet à la carte simplifiée les terres calculées sur le serveur (US-23)", async () => {
+    espion.echoue = true;
+    render(<CarteSystemes systemes={systemes} terres="M10 10l5 0 0 5z" />);
+
+    const simplifiee = await screen.findByRole("img", { name: "Carte simplifiée des systèmes actifs" });
+    expect(simplifiee.querySelector("path[data-terres]")).toHaveAttribute("d", "M10 10l5 0 0 5z");
+  });
+
   it("remplace par la carte simplifiée une carte interactive encore en chargement après le délai (US-14)", async () => {
     render(<CarteSystemes systemes={systemes} delaiMs={30} />);
     await waitFor(() => expect(espion.options).toHaveLength(1));
