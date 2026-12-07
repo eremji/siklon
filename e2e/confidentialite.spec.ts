@@ -44,7 +44,7 @@ test.describe("en anglais (US-10)", () => {
     await expect(page).toHaveTitle("Privacy · Siklon");
     await expect(page.getByRole("heading", { level: 1, name: "Privacy" })).toBeVisible();
     await expect(page.getByRole("region", { name: "Who sees your IP address" })).toContainText("OpenFreeMap");
-    await expect(page.getByText("Last updated: 3 December 2026.")).toBeVisible();
+    await expect(page.getByText("Last updated: 7 December 2026.")).toBeVisible();
 
     const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
     expect(violations).toEqual([]);

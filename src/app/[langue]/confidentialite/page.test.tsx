@@ -76,6 +76,14 @@ describe("Page de confidentialité", () => {
     expect(section).not.toHaveTextContent(/un cookie seulement si vous vous connectez/i);
   });
 
+  it("annonce le cookie de l'île choisie sur l'accueil sans compte, gardé un an (US-24)", async () => {
+    render(await Page());
+    const section = screen.getByRole("region", { name: "Cookies" });
+    expect(section).toHaveTextContent(/Si vous choisissez votre île sur l'accueil sans compte, le cookie siklon-ile la retient pendant un an/);
+    const effacement = screen.getByRole("region", { name: "Supprimer vos données" });
+    expect(effacement).toHaveTextContent(/cookies de langue et d'île et le mémo gardés sur votre appareil restent/);
+  });
+
   it("annonce le cookie de session, déposé à la connexion, et celui, temporaire, de Google", async () => {
     render(await Page());
     const section = screen.getByRole("region", { name: "Cookies" });
@@ -161,7 +169,7 @@ describe("Page de confidentialité", () => {
     expect(section).toHaveTextContent(/checklist/);
     expect(section).toHaveTextContent(/journal des alertes/);
     expect(section).toHaveTextContent(/y compris chez Brevo, à qui Siklon demande d'effacer/);
-    expect(section).toHaveTextContent(/cookie de langue et le mémo gardés sur votre appareil restent/);
+    expect(section).toHaveTextContent(/cookies de langue et d'île et le mémo gardés sur votre appareil restent/);
     expect(section).toHaveTextContent(/reconnecter avec Google/);
     expect(within(section).getByRole("link", { name: "page Compte" })).toHaveAttribute("href", "/fr/compte");
   });
@@ -182,7 +190,7 @@ describe("Page de confidentialité", () => {
 
   it("indique sa date de mise à jour", async () => {
     render(await Page());
-    expect(screen.getByText(/Mise à jour : 3 décembre 2026/)).toBeInTheDocument();
+    expect(screen.getByText(/Mise à jour : 7 décembre 2026/)).toBeInTheDocument();
   });
 });
 
@@ -239,6 +247,13 @@ describe("Page de confidentialité en anglais (US-10)", () => {
     expect(within(section).getByRole("link", { name: "Account page" })).toHaveAttribute("href", "/en/compte");
   });
 
+  it("annonce en anglais le cookie de l'île choisie sur l'accueil sans compte", async () => {
+    await rendre();
+    const cookies = screen.getByRole("region", { name: "Cookies" });
+    expect(cookies).toHaveTextContent(/If you choose your island on the home screen without an account, the siklon-ile cookie remembers it for one year/);
+    expect(screen.getByRole("main")).toHaveTextContent(/The language and island cookies and the note kept on your device remain/);
+  });
+
   it("dit en anglais la checklist, le journal des alertes, le cookie de langue et le mémo de l'appareil", async () => {
     await rendre();
     const compte = screen.getByRole("region", { name: "What Siklon collects" });
@@ -284,7 +299,7 @@ describe("Page de confidentialité en anglais (US-10)", () => {
       "href",
       "https://vercel.com/legal/privacy-policy",
     );
-    expect(screen.getByText("Last updated: 3 December 2026.")).toBeInTheDocument();
+    expect(screen.getByText("Last updated: 7 December 2026.")).toBeInTheDocument();
   });
 });
 
