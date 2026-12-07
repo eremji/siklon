@@ -3,6 +3,7 @@
 // supprimer). Fonctionne sans JavaScript ; l'échec éventuel est annoncé sous le bouton.
 import { useActionState } from "react";
 import type { EtatAction } from "@/app/[langue]/iles/[ile]/checklist/actions";
+import { BoutonEnvoi } from "@/components/BoutonEnvoi";
 import { ChampLangueInterface } from "@/components/langue/ContexteLangue";
 
 export function BoutonAction({ action, champs, libelle, description }: {
@@ -19,14 +20,13 @@ export function BoutonAction({ action, champs, libelle, description }: {
         <input key={nom} type="hidden" name={nom} value={valeur} />
       ))}
       <ChampLangueInterface />
-      <button
-        type="submit"
+      <BoutonEnvoi
         aria-label={description}
-        disabled={enCours}
-        className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full px-3 text-base text-accent underline underline-offset-4 disabled:cursor-wait disabled:opacity-60"
+        enCours={enCours}
+        className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full px-3 text-base text-accent underline underline-offset-4 aria-disabled:cursor-wait aria-disabled:opacity-60"
       >
         {libelle}
-      </button>
+      </BoutonEnvoi>
       {etat?.message && (
         <p role="alert" className="text-sm text-danger-text">
           {etat.message}

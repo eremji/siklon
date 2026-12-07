@@ -3,6 +3,7 @@
 // comme un formulaire classique ; en cas de refus, la saisie est gardée et le message annoncé.
 import { useActionState } from "react";
 import type { EtatAction } from "@/app/[langue]/iles/[ile]/checklist/actions";
+import { BoutonEnvoi } from "@/components/BoutonEnvoi";
 import { ChampLangueInterface, useLangue } from "@/components/langue/ContexteLangue";
 import { CHECKLIST } from "@/lib/textes/checklist";
 
@@ -34,13 +35,12 @@ export function FormulaireAjout({ action, longueurMax }: {
           aria-describedby={etat?.message ? ERREUR : undefined}
           className="min-h-12 min-w-0 flex-1 rounded-xl border border-field bg-surface px-3 text-base text-foreground"
         />
-        <button
-          type="submit"
-          disabled={enCours}
-          className="min-h-12 shrink-0 cursor-pointer rounded-full bg-accent px-5 text-base font-bold text-on-accent disabled:cursor-wait disabled:opacity-60"
+        <BoutonEnvoi
+          enCours={enCours}
+          className="min-h-12 shrink-0 cursor-pointer rounded-full bg-accent px-5 text-base font-bold text-on-accent aria-disabled:cursor-wait aria-disabled:opacity-60"
         >
           {textes.ajouter}
-        </button>
+        </BoutonEnvoi>
       </div>
       {etat?.message && (
         <p id={ERREUR} role="alert" className="text-sm text-danger-text">
