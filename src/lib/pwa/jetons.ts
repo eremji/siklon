@@ -4,10 +4,10 @@
 
 /** Thème clair : noms et valeurs des jetons de globals.css. */
 export const JETONS_CLAIR = {
-  bg: "#F2F7F6",
-  soft: "#E3F0EE",
-  text: "#10292E",
-  "text-2": "#3E5A60",
+  bg: "#F6F3EC",
+  soft: "#DCD5C8",
+  text: "#12181B",
+  "text-2": "#4F5559",
   header: "#0E5E6F",
   "header-text": "#FFFFFF",
   accent: "#0E5E6F",
@@ -25,10 +25,10 @@ export const JETONS_CLAIR = {
   "danger-soft": "#FDECEC",
 } as const;
 
-/** Thème sombre. */
+/** Thème Veilleuse (sombre, noir pur). */
 export const JETONS_SOMBRE = {
-  bg: "#0B1F24",
-  header: "#12303A",
+  bg: "#000000",
+  header: "#121618",
   /** Turquoise de la spirale sur l'icône (DESIGN.md, « Logo et icône »). */
   accent: "#5EC4C9",
 } as const;

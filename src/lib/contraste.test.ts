@@ -43,11 +43,18 @@ const PAIRES_TEXTE: [texte: string, fond: string][] = [
   ["text", "soft"],
   ["text-2", "soft"],
   ["accent", "surface"],
+  ["accent", "bg"],
   ["on-accent", "accent"],
+  ["header-text", "header"],
+  ["danger-text", "surface"],
+  ["text", "danger-soft"],
 ];
 const PAIRES_GRAPHISME: [trait: string, fond: string][] = [
   ["accent", "soft"],
   ["field", "surface"],
+  ["field", "bg"],
+  ["map-land", "map-sea"],
+  ["map-land-hi", "map-sea"],
 ];
 
 describe.each(["clair", "sombre"] as const)("jetons du thème %s", (theme) => {
@@ -59,5 +66,29 @@ describe.each(["clair", "sombre"] as const)("jetons du thème %s", (theme) => {
 
   it.each(PAIRES_GRAPHISME)("trait --%s sur --%s : 3:1", (trait, fond) => {
     expect(ratioContraste(valeurs[trait], valeurs[fond])).toBeGreaterThanOrEqual(3);
+  });
+});
+
+// Refonte G (#196) : le sombre devient « Veilleuse », noir pur et texte blanc cassé.
+describe("thème Veilleuse", () => {
+  const { sombre } = jetons();
+
+  it("a un fond noir pur et un texte blanc cassé", () => {
+    expect(sombre.bg).toBe("#000000");
+    expect(sombre.text).toBe("#EEF0EC");
+  });
+
+  it("n'a plus le bleu-vert de l'ancien thème sombre", () => {
+    expect(Object.values(sombre)).not.toContain("#12303A");
+    expect(Object.values(sombre)).not.toContain("#0B1F24");
+  });
+
+  it("est le même qu'il suive le téléphone ou qu'il soit choisi", () => {
+    const css = readFileSync(join(process.cwd(), "src/app/[langue]/globals.css"), "utf8");
+    const bloc = (debut: string) => {
+      const i = css.indexOf(debut);
+      return css.slice(css.indexOf("{", i) + 1, css.indexOf("}", i)).replace(/\s+/g, " ").trim();
+    };
+    expect(bloc(':root:not([data-theme="light"])')).toBe(bloc(':root[data-theme="dark"]'));
   });
 });

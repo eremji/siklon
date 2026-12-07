@@ -198,13 +198,13 @@ test("la fiche d'un système se parcourt au clavier", async ({ page }) => {
 });
 
 for (const colorScheme of ["light", "dark"] as const) {
-  test(`en thème ${colorScheme === "light" ? "clair" : "sombre"}, le focus de la carte et de ses crédits est entouré d'un contour entier, aux couleurs des jetons`, async ({
+  test(`en thème ${colorScheme === "light" ? "clair" : "Veilleuse"}, le focus de la carte et de ses crédits est entouré d'un contour entier, aux couleurs des jetons`, async ({
     page,
   }) => {
     await page.emulateMedia({ colorScheme });
     await page.goto("/fr");
     const { carte, bouton } = await carteAvecCredits(page);
-    const texte = colorScheme === "light" ? "rgb(16, 41, 46)" : "rgb(230, 242, 240)";
+    const texte = colorScheme === "light" ? "rgb(18, 24, 27)" : "rgb(238, 240, 236)";
 
     // Le contour de la zone de dessin serait rogné par le cadre : c'est le cadre qui est entouré.
     await page.getByRole("link", { name: "Thirteen" }).focus();
