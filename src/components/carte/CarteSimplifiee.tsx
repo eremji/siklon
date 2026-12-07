@@ -23,9 +23,13 @@ const arrondi = (n: number) => Math.round(n * 10) / 10;
 export function CarteSimplifiee({
   systemes,
   previsions = AUCUNE_PREVISION,
+  terres = "",
 }: {
   systemes: SystemeActif[];
   previsions?: Record<string, Prevision>;
+  // Côtes visibles, en chemin SVG déjà projeté : calculées sur le serveur (lib/carte/terres.ts),
+  // pour ne jamais envoyer le fichier des côtes au navigateur (US-23).
+  terres?: string;
 }) {
   const langue = useLangue();
   const liste = Object.values(previsions);
@@ -70,6 +74,7 @@ export function CarteSimplifiee({
       style={{ aspectRatio: `${largeur} / ${arrondi(hauteur)}` }}
     >
       <svg viewBox={`0 0 ${largeur} ${arrondi(hauteur)}`} className="absolute inset-0 size-full" aria-hidden="true">
+        {terres && <path data-terres d={terres} className="fill-land" />}
         {traces.map((points, i) => (
           <g key={i} className="fill-none" strokeLinecap="round" strokeLinejoin="round">
             <polyline points={points} className="stroke-surface" strokeWidth={5} vectorEffect="non-scaling-stroke" />

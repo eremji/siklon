@@ -334,6 +334,17 @@ faire les bonnes démarches.
   checklist ; celle-ci gagne une section « Après le passage » (US-08).
 - À décider : notifier ou non la fin d'alerte (US-07).
 
+### US-23 : Voir les côtes sur la carte de secours (#182)
+En tant que visiteur dont la carte interactive ne se charge pas, je veux
+voir les côtes des îles sur la carte simplifiée, afin de situer les
+systèmes par rapport à mon île.
+- La carte simplifiée dessine les terres visibles, sous la trajectoire,
+  les marqueurs et les noms d'îles, avec la même projection.
+- Les tracés sont découpés et simplifiés sur le serveur : le fichier des
+  côtes n'est jamais envoyé au navigateur (environ 5 ko de chemin SVG).
+- Les terres utilisent le jeton `--map-land` (DESIGN.md), en clair et en
+  Veilleuse.
+
 ## Constantes et référentiels
 Les tests et le code utilisent ces noms ; aucune valeur en dur ailleurs.
 

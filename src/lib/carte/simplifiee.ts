@@ -17,24 +17,41 @@ export interface Cadre {
 
 // Projection équirectangulaire, peu déformante à ces latitudes. Comme fitBounds de MapLibre,
 // l'emprise est centrée et agrandie au plus dans le cadre, marges déduites, sans être étirée.
-export function cadreSvg([[ouest, sud], [est, nord]]: Emprise): Cadre & {
-  projeter: (longitude: number, latitude: number) => { x: number; y: number };
-} {
+function parametres([[ouest, sud], [est, nord]]: Emprise) {
   const cosinus = Math.cos((((sud + nord) / 2) * Math.PI) / 180);
   const largeurUtile = LARGEUR_SVG - MARGES_SVG.gauche - MARGES_SVG.droite;
   const hauteurUtile = HAUTEUR_SVG - MARGES_SVG.haut - MARGES_SVG.bas;
-  // Unités SVG par degré de latitude.
-  const echelle = Math.min(largeurUtile / ((est - ouest) * cosinus), hauteurUtile / (nord - sud));
-  const centreX = MARGES_SVG.gauche + largeurUtile / 2;
-  const centreY = MARGES_SVG.haut + hauteurUtile / 2;
+  return {
+    cosinus,
+    // Unités SVG par degré de latitude.
+    echelle: Math.min(largeurUtile / ((est - ouest) * cosinus), hauteurUtile / (nord - sud)),
+    centreX: MARGES_SVG.gauche + largeurUtile / 2,
+    centreY: MARGES_SVG.haut + hauteurUtile / 2,
+    longitudeCentre: (ouest + est) / 2,
+    latitudeCentre: (sud + nord) / 2,
+  };
+}
+
+export function cadreSvg(emprise: Emprise): Cadre & {
+  projeter: (longitude: number, latitude: number) => { x: number; y: number };
+} {
+  const { cosinus, echelle, centreX, centreY, longitudeCentre, latitudeCentre } = parametres(emprise);
   return {
     largeur: LARGEUR_SVG,
     hauteur: HAUTEUR_SVG,
     projeter: (longitude, latitude) => ({
-      x: centreX + (longitude - (ouest + est) / 2) * cosinus * echelle,
-      y: centreY - (latitude - (sud + nord) / 2) * echelle,
+      x: centreX + (longitude - longitudeCentre) * cosinus * echelle,
+      y: centreY - (latitude - latitudeCentre) * echelle,
     }),
   };
+}
+
+/** Zone réellement visible du dessin, en degrés : l'emprise plus les marges et le complément au 4:3. */
+export function cadreVisible(emprise: Emprise): { lonMin: number; lonMax: number; latMin: number; latMax: number } {
+  const { cosinus, echelle, centreX, centreY, longitudeCentre, latitudeCentre } = parametres(emprise);
+  const longitude = (x: number) => longitudeCentre + (x - centreX) / (cosinus * echelle);
+  const latitude = (y: number) => latitudeCentre - (y - centreY) / echelle;
+  return { lonMin: longitude(0), lonMax: longitude(LARGEUR_SVG), latMin: latitude(HAUTEUR_SVG), latMax: latitude(0) };
 }
 
 export interface Etiquette {

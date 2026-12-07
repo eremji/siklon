@@ -77,6 +77,27 @@ describe("CarteSimplifiee", () => {
     expect(Number.parseFloat(marqueur.style.top)).toBeLessThan(trinite.haut);
   });
 
+  it("dessine les terres reçues du serveur sous la trajectoire, les îles et leurs noms (US-23)", () => {
+    const terres = "M10 10l5 0 0 5z";
+    const { container } = render(
+      <CarteSimplifiee systemes={[kyle]} previsions={{ al112026: prevision }} terres={terres} />,
+    );
+    const svg = container.querySelector("svg")!;
+    const terre = svg.querySelector("path[data-terres]")!;
+
+    expect(terre.getAttribute("d")).toBe(terres);
+    // Jeton --map-land (DESIGN.md), en clair comme en Veilleuse.
+    expect(terre).toHaveClass("fill-land");
+    // Premier dessiné, donc dessous.
+    expect(svg.firstElementChild).toBe(terre);
+  });
+
+  it("sans terres reçues, ne dessine pas de chemin vide", () => {
+    const { container } = render(<CarteSimplifiee systemes={[kyle]} />);
+
+    expect(container.querySelector("path[data-terres]")).toBeNull();
+  });
+
   it("en anglais, nomme la carte et les îles en anglais (US-10)", () => {
     render(
       <FournisseurLangue langue="en">

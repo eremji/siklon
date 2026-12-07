@@ -67,12 +67,15 @@ export function CarteSystemes({
   systemes,
   previsions = AUCUNE_PREVISION,
   delaiMs = DELAI_CARTE_INTERACTIVE_S * 1000,
+  terres,
 }: {
   systemes: SystemeActif[];
   // Prévisions disponibles, par identifiant de système.
   previsions?: Record<string, Prevision>;
   // Délai laissé à la carte interactive pour se charger avant la carte simplifiée.
   delaiMs?: number;
+  // Côtes de la carte simplifiée, calculées sur le serveur (US-23).
+  terres?: string;
 }) {
   const langue = useLangue();
   const conteneur = useRef<HTMLDivElement>(null);
@@ -152,7 +155,7 @@ export function CarteSystemes({
     <div role="region" aria-label={SYSTEMES[langue].carte.region} className="relative">
       {secours ? (
         <div className="flex flex-col gap-2">
-          <CarteSimplifiee systemes={systemes} previsions={previsions} />
+          <CarteSimplifiee systemes={systemes} previsions={previsions} terres={terres} />
           <p role="status" className="text-base text-muted">
             {SYSTEMES[langue].carte[secours]}
           </p>
