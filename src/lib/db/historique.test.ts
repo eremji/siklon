@@ -6,7 +6,14 @@ import { join } from "node:path";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { PassageIle } from "../hurdat2/passages";
 import type { TempeteHurdat2 } from "../hurdat2/parseur";
-import { type ImportHistorique, lireDernierImport, lirePassages, lireTempete, remplacerHistorique } from "./historique";
+import {
+  type ImportHistorique,
+  lireDernierImport,
+  lirePassages,
+  lireSaison,
+  lireTempete,
+  remplacerHistorique,
+} from "./historique";
 
 // Démarrer PGlite et appliquer les migrations prend plusieurs secondes quand les fichiers tournent en parallèle.
 const DEMARRAGE_PGLITE_MS = 30_000;
@@ -133,6 +140,23 @@ describe("lireTempete", () => {
     requetes.length = 0;
     expect(await lireTempete(compteur, "AL991999")).toBeNull();
     expect(requetes).toHaveLength(1);
+  });
+});
+
+describe("lireSaison", () => {
+  it("donne les tempêtes d'une saison avec leurs points, dans l'ordre", async () => {
+    await remplacerHistorique(db, {
+      ...donnees(),
+      tempetes: [tempete("AL152017", 2017, "MARIA"), tempete("AL112017", 2017, "IRMA"), tempete("AL111989", 1989, "HUGO")],
+      passages: [],
+    });
+    const saison = await lireSaison(db, 2017);
+    expect(saison.map((t) => t.id)).toEqual(["AL112017", "AL152017"]);
+    expect(saison[1]).toEqual({ id: "AL152017", nom: "MARIA", annee: 2017, points: tempete("AL152017", 2017, "MARIA").points });
+  });
+
+  it("donne une liste vide pour une saison absente", async () => {
+    expect(await lireSaison(db, 2030)).toEqual([]);
   });
 });
 

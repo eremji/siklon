@@ -25,6 +25,15 @@ export const ANNEE_DEBUT_SAISON_RISQUE = 1966;
 /** Part des passages que la phrase de « Saison à risque » regroupe dans la plus courte suite de mois (US-17). */
 export const PART_SAISON_RISQUE = 0.75;
 
+/**
+ * Moyennes annuelles 1991-2020 du bassin Atlantique publiées par la NOAA (US-18) : tempêtes nommées,
+ * ouragans et ouragans majeurs (catégorie 3 et plus). Source : NOAA, « Climate Prediction Center »,
+ * normales 1991-2020 de la saison des ouragans de l'Atlantique.
+ */
+export const MOYENNE_TEMPETES_NOMMEES = 14;
+export const MOYENNE_OURAGANS = 7;
+export const MOYENNE_OURAGANS_MAJEURS = 3;
+
 /** Écart maximal entre deux lectures du flux NHC (US-11) ; au-delà, une source sans lecture réussie est signalée au journal. */
 export const INTERVALLE_MAX_LECTURE_NHC_MIN = 15;
 

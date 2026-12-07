@@ -88,6 +88,27 @@ export async function lireTempete(db: Executeur, id: string): Promise<TempeteHis
   return { id: identifiantTempete, nom, annee, points };
 }
 
+/** Tempêtes d'une saison et leurs trajectoires, par numéro (US-18). Une seule requête : un aller-retour. */
+export async function lireSaison(db: Executeur, annee: number): Promise<TempeteHistorique[]> {
+  const { rows } = await db.query(
+    `select t.id, t.nom, t.annee, p.horodatage, p.identifiant, p.statut, p.lat, p.lon,
+            p.vent_kt as "ventKt", p.pression_mb as "pressionMb"
+       from public.hurdat2_tempetes t
+       join public.hurdat2_points p on p.tempete_id = t.id
+      where t.annee = $1
+      order by t.numero, p.rang`,
+    [annee],
+  );
+  const tempetes = new Map<string, TempeteHistorique>();
+  for (const ligne of rows as (Omit<TempeteHistorique, "points"> & PointHurdat2)[]) {
+    const { id, nom, annee: an, horodatage, identifiant, statut, lat, lon, ventKt, pressionMb } = ligne;
+    let tempete = tempetes.get(id);
+    if (!tempete) tempetes.set(id, (tempete = { id, nom, annee: an, points: [] }));
+    tempete.points.push({ horodatage, identifiant, statut, lat, lon, ventKt, pressionMb });
+  }
+  return [...tempetes.values()];
+}
+
 export async function lireDernierImport(db: Executeur): Promise<DernierImport | null> {
   const { rows } = await db.query(
     `select fichier, to_char(version_nhc, 'YYYY-MM-DD') as "versionNhc", nb_tempetes as "nbTempetes",
