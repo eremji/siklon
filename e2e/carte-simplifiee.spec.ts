@@ -73,7 +73,7 @@ test("la carte simplifiée dessine les côtes avec le jeton des terres, sans env
     }
   });
   await fixtureNhc(context, baseURL, "actifs");
-  await page.goto("/");
+  await page.goto("/carte");
 
   const carte = page
     .getByRole("region", { name: "Carte des systèmes actifs" })
