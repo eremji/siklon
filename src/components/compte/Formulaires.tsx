@@ -1,6 +1,7 @@
 "use client";
 // Formulaires d'inscription et de connexion (US-05). L'action est une server action passée par la
 // page : sans JavaScript, le formulaire est envoyé normalement ; avec, l'erreur s'affiche sur place.
+import { BoutonEnvoi } from "@/components/BoutonEnvoi";
 import { ChampLangueInterface, useLangue } from "@/components/langue/ContexteLangue";
 import { Lien } from "@/components/langue/Lien";
 import { useSearchParams } from "next/navigation";
@@ -40,7 +41,7 @@ type ActionAlertesEmail = (etat: EtatAlertesEmail, donnees: FormData) => Promise
 export type ActionGoogle = (donnees: FormData) => Promise<void>;
 
 const CHAMP = "min-h-12 w-full rounded-xl border border-field bg-surface px-3 text-base text-foreground";
-const BOUTON = "min-h-12 rounded-full bg-accent px-6 text-base font-bold text-on-accent disabled:opacity-70";
+const BOUTON = "min-h-12 rounded-full bg-accent px-6 text-base font-bold text-on-accent aria-disabled:opacity-70";
 
 // Identifiants fixes et propres à chaque formulaire, plutôt que useId : Next.js garde la page
 // précédente cachée dans le DOM, et useId y redonnerait les mêmes identifiants.
@@ -190,9 +191,9 @@ export function FormulaireInscription({ action, google }: { action: Action; goog
           </label>
         ))}
       </fieldset>
-      <button type="submit" disabled={enCours} className={BOUTON}>
+      <BoutonEnvoi enCours={enCours} className={BOUTON}>
         {enCours ? textes.inscription.enCours : textes.inscription.creer}
-      </button>
+      </BoutonEnvoi>
       {google && (
         <>
           <Separateur />
@@ -217,9 +218,9 @@ export function FormulaireConnexion({ action }: { action: Action }) {
       <Erreur message={etat.message} />
       <ChampEmail formulaire="connexion" defaut={etat.email} />
       <ChampMotDePasse formulaire="connexion" nouveau={false} />
-      <button type="submit" disabled={enCours} className={BOUTON}>
+      <BoutonEnvoi enCours={enCours} className={BOUTON}>
         {enCours ? textes.connexion.enCours : textes.connexion.bouton}
-      </button>
+      </BoutonEnvoi>
     </form>
   );
 }
@@ -268,13 +269,12 @@ export function FormulaireSuppression({
             />
           </div>
         )}
-        <button
-          type="submit"
-          disabled={enCours}
-          className="min-h-12 rounded-full border-2 border-danger-text px-6 text-base font-bold text-danger-text disabled:opacity-70"
+        <BoutonEnvoi
+          enCours={enCours}
+          className="min-h-12 rounded-full border-2 border-danger-text px-6 text-base font-bold text-danger-text aria-disabled:opacity-70"
         >
           {enCours ? textes.enCours : textes.bouton}
-        </button>
+        </BoutonEnvoi>
       </form>
     </section>
   );
@@ -314,9 +314,9 @@ export function FormulaireIles({ action, suivies }: { action: ActionIles; suivie
         <p role="status" className="text-base font-bold empty:hidden">
           {etat.confirmation}
         </p>
-        <button type="submit" disabled={enCours} className={BOUTON}>
+        <BoutonEnvoi enCours={enCours} className={BOUTON}>
           {enCours ? textes.enregistrement : textes.iles.bouton}
-        </button>
+        </BoutonEnvoi>
       </form>
     </section>
   );
@@ -354,9 +354,9 @@ export function FormulaireAlertesEmail({
         <p role="status" className="text-base font-bold empty:hidden">
           {etat.confirmation}
         </p>
-        <button type="submit" disabled={enCours} className={BOUTON}>
+        <BoutonEnvoi enCours={enCours} className={BOUTON}>
           {enCours ? textes.enregistrement : textes.alertesEmail.bouton}
-        </button>
+        </BoutonEnvoi>
       </form>
     </section>
   );
@@ -381,9 +381,9 @@ export function FormulaireConfirmationAdresse({ action, jeton }: { action: Actio
       <ChampLangueInterface />
       <Erreur message={etat.message} />
       <input type="hidden" name="jeton" value={jeton} />
-      <button type="submit" disabled={enCours} className={BOUTON}>
+      <BoutonEnvoi enCours={enCours} className={BOUTON}>
         {enCours ? textes.confirmation.enCours : textes.confirmation.bouton}
-      </button>
+      </BoutonEnvoi>
     </form>
   );
 }
@@ -397,13 +397,12 @@ export function FormulaireRenvoiConfirmation({ action }: { action: Action }) {
       <ChampLangueInterface />
       <Erreur message={etat.message} />
       <Confirmation message={etat.confirmation} />
-      <button
-        type="submit"
-        disabled={enCours}
-        className="min-h-12 rounded-full border border-accent px-6 text-base font-bold text-accent disabled:opacity-70"
+      <BoutonEnvoi
+        enCours={enCours}
+        className="min-h-12 rounded-full border border-accent px-6 text-base font-bold text-accent aria-disabled:opacity-70"
       >
         {enCours ? textes.envoi : textes.renvoi}
-      </button>
+      </BoutonEnvoi>
     </form>
   );
 }
@@ -417,9 +416,9 @@ export function FormulaireMotDePasseOublie({ action }: { action: Action }) {
       <ChampLangueInterface />
       <Erreur message={etat.message} />
       <ChampEmail formulaire="oubli" defaut={etat.email} />
-      <button type="submit" disabled={enCours} className={BOUTON}>
+      <BoutonEnvoi enCours={enCours} className={BOUTON}>
         {enCours ? textes.envoi : textes.oubli}
-      </button>
+      </BoutonEnvoi>
     </form>
   );
 }
@@ -449,9 +448,9 @@ export function FormulaireNouveauMotDePasse({ action, jeton }: { action: Action;
       )}
       <input type="hidden" name="jeton" value={jeton} />
       <ChampMotDePasse formulaire="nouveau" nouveau libelle={textes.nouveauMotDePasse} />
-      <button type="submit" disabled={enCours} className={BOUTON}>
+      <BoutonEnvoi enCours={enCours} className={BOUTON}>
         {enCours ? textes.enregistrement : textes.nouveau.bouton}
-      </button>
+      </BoutonEnvoi>
     </form>
   );
 }
