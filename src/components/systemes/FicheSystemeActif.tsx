@@ -53,7 +53,7 @@ export function FicheSystemeActif({
       {echec}
       <h1 className="text-3xl font-bold">{fiche.introuvable}</h1>
       <p className="rounded-2xl bg-surface p-4 text-base">{fiche.plusSuivi}</p>
-      <Lien href="/" className="flex min-h-11 items-center text-base text-accent underline underline-offset-4">
+      <Lien href="/carte" className="flex min-h-11 items-center text-base text-accent underline underline-offset-4">
         {fiche.voirActifs}
       </Lien>
       <p className="text-sm text-muted">

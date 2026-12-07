@@ -22,7 +22,7 @@ test("la fiche d'un système s'ouvre depuis la liste et affiche son intensité e
   baseURL,
 }) => {
   await fixtureNhc(context, baseURL, "actifs");
-  await page.goto("/");
+  await page.goto("/carte");
   await page.getByRole("link", { name: "Kyle" }).click();
 
   await expect(page).toHaveURL(/\/systemes\/al112026$/);
@@ -76,7 +76,7 @@ test("la fiche d'un système qui n'est plus actif le dit et renvoie vers la cart
   await page.goto("/systemes/al992026");
 
   await expect(page.getByRole("heading", { level: 1, name: "Système introuvable" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Voir les systèmes actifs" })).toHaveAttribute("href", "/fr");
+  await expect(page.getByRole("link", { name: "Voir les systèmes actifs" })).toHaveAttribute("href", "/fr/carte");
 });
 
 test("la fiche signale un flux NHC indisponible", async ({ page, context, baseURL }) => {
@@ -131,7 +131,7 @@ for (const colorScheme of ["light", "dark"] as const) {
 test.describe("en anglais (US-10)", () => {
   test("l'accueil et la fiche d'un système s'affichent en anglais", async ({ page, context, baseURL }) => {
     await fixtureNhc(context, baseURL, "actifs");
-    await page.goto("/en");
+    await page.goto("/en/carte");
 
     await expect(page.getByRole("heading", { level: 2, name: "Active systems in the Atlantic" })).toBeVisible();
     const liste = page.getByRole("list", { name: "Active systems" });

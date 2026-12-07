@@ -29,7 +29,7 @@ test("la liste des systèmes actifs est visible en moins de 3 s en 3G rapide", a
   await cdp.send("Network.emulateNetworkConditions", PROFIL_3G);
 
   const debut = Date.now();
-  await page.goto("/", { waitUntil: "commit" });
+  await page.goto("/carte", { waitUntil: "commit" });
   const systemes = page.getByRole("list", { name: "Systèmes actifs" }).filter({ visible: true });
   await expect(systemes.getByRole("listitem").first()).toBeVisible({ timeout: BUDGET_MS * 3 });
   const duree = Date.now() - debut;

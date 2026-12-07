@@ -18,7 +18,7 @@ export default async function Page() {
         {textes.efface}
       </p>
       <Lien
-        href="/"
+        href="/carte"
         className="flex min-h-12 items-center justify-center rounded-full bg-accent px-6 text-base font-bold text-on-accent"
       >
         {textes.carte}

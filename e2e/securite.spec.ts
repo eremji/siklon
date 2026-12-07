@@ -39,7 +39,7 @@ test("les pages sont servies avec une CSP et les en-têtes de sécurité, sans X
 test("la carte interactive se charge sans violation de la CSP", async ({ page, context, baseURL }) => {
   const violations = await surveillerCsp(page);
   await context.addCookies([{ name: "siklon-fixture-nhc", value: "actifs", url: baseURL ?? "http://localhost:3000" }]);
-  await page.goto("/");
+  await page.goto("/carte");
 
   await expect(page.getByRole("group", { name: /^Kyle/ })).toBeAttached();
   await expect(page.locator("canvas.maplibregl-canvas")).toBeAttached();

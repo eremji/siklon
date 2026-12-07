@@ -12,7 +12,7 @@ export default async function NotFound() {
       <h1 className="text-3xl font-bold">{textes.titre}</h1>
       <p className="text-base">{textes.explication}</p>
       <Lien
-        href="/"
+        href="/carte"
         className="flex min-h-12 items-center justify-center rounded-full bg-accent px-6 text-base font-bold text-on-accent"
       >
         {textes.retour}

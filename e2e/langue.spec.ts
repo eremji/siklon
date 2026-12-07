@@ -13,12 +13,11 @@ test.describe("navigateur en anglais", () => {
   });
 
   test("la navigation reste dans la langue de la page", async ({ page }) => {
-    await page.goto("/en");
+    await page.goto("/en/carte");
     const barre = page.getByRole("navigation", { name: "Main navigation" });
     await barre.getByRole("link", { name: "Home" }).click();
-    await expect(page).toHaveURL("/en/iles");
-    await page.getByRole("link", { name: "Guadeloupe" }).filter({ visible: true }).click();
-    await expect(page).toHaveURL("/en/iles/guadeloupe");
+    await expect(page).toHaveURL("/en");
+    await expect(page.getByRole("heading", { level: 2, name: "Your island" })).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
   });
 });

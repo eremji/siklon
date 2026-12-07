@@ -8,7 +8,7 @@ import { COMMUN } from "@/lib/textes/commun";
 
 // Refonte G (#196, DESIGN.md « Navigation ») : barre d'onglets fixe en bas. La cible est de 4 onglets
 // (Accueil, Carte, Alertes, Compte) ; Alertes viendra avec sa page (US-29, #202), en une ligne dans
-// ENTREES (icône et libellés sont prêts). Jusqu'à l'US-24, Accueil mène à la liste des îles.
+// ENTREES (icône et libellés sont prêts). Depuis l'US-24 (#197), Accueil est `/` et la carte `/carte`.
 
 // Icônes en trait (DESIGN.md, « Accessibilité »), tracées sur une grille de 24.
 const ICONES: Record<"accueil" | "carte" | "alertes" | "compte", ReactNode> = {
@@ -40,8 +40,8 @@ const ICONES: Record<"accueil" | "carte" | "alertes" | "compte", ReactNode> = {
 };
 
 const ENTREES = [
-  { href: "/iles", libelle: "accueil", section: (chemin: string) => /^\/(iles|historique)(\/|$)/.test(chemin) },
-  { href: "/", libelle: "carte", section: (chemin: string) => chemin === "/" || /^\/systemes(\/|$)/.test(chemin) },
+  { href: "/", libelle: "accueil", section: (chemin: string) => chemin === "/" || /^\/(iles|historique)(\/|$)/.test(chemin) },
+  { href: "/carte", libelle: "carte", section: (chemin: string) => /^\/(carte|systemes)(\/|$)/.test(chemin) },
   { href: "/compte", libelle: "compte", section: (chemin: string) => /^\/compte(\/|$)/.test(chemin) },
 ] as const;
 

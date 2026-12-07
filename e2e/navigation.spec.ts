@@ -6,20 +6,27 @@ test.beforeEach(async ({ page }) => {
   await page.route(/^https:\/\/tiles\.openfreemap\.org\//, (route) => route.abort());
 });
 
-// Refonte G (#196) : 3 onglets en attendant l'US-29, qui ajoutera Alertes.
+// Refonte G (#196) : 3 onglets en attendant l'US-29, qui ajoutera Alertes. Depuis l'US-24 (#197),
+// Accueil est `/` et la carte `/carte`.
 test("la barre d'onglets mène de la carte à l'accueil et retour", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/carte");
   const barre = page.getByRole("navigation", { name: "Navigation principale" });
   await expect(barre.getByRole("link")).toHaveText(["Accueil", "Carte", "Compte"]);
   await expect(barre.getByRole("link", { name: "Carte" })).toHaveAttribute("aria-current", "page");
 
   await barre.getByRole("link", { name: "Accueil" }).click();
-  await expect(page).toHaveURL("/fr/iles");
+  await expect(page).toHaveURL("/fr");
   await expect(barre.getByRole("link", { name: "Accueil" })).toHaveAttribute("aria-current", "page");
   await expect(barre.getByRole("link", { name: "Carte" })).not.toHaveAttribute("aria-current");
 
   await barre.getByRole("link", { name: "Carte" }).click();
-  await expect(page).toHaveURL("/fr");
+  await expect(page).toHaveURL("/fr/carte");
+});
+
+test("l'onglet Accueil reste actif sur les pages des îles", async ({ page }) => {
+  await page.goto("/iles/guadeloupe");
+  const barre = page.getByRole("navigation", { name: "Navigation principale" });
+  await expect(barre.getByRole("link", { name: "Accueil" })).toHaveAttribute("aria-current", "page");
 });
 
 test("la barre d'onglets reste en bas de l'écran, sur toute la largeur", async ({ page }) => {

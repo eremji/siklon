@@ -24,7 +24,7 @@ export default async function Page({ params }: PageProps<"/[langue]/systemes/[id
   const { fiche } = SYSTEMES[await langueDeLaPage()];
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-8">
-      <Lien href="/" className="flex min-h-11 items-center self-start text-base text-accent underline underline-offset-4">
+      <Lien href="/carte" className="flex min-h-11 items-center self-start text-base text-accent underline underline-offset-4">
         {fiche.retour}
       </Lien>
       <Suspense fallback={<p className="text-base text-muted">{fiche.chargement}</p>}>

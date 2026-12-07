@@ -22,7 +22,7 @@ function actif() {
 }
 
 // Refonte G (#196, DESIGN.md « Navigation ») : 4 onglets à terme. En attendant l'US-29 (#202), qui
-// ajoutera Alertes avec sa page, 3 onglets ; Accueil mène à la liste des îles jusqu'à l'US-24.
+// ajoutera Alertes avec sa page, 3 onglets. Depuis l'US-24 (#197), Accueil est `/` et la carte `/carte`.
 describe("BarreNavigation", () => {
   it("a trois onglets dans l'ordre Accueil, Carte, Compte, sans Alertes avant l'US-29", () => {
     chemin.actuel = "/fr";
@@ -33,8 +33,8 @@ describe("BarreNavigation", () => {
   it("mène aux pages existantes, dans la langue de la page", () => {
     chemin.actuel = "/fr";
     render(<BarreNavigation langue="fr" />);
-    expect(onglet("Accueil")).toHaveAttribute("href", "/fr/iles");
-    expect(onglet("Carte")).toHaveAttribute("href", "/fr");
+    expect(onglet("Accueil")).toHaveAttribute("href", "/fr");
+    expect(onglet("Carte")).toHaveAttribute("href", "/fr/carte");
     expect(onglet("Compte")).toHaveAttribute("href", "/fr/compte");
   });
 
@@ -53,8 +53,10 @@ describe("BarreNavigation", () => {
     ["/fr/iles/guadeloupe/alerte", "Accueil"],
     ["/fr/historique", "Accueil"],
     ["/en/historique/AL091979", "Accueil"],
-    ["/fr", "Carte"],
-    ["/en", "Carte"],
+    ["/fr", "Accueil"],
+    ["/en", "Accueil"],
+    ["/fr/carte", "Carte"],
+    ["/en/carte", "Carte"],
     ["/fr/systemes/al112026", "Carte"],
     ["/fr/compte", "Compte"],
     ["/fr/compte/connexion", "Compte"],

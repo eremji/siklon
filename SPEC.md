@@ -228,6 +228,30 @@ sans changer les fonctions des écrans :
    US-27 (#200), US-28 (#201), US-29 (#202) ;
 3. ensuite US-18 à US-22 dans le nouveau style, et la fin de l'US-15.
 
+### US-24 : Voir d'un coup d'œil la consigne de mon île (#197)
+En tant qu'habitant d'une île suivie, je veux voir dès l'ouverture de
+l'app la vigilance de mon île et la consigne à suivre, afin de savoir en
+une seconde si je dois agir.
+- L'onglet Accueil est `/` (l'app installée s'ouvre dessus, manifeste
+  `start_url: "/"`) ; la carte passe à `/carte` (décision A du 2026-12-07).
+- Un grand bloc par île, à la couleur de la vigilance en cours (DESIGN.md) :
+  nom de l'île, niveau en toutes lettres, consigne en une phrase, source et
+  heure du bulletin ; tout le bloc mène à la page de l'île. Îles suivies
+  par le NHC : veille « Conditions possibles : préparez-vous. »,
+  avertissement « Conditions attendues : protégez-vous. ».
+- Sans compte, le visiteur choisit une île, mémorisée un an dans le cookie
+  `siklon-ile` (httpOnly, lax), lu par le serveur (décision B). Avec un
+  compte, un bloc par île suivie, dans l'ordre de la liste ; le classement
+  viendra avec l'US-27 (décision C).
+- Sans système actif : « Rien à signaler », l'heure de la dernière
+  vérification NHC et un conseil de saison (`DEBUT_SAISON` à `FIN_SAISON`,
+  heure des Antilles) : « Saison cyclonique en cours : vérifiez votre
+  kit. » ou « La saison reprend le 1er juin : préparez votre kit. ».
+- Isobares décoratives seulement en dessous du rouge (absentes en rouge,
+  violet et sous avertissement NHC).
+- Livraison 2 : sous le bloc, le système le plus proche (`MenaceIle`) et
+  les deux derniers changements d'alerte de l'île (US-09) (décision D).
+
 ### US-17 : Connaître la saison à risque de mon île
 En tant que visiteur, je veux voir à quels mois les cyclones passent près
 de mon île, afin de savoir quand être le plus vigilant.

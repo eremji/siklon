@@ -12,7 +12,7 @@ async function fixtureNhc(context: BrowserContext, baseURL: string | undefined, 
 
 test("la carte liste chaque système actif avec son nom, son type et sa catégorie", async ({ page, context, baseURL }) => {
   await fixtureNhc(context, baseURL, "actifs");
-  await page.goto("/");
+  await page.goto("/carte");
 
   const systemes = page.getByRole("list", { name: "Systèmes actifs" }).getByRole("listitem");
   await expect(systemes).toHaveCount(3);
@@ -32,7 +32,7 @@ test("la carte se dessine et son worker MapLibre se charge", async ({ page, cont
     if (/worker/i.test(erreur.message)) erreursWorker.push(erreur.message);
   });
   await fixtureNhc(context, baseURL, "actifs");
-  await page.goto("/");
+  await page.goto("/carte");
 
   // aria-busy passe à false quand MapLibre a chargé son style et dessiné la carte. Sans carte
   // graphique, Chromium de test met 3 à 5 s, et plus sur une machine chargée : 15 s de marge.
@@ -43,7 +43,7 @@ test("la carte se dessine et son worker MapLibre se charge", async ({ page, cont
 
 test("la carte indique clairement qu'aucun système n'est actif", async ({ page, context, baseURL }) => {
   await fixtureNhc(context, baseURL, "vide");
-  await page.goto("/");
+  await page.goto("/carte");
 
   await expect(page.getByText("Aucun système actif dans l'Atlantique.")).toBeVisible();
 });
@@ -54,7 +54,7 @@ test("la carte signale un flux NHC indisponible sans dire qu'aucun système n'es
   baseURL,
 }) => {
   await fixtureNhc(context, baseURL, "indisponible");
-  await page.goto("/");
+  await page.goto("/carte");
 
   await expect(
     page.getByRole("alert").filter({ hasText: "Les données du NHC sont momentanément indisponibles." }),
@@ -70,7 +70,7 @@ test("la carte affiche l'heure du dernier avis NHC et signale un avis de plus de
   await fixtureNhc(context, baseURL, "actifs");
   // Fixture : avis de Kyle à 15 h UTC, de Thirteen à 12 h UTC ; il est 19 h UTC.
   await page.clock.setFixedTime(new Date("2026-09-10T19:00:00.000Z"));
-  await page.goto("/");
+  await page.goto("/carte");
 
   await expect(page.getByText("Source : NHC, dernier avis le 10 septembre à 11 h 00")).toBeVisible();
   const systemes = page.getByRole("list", { name: "Systèmes actifs" }).getByRole("listitem");
@@ -80,7 +80,7 @@ test("la carte affiche l'heure du dernier avis NHC et signale un avis de plus de
 
 test("la carte place chaque système actif sur la carte interactive", async ({ page, context, baseURL }) => {
   await fixtureNhc(context, baseURL, "actifs");
-  await page.goto("/");
+  await page.goto("/carte");
 
   const carte = page.getByRole("region", { name: "Carte des systèmes actifs" });
   await expect(carte.locator("canvas")).toBeVisible();
@@ -94,7 +94,7 @@ test.describe("sur un écran de 360 px", () => {
 
   test("la page reste utilisable sans défilement horizontal", async ({ page, context, baseURL }) => {
     await fixtureNhc(context, baseURL, "actifs");
-    await page.goto("/");
+    await page.goto("/carte");
 
     await expect(page.getByRole("region", { name: "Carte des systèmes actifs" }).locator("canvas")).toBeVisible();
     await expect(page.getByRole("list", { name: "Systèmes actifs" })).toBeVisible();
@@ -109,7 +109,7 @@ test("la carte indique la trajectoire prévue et le cône d'incertitude publiés
   baseURL,
 }) => {
   await fixtureNhc(context, baseURL, "actifs");
-  await page.goto("/");
+  await page.goto("/carte");
 
   const systemes = page.getByRole("list", { name: "Systèmes actifs" }).getByRole("listitem");
   await expect(systemes.filter({ hasText: "Kyle" })).toContainText("Trajectoire et cône prévus : avis n° 14");

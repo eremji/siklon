@@ -19,7 +19,7 @@ test("sans WebGL, la carte simplifiée remplace la carte interactive", async ({ 
     } as typeof getContext;
   });
   await fixtureNhc(context, baseURL, "actifs");
-  await page.goto("/");
+  await page.goto("/carte");
 
   const region = page.getByRole("region", { name: "Carte des systèmes actifs" });
   const carte = region.getByRole("img", { name: "Carte simplifiée des systèmes actifs" });
@@ -43,7 +43,7 @@ test("avec l'économiseur de données, la carte simplifiée s'affiche sans tél�
     if (/maplibre-gl-worker/.test(requete.url())) workers.push(requete.url());
   });
   await fixtureNhc(context, baseURL, "actifs");
-  await page.goto("/");
+  await page.goto("/carte");
 
   const region = page.getByRole("region", { name: "Carte des systèmes actifs" });
   await expect(region.getByRole("img", { name: "Carte simplifiée des systèmes actifs" })).toBeVisible();
@@ -73,7 +73,7 @@ test("la carte simplifiée dessine les côtes avec le jeton des terres, sans env
     }
   });
   await fixtureNhc(context, baseURL, "actifs");
-  await page.goto("/");
+  await page.goto("/carte");
 
   const carte = page
     .getByRole("region", { name: "Carte des systèmes actifs" })
