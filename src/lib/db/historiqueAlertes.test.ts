@@ -3,7 +3,7 @@
 import type { PGlite } from "@electric-sql/pglite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { baseMigree } from "../test/poolPglite";
-import { changerNiveauVigilance, lirePeriodes, synchroniserAlertesNhc } from "./historiqueAlertes";
+import { changerNiveauVigilance, lirePeriodes, lirePeriodesDuSysteme, synchroniserAlertesNhc } from "./historiqueAlertes";
 
 const DEMARRAGE_PGLITE_MS = 30_000;
 
@@ -115,5 +115,23 @@ describe("alertes NHC", () => {
     await synchroniserAlertesNhc(db, "dominique", [], "2027-09-10T14:00:00Z");
 
     expect(await lirePeriodes(db, "dominique")).toMatchObject([{ debut: hwa.debut.replace("Z", ".000Z"), fin: "2027-09-10T15:00:00.000Z" }]);
+  });
+});
+
+describe("lecture par système", () => {
+  it("rend les périodes de chaque île de ce système, île par île, de la plus ancienne à la plus récente", async () => {
+    await changerNiveauVigilance(db, "martinique", { niveau: "jaune", systemeId: "al052027", heure: "2027-09-10T12:00:00Z" });
+    await synchroniserAlertesNhc(db, "dominique", [{ code: "TWA", systemeId: "al052027", debut: "2027-09-10T09:00:00Z" }], "2027-09-10T09:05:00Z");
+    await synchroniserAlertesNhc(db, "dominique", [{ code: "HWA", systemeId: "al052027", debut: "2027-09-10T15:00:00Z" }], "2027-09-10T15:05:00Z");
+    await changerNiveauVigilance(db, "guadeloupe", { niveau: "jaune", systemeId: "al062027", heure: "2027-09-10T13:00:00Z" });
+    await changerNiveauVigilance(db, "martinique", { niveau: "orange", systemeId: "al052027", heure: "2027-09-10T18:00:00Z" });
+    await db.exec("set role siklon_lecture");
+
+    expect(await lirePeriodesDuSysteme(db, "al052027")).toEqual([
+      { ile: "dominique", source: "nhc", niveau: "TWA", systemeId: "al052027", debut: "2027-09-10T09:00:00.000Z", fin: "2027-09-10T15:05:00.000Z" },
+      { ile: "dominique", source: "nhc", niveau: "HWA", systemeId: "al052027", debut: "2027-09-10T15:00:00.000Z", fin: null },
+      { ile: "martinique", source: "meteo-france", niveau: "jaune", systemeId: "al052027", debut: "2027-09-10T12:00:00.000Z", fin: "2027-09-10T18:00:00.000Z" },
+      { ile: "martinique", source: "meteo-france", niveau: "orange", systemeId: "al052027", debut: "2027-09-10T18:00:00.000Z", fin: null },
+    ]);
   });
 });

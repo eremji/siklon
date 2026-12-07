@@ -69,14 +69,22 @@ export async function synchroniserAlertesNhc(
   }
 }
 
+const COLONNES = `select ile, source, niveau, systeme_id as "systemeId", debut, fin from public.historique_alertes`;
+
+type Ligne = Omit<PeriodeAlerte, "debut" | "fin"> & { debut: Date; fin: Date | null };
+
+function periodes(rows: unknown[]): PeriodeAlerte[] {
+  return (rows as Ligne[]).map((ligne) => ({ ...ligne, debut: ligne.debut.toISOString(), fin: ligne.fin?.toISOString() ?? null }));
+}
+
 /** Périodes d'alerte d'une île, de la plus ancienne à la plus récente. */
 export async function lirePeriodes(db: Executeur, ile: string): Promise<PeriodeAlerte[]> {
-  const { rows } = await db.query(
-    `select ile, source, niveau, systeme_id as "systemeId", debut, fin from public.historique_alertes
-     where ile = $1 order by debut, id`,
-    [ile],
-  );
-  return (rows as { ile: string; source: PeriodeAlerte["source"]; niveau: string; systemeId: string | null; debut: Date; fin: Date | null }[]).map(
-    (ligne) => ({ ...ligne, debut: ligne.debut.toISOString(), fin: ligne.fin?.toISOString() ?? null }),
-  );
+  const { rows } = await db.query(`${COLONNES} where ile = $1 order by debut, id`, [ile]);
+  return periodes(rows);
+}
+
+/** Périodes d'alerte rattachées à un système NHC, île par île, de la plus ancienne à la plus récente. */
+export async function lirePeriodesDuSysteme(db: Executeur, systemeId: string): Promise<PeriodeAlerte[]> {
+  const { rows } = await db.query(`${COLONNES} where systeme_id = $1 order by ile, debut, id`, [systemeId]);
+  return periodes(rows);
 }

@@ -5,6 +5,8 @@ const baseURL = "http://localhost:3000";
 
 export default defineConfig({
   testDir: "./e2e",
+  // Données de la base jetable dont les tests ont besoin avant toute visite (historique des alertes).
+  globalSetup: "./e2e/preparation.ts",
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
