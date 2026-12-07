@@ -182,11 +182,11 @@ autres sont en `--text-2`. Chaque onglet mesure au moins 52 px de haut.
 3 onglets en attendant l'US-29 ; la décision 7 (4 onglets) reste la cible
 (arbitrage provisoire du 2026-12-07) : aucune page ne liste encore les
 alertes, et un onglet Alertes qui ouvrirait la même page que l'Accueil
-serait trompeur. L'US-29 (#202) l'ajoutera avec sa page. D'ici là,
-Accueil mène à la liste des îles (`/iles`, en cours aussi sur les pages
-d'une île et l'historique) jusqu'à l'US-24, Carte à `/` (en cours aussi
-sur les fiches des systèmes), Compte à `/compte`. Sans compte, l'île
-choisie sera mémorisée sur le téléphone (US-24).
+serait trompeur. L'US-29 (#202) l'ajoutera avec sa page. Depuis l'US-24
+(#197), Accueil mène à `/` (en cours aussi sur la liste et les pages des
+îles et l'historique), Carte à `/carte` (en cours aussi sur les fiches des
+systèmes), Compte à `/compte`. Sans compte, l'île choisie est mémorisée
+un an sur le téléphone (cookie `siklon-ile`).
 
 ## Carte
 - Carte réelle et interactive (zoom, déplacement), centrée par défaut sur

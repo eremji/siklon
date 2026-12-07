@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { DUREE_REAUTHENTIFICATION_MINUTES, DUREE_SESSION_JOURS, LIMITES_TENTATIVES } from "@/lib/auth/options";
 import { VALIDITE_LIEN } from "@/lib/emails/messages";
 import { MentionOfficielle } from "@/components/MentionOfficielle";
+import { COOKIE_ILE } from "@/lib/accueil/ileChoisie";
 import { langueDeLaPage } from "@/lib/langueDeLaPage";
 import { COOKIE_LANGUE, type Langue } from "@/lib/langues";
 
@@ -13,12 +14,12 @@ const PAGE: Record<Langue, { titre: string; description: string; miseAJour: stri
   fr: {
     titre: "Confidentialité",
     description: "Les données que Siklon collecte, où elles sont gardées, et les tiers qui voient votre adresse IP.",
-    miseAJour: "Mise à jour : 3 décembre 2026.",
+    miseAJour: "Mise à jour : 7 décembre 2026.",
   },
   en: {
     titre: "Privacy",
     description: "The data Siklon collects, where it is kept, and the third parties that see your IP address.",
-    miseAJour: "Last updated: 3 December 2026.",
+    miseAJour: "Last updated: 7 December 2026.",
   },
 };
 
@@ -145,6 +146,10 @@ function TexteFr() {
           votre choix (« fr » ou « en ») pendant un an.
         </p>
         <p>
+          Si vous choisissez votre île sur l&apos;accueil sans compte, le cookie {COOKIE_ILE} la retient pendant un an,
+          pour afficher sa vigilance dès l&apos;ouverture de l&apos;app.
+        </p>
+        <p>
           Si vous vous connectez, un cookie garde votre session ouverte pendant {DUREE_SESSION_JOURS} jours au plus, et
           disparaît quand vous vous déconnectez. Il est indispensable à la connexion, et ne sert à rien d&apos;autre.
         </p>
@@ -200,8 +205,8 @@ function TexteFr() {
           {DUREE_REAUTHENTIFICATION_MINUTES} minutes qui précèdent.
         </p>
         <p>
-          Le cookie de langue et le mémo gardés sur votre appareil restent : vous les effacez dans les réglages de votre
-          navigateur.
+          Les cookies de langue et d&apos;île et le mémo gardés sur votre appareil restent : vous les effacez dans les
+          réglages de votre navigateur.
         </p>
       </Section>
 
@@ -322,6 +327,10 @@ function TexteEn() {
           {COOKIE_LANGUE} cookie remembers your choice (“fr” or “en”) for one year.
         </p>
         <p>
+          If you choose your island on the home screen without an account, the {COOKIE_ILE} cookie remembers it for one
+          year, to show its vigilance as soon as you open the app.
+        </p>
+        <p>
           If you sign in, a cookie keeps your session open for up to {DUREE_SESSION_JOURS} days, and disappears when you
           sign out. It is essential for signing in, and is used for nothing else.
         </p>
@@ -374,7 +383,10 @@ function TexteEn() {
           Your password is asked for to confirm; if your account has none, you just need to have signed in again with
           Google within the previous {DUREE_REAUTHENTIFICATION_MINUTES} minutes.
         </p>
-        <p>The language cookie and the note kept on your device remain: you clear them in your browser&apos;s settings.</p>
+        <p>
+          The language and island cookies and the note kept on your device remain: you clear them in your browser&apos;s
+          settings.
+        </p>
       </Section>
 
       <Section id="adresse-ip" titre="Who sees your IP address">

@@ -72,7 +72,7 @@ test("le fond de carte dessine la mer à partir des tuiles décodées par le wor
   });
   // Aucun système : ni pastille ni cône ne recouvrent le fond de carte.
   await fixtureNhc(context, baseURL, "vide");
-  await page.goto("/");
+  await page.goto("/carte");
 
   const carte = page.getByRole("region", { name: "Carte des systèmes actifs" }).locator(".maplibregl-map");
   await expect(carte).toHaveAttribute("aria-busy", "false");
@@ -101,7 +101,7 @@ test("sans tuiles (connexion faible), la carte montre la mer et non un aplat de 
   // Enregistrée après celle du beforeEach, cette route passe en premier : toutes les tuiles échouent.
   await context.route(/^https:\/\/tiles\.openfreemap\.org\//, (route) => route.abort());
   await fixtureNhc(context, baseURL, "vide");
-  await page.goto("/");
+  await page.goto("/carte");
 
   const carte = page.getByRole("region", { name: "Carte des systèmes actifs" }).locator(".maplibregl-map");
   await expect(carte).toHaveAttribute("aria-busy", "false");

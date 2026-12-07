@@ -20,7 +20,7 @@ test("l'accueil montre les derniers systèmes connus et avertit que la mise à j
   baseURL,
 }) => {
   await fixtureNhc(context, baseURL, "ancien");
-  await page.goto("/");
+  await page.goto("/carte");
 
   await expect(page.getByRole("alert").filter({ hasText: AVERTISSEMENT })).toBeVisible();
   await expect(page.getByRole("list", { name: "Systèmes actifs" }).getByRole("listitem")).toHaveCount(3);
@@ -29,7 +29,7 @@ test("l'accueil montre les derniers systèmes connus et avertit que la mise à j
 
 test("l'avertissement existe en anglais", async ({ page, context, baseURL }) => {
   await fixtureNhc(context, baseURL, "ancien");
-  await page.goto("/en");
+  await page.goto("/en/carte");
 
   await expect(
     page.getByRole("alert").filter({ hasText: /The NHC data update failed\. Last known data, read .+\./ }),
@@ -56,7 +56,7 @@ for (const colorScheme of ["light", "dark"] as const) {
   }) => {
     await fixtureNhc(context, baseURL, "ancien");
     await page.emulateMedia({ colorScheme });
-    await page.goto("/");
+    await page.goto("/carte");
     await expect(page.getByRole("alert").filter({ hasText: AVERTISSEMENT })).toBeVisible();
 
     const { violations } = await new AxeBuilder({ page })

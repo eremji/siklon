@@ -36,7 +36,7 @@ async function suivreGuadeloupe(page: Page, testInfo: { project: { name: string 
 }
 
 test("sans compte, la liste des systèmes passe avant la carte", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/carte");
   await expect(liste(page)).toBeVisible();
   await expect(carte(page)).toBeAttached();
   expect(await avant(liste(page), carte(page))).toBe(true);
@@ -48,7 +48,7 @@ test.describe("avec une île suivie", () => {
     page,
   }, testInfo) => {
     await suivreGuadeloupe(page, testInfo);
-    await page.goto("/");
+    await page.goto("/carte");
 
     const resume = page.getByRole("region", { name: "Guadeloupe" }).filter({ visible: true });
     await expect(resume.getByRole("heading", { level: 2, name: "Guadeloupe" })).toBeVisible();
@@ -62,7 +62,7 @@ test.describe("avec une île suivie", () => {
 
   test("le résumé est rendu par le serveur, dans la page elle-même", async ({ page }, testInfo) => {
     await suivreGuadeloupe(page, testInfo);
-    const html = await (await page.request.get("/fr")).text();
+    const html = await (await page.request.get("/fr/carte")).text();
     expect(html).toContain("Vigilance orange");
     // Le délai relatif (« Dans environ… ») se calcule à l'heure du téléphone ; l'heure du passage est déjà là.
     expect(html).toContain("Plus proche passage estimé");
@@ -74,7 +74,7 @@ test.describe("avec une île suivie", () => {
     }, testInfo) => {
       await suivreGuadeloupe(page, testInfo);
       await page.emulateMedia({ colorScheme });
-      await page.goto("/");
+      await page.goto("/carte");
       await expect(page.getByRole("heading", { level: 2, name: "Guadeloupe" })).toBeVisible();
       const { violations } = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])

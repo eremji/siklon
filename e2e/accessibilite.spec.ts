@@ -38,7 +38,7 @@ async function carteAvecCredits(page: Page) {
 }
 
 test("le bouton d'attribution de la carte offre une zone tactile d'au moins 44 px", async ({ page }) => {
-  await page.goto("/fr");
+  await page.goto("/fr/carte");
   const { carte, bouton } = await carteAvecCredits(page);
   await bouton.scrollIntoViewIfNeeded();
 
@@ -66,6 +66,7 @@ test("le bouton d'attribution de la carte offre une zone tactile d'au moins 44 p
 
 for (const [adresse, libelle] of [
   ["/fr", "Aller au contenu"],
+  ["/fr/carte", "Aller au contenu"],
   ["/fr/iles", "Aller au contenu"],
   ["/fr/iles/guadeloupe", "Aller au contenu"],
   ["/fr/systemes/al112026", "Aller au contenu"],
@@ -199,7 +200,7 @@ async function parcourirAuClavier(page: Page) {
 }
 
 test("l'accueil se parcourt au clavier, carte et crédits compris", async ({ page }) => {
-  await page.goto("/fr");
+  await page.goto("/fr/carte");
   await carteAvecCredits(page);
 
   await parcourirAuClavier(page);
@@ -226,7 +227,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     page,
   }) => {
     await page.emulateMedia({ colorScheme });
-    await page.goto("/fr");
+    await page.goto("/fr/carte");
     const { carte, bouton } = await carteAvecCredits(page);
     const texte = colorScheme === "light" ? "rgb(18, 24, 27)" : "rgb(238, 240, 236)";
 

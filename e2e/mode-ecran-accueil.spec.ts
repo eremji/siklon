@@ -16,6 +16,7 @@ test("la barre d'état prend le fond --bg du thème, reste opaque, et le contenu
 
 const PAGES = [
   "/fr",
+  "/fr/carte",
   "/fr/systemes/al112026",
   "/fr/iles",
   "/fr/iles/guadeloupe",

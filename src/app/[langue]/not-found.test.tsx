@@ -23,7 +23,7 @@ describe("page introuvable (US-12)", () => {
     expect(
       screen.getByText("Siklon ne remplace pas les consignes officielles. Suivez les autorités locales."),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Voir les systèmes actifs" })).toHaveAttribute("href", "/fr");
+    expect(screen.getByRole("link", { name: "Voir les systèmes actifs" })).toHaveAttribute("href", "/fr/carte");
     expect(await generateMetadata()).toMatchObject({ title: "Page introuvable · Siklon" });
   });
 
@@ -35,7 +35,7 @@ describe("page introuvable (US-12)", () => {
     expect(
       screen.getByText("Siklon does not replace official instructions. Follow local authorities."),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "View active systems" })).toHaveAttribute("href", "/en");
+    expect(screen.getByRole("link", { name: "View active systems" })).toHaveAttribute("href", "/en/carte");
     expect(await generateMetadata()).toMatchObject({ title: "Page not found · Siklon" });
   });
 });
