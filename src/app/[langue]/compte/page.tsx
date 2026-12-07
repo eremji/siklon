@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { EtatCompte } from "@/components/compte/EtatCompte";
 import { AlerteGoogle } from "@/components/compte/Formulaires";
 import { MentionOfficielle } from "@/components/MentionOfficielle";
+import { ChoixTheme } from "@/components/theme/ChoixTheme";
 import { connexionGoogleActive } from "@/lib/auth/configuration";
 import { utilisateurCourant } from "@/lib/auth/serveur";
 import { lireIlesSuivies } from "@/lib/db/ilesSuivies";
@@ -54,7 +55,8 @@ async function Contenu() {
 }
 
 export default async function Page() {
-  const textes = COMPTE[await langueDeLaPage()].pages.compte;
+  const langue = await langueDeLaPage();
+  const textes = COMPTE[langue].pages.compte;
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-8">
       <h1 className="text-3xl font-bold">{textes.titre}</h1>
@@ -65,6 +67,8 @@ export default async function Page() {
       <Suspense fallback={<p className="text-base text-muted">{textes.chargement}</p>}>
         <Contenu />
       </Suspense>
+      {/* Avec ou sans compte : le choix est conservé sur le téléphone (#196, US-16). */}
+      <ChoixTheme langue={langue} />
       <MentionOfficielle />
     </main>
   );

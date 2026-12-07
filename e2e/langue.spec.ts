@@ -15,7 +15,7 @@ test.describe("navigateur en anglais", () => {
   test("la navigation reste dans la langue de la page", async ({ page }) => {
     await page.goto("/en");
     const barre = page.getByRole("navigation", { name: "Main navigation" });
-    await barre.getByRole("link", { name: "My island" }).click();
+    await barre.getByRole("link", { name: "Home" }).click();
     await expect(page).toHaveURL("/en/iles");
     await page.getByRole("link", { name: "Guadeloupe" }).filter({ visible: true }).click();
     await expect(page).toHaveURL("/en/iles/guadeloupe");
@@ -69,7 +69,7 @@ test.describe("bascule de langue", () => {
     await expect(page).toHaveURL("/en/iles/guadeloupe");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     const barre = page.getByRole("navigation", { name: "Main navigation" });
-    await expect(barre.getByRole("link", { name: "My island" })).toHaveAttribute("aria-current", "page");
+    await expect(barre.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
     await expect(page.getByRole("contentinfo").getByRole("link", { name: "Privacy" })).toBeVisible();
     await expect(page.getByText("Siklon does not replace official instructions. Follow local authorities.")).toBeVisible();
     expect((await context.cookies()).find((c) => c.name === "siklon-langue")?.value).toBe("en");

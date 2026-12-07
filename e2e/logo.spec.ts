@@ -28,7 +28,7 @@ for (const [chemin, titre] of [
 }
 
 for (const colorScheme of ["light", "dark"] as const) {
-  test(`le logo prend les jetons du thème ${colorScheme === "light" ? "clair" : "sombre"}, contraste AA`, async ({ page }) => {
+  test(`le logo prend les jetons du thème ${colorScheme === "light" ? "clair" : "Veilleuse"}, contraste AA`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
     await page.goto("/fr");
     await expect(logo(page)).toBeVisible();
@@ -36,7 +36,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       [...new Set([...element.querySelectorAll("path")].map((trace) => getComputedStyle(trace).fill))].sort(),
     );
     expect(couleurs).toEqual(
-      colorScheme === "light" ? ["rgb(14, 94, 111)", "rgb(16, 41, 46)"] : ["rgb(230, 242, 240)", "rgb(94, 196, 201)"],
+      colorScheme === "light" ? ["rgb(14, 94, 111)", "rgb(18, 24, 27)"] : ["rgb(238, 240, 236)", "rgb(94, 196, 201)"],
     );
     const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
     expect(violations).toEqual([]);

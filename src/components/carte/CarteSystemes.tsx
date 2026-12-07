@@ -13,6 +13,7 @@ import { type SystemeActif, descriptionSysteme } from "@/lib/nhc/systemes";
 import { useLangue } from "@/components/langue/ContexteLangue";
 import type { Langue } from "@/lib/langues";
 import { SYSTEMES } from "@/lib/textes/systemes";
+import { EVENEMENT_THEME } from "@/lib/theme/theme";
 import { CarteSimplifiee } from "./CarteSimplifiee";
 import { MarqueurSysteme } from "./MarqueurSysteme";
 
@@ -41,7 +42,7 @@ function lireCouleurs(): CouleursCarte {
 // MapLibre 6 type chaque propriété de peinture ; Object.entries perd ce typage.
 type EntreePeinture = [Parameters<CarteMapLibre["setPaintProperty"]>[1], Parameters<CarteMapLibre["setPaintProperty"]>[2]];
 
-// Le thème suit le téléphone : les couleurs de la carte suivent les jetons.
+// Le thème suit le téléphone ou le choix de l'utilisateur : les couleurs de la carte suivent les jetons.
 function repeindre(carte: CarteMapLibre, tuilesChargees: boolean) {
   const { layers } = styleCarte(lireCouleurs(), [], tuilesChargees);
   for (const couche of layers) {
@@ -131,6 +132,8 @@ export function CarteSystemes({
         });
         setAncres(nouvelles);
         theme?.addEventListener("change", surTheme);
+        // Thème choisi par le bouton Auto / Clair / Veilleuse (#196).
+        window.addEventListener(EVENEMENT_THEME, surTheme);
       })
       .catch(() => {
         if (!annule) setEchec(true);
@@ -140,6 +143,7 @@ export function CarteSystemes({
       annule = true;
       clearTimeout(minuterie);
       theme?.removeEventListener("change", surTheme);
+      window.removeEventListener(EVENEMENT_THEME, surTheme);
       carte?.remove();
     };
   }, [systemes, previsions, langue, delaiMs, secours]);

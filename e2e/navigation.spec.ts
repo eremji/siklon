@@ -6,18 +6,29 @@ test.beforeEach(async ({ page }) => {
   await page.route(/^https:\/\/tiles\.openfreemap\.org\//, (route) => route.abort());
 });
 
-test("la barre de navigation mène de l'accueil à Mon île et retour", async ({ page }) => {
+// Refonte G (#196) : 3 onglets en attendant l'US-29, qui ajoutera Alertes.
+test("la barre d'onglets mène de la carte à l'accueil et retour", async ({ page }) => {
   await page.goto("/");
   const barre = page.getByRole("navigation", { name: "Navigation principale" });
+  await expect(barre.getByRole("link")).toHaveText(["Accueil", "Carte", "Compte"]);
   await expect(barre.getByRole("link", { name: "Carte" })).toHaveAttribute("aria-current", "page");
 
-  await barre.getByRole("link", { name: "Mon île" }).click();
+  await barre.getByRole("link", { name: "Accueil" }).click();
   await expect(page).toHaveURL("/fr/iles");
-  await expect(barre.getByRole("link", { name: "Mon île" })).toHaveAttribute("aria-current", "page");
+  await expect(barre.getByRole("link", { name: "Accueil" })).toHaveAttribute("aria-current", "page");
   await expect(barre.getByRole("link", { name: "Carte" })).not.toHaveAttribute("aria-current");
 
   await barre.getByRole("link", { name: "Carte" }).click();
   await expect(page).toHaveURL("/fr");
+});
+
+test("la barre d'onglets reste en bas de l'écran, sur toute la largeur", async ({ page }) => {
+  await page.goto("/iles");
+  const barre = await page.getByRole("navigation", { name: "Navigation principale" }).boundingBox();
+  const ecran = page.viewportSize()!;
+  expect(barre!.x).toBe(0);
+  expect(barre!.width).toBe(ecran.width);
+  expect(barre!.y + barre!.height).toBeCloseTo(ecran.height, 0);
 });
 
 test("la barre de navigation offre des zones tactiles d'au moins 44 px", async ({ page }) => {
@@ -50,7 +61,7 @@ test("la page alerte d'une île renvoie vers la page de l'île", async ({ page, 
 });
 
 for (const colorScheme of ["light", "dark"] as const) {
-  test(`la barre de navigation respecte WCAG AA en thème ${colorScheme === "light" ? "clair" : "sombre"}`, async ({
+  test(`la barre de navigation respecte WCAG AA en thème ${colorScheme === "light" ? "clair" : "Veilleuse"}`, async ({
     page,
   }) => {
     await page.emulateMedia({ colorScheme });

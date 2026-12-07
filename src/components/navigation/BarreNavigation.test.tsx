@@ -1,60 +1,81 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { BarreNavigation } from "./BarreNavigation";
+import { BarreNavigation, BarreNavigationSansSection } from "./BarreNavigation";
 
 const chemin = vi.hoisted(() => ({ actuel: "/fr" }));
 vi.mock("next/navigation", () => ({ usePathname: () => chemin.actuel }));
 
-function liens() {
+function onglets() {
   const barre = screen.getByRole("navigation", { name: "Navigation principale" });
-  return {
-    carte: within(barre).getByRole("link", { name: "Carte" }),
-    monIle: within(barre).getByRole("link", { name: "Mon île" }),
-    compte: within(barre).getByRole("link", { name: "Compte" }),
-  };
+  return within(barre).getAllByRole("link");
 }
 
+function onglet(nom: string) {
+  const barre = screen.getByRole("navigation", { name: "Navigation principale" });
+  return within(barre).getByRole("link", { name: nom });
+}
+
+function actif() {
+  return onglets()
+    .filter((lien) => lien.getAttribute("aria-current") === "page")
+    .map((lien) => lien.textContent);
+}
+
+// Refonte G (#196, DESIGN.md « Navigation ») : 4 onglets à terme. En attendant l'US-29 (#202), qui
+// ajoutera Alertes avec sa page, 3 onglets ; Accueil mène à la liste des îles jusqu'à l'US-24.
 describe("BarreNavigation", () => {
-  it("mène à la carte de l'accueil, à la liste des îles et au compte, dans la langue de la page", () => {
+  it("a trois onglets dans l'ordre Accueil, Carte, Compte, sans Alertes avant l'US-29", () => {
     chemin.actuel = "/fr";
     render(<BarreNavigation langue="fr" />);
-
-    const { carte, monIle, compte } = liens();
-    expect(carte).toHaveAttribute("href", "/fr");
-    expect(monIle).toHaveAttribute("href", "/fr/iles");
-    expect(compte).toHaveAttribute("href", "/fr/compte");
+    expect(onglets().map((lien) => lien.textContent)).toEqual(["Accueil", "Carte", "Compte"]);
   });
 
-  it.each(["/fr/compte", "/fr/compte/connexion", "/en/compte/inscription"])("marque Compte comme page en cours sur %s", (actuel) => {
+  it("mène aux pages existantes, dans la langue de la page", () => {
+    chemin.actuel = "/fr";
+    render(<BarreNavigation langue="fr" />);
+    expect(onglet("Accueil")).toHaveAttribute("href", "/fr/iles");
+    expect(onglet("Carte")).toHaveAttribute("href", "/fr");
+    expect(onglet("Compte")).toHaveAttribute("href", "/fr/compte");
+  });
+
+  it("dessine une icône décorative par onglet", () => {
+    chemin.actuel = "/fr";
+    render(<BarreNavigation langue="fr" />);
+    for (const lien of onglets()) {
+      expect(lien.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+    }
+  });
+
+  it.each([
+    ["/fr/iles", "Accueil"],
+    ["/en/iles/guadeloupe", "Accueil"],
+    ["/fr/iles/guadeloupe/checklist", "Accueil"],
+    ["/fr/iles/guadeloupe/alerte", "Accueil"],
+    ["/fr/historique", "Accueil"],
+    ["/en/historique/AL091979", "Accueil"],
+    ["/fr", "Carte"],
+    ["/en", "Carte"],
+    ["/fr/systemes/al112026", "Carte"],
+    ["/fr/compte", "Compte"],
+    ["/fr/compte/connexion", "Compte"],
+    ["/en/compte/inscription", "Compte"],
+  ])("sur %s, marque %s comme seul onglet en cours", (actuel, attendu) => {
     chemin.actuel = actuel;
     render(<BarreNavigation langue="fr" />);
-
-    const { carte, monIle, compte } = liens();
-    expect(compte).toHaveAttribute("aria-current", "page");
-    expect(carte).not.toHaveAttribute("aria-current");
-    expect(monIle).not.toHaveAttribute("aria-current");
+    expect(actif()).toEqual([attendu]);
   });
 
-  it.each(["/fr", "/en", "/fr/systemes/al112026"])("marque Carte comme page en cours sur %s", (actuel) => {
-    chemin.actuel = actuel;
+  it("ne marque aucun onglet sur une page hors des quatre sections", () => {
+    chemin.actuel = "/fr/confidentialite";
     render(<BarreNavigation langue="fr" />);
-
-    const { carte, monIle } = liens();
-    expect(carte).toHaveAttribute("aria-current", "page");
-    expect(monIle).not.toHaveAttribute("aria-current");
+    expect(actif()).toEqual([]);
   });
 
-  it.each(["/fr/iles", "/en/iles/guadeloupe", "/fr/iles/guadeloupe/alerte", "/fr/historique", "/en/historique/AL091979"])(
-    "marque Mon île comme page en cours sur %s",
-    (actuel) => {
-      chemin.actuel = actuel;
-      render(<BarreNavigation langue="fr" />);
-
-      const { carte, monIle } = liens();
-      expect(monIle).toHaveAttribute("aria-current", "page");
-      expect(carte).not.toHaveAttribute("aria-current");
-    },
-  );
+  it("sans adresse connue (prérendu), n'a aucun onglet en cours", () => {
+    render(<BarreNavigationSansSection langue="fr" />);
+    expect(onglets()).toHaveLength(3);
+    expect(actif()).toEqual([]);
+  });
 });
 
 describe("BarreNavigation en anglais", () => {
@@ -62,8 +83,8 @@ describe("BarreNavigation en anglais", () => {
     chemin.actuel = "/en/iles";
     render(<BarreNavigation langue="en" />);
     const barre = screen.getByRole("navigation", { name: "Main navigation" });
-    expect(within(barre).getByRole("link", { name: "Map" })).toHaveAttribute("href", "/en");
-    expect(within(barre).getByRole("link", { name: "My island" })).toHaveAttribute("aria-current", "page");
+    expect(within(barre).getAllByRole("link").map((lien) => lien.textContent)).toEqual(["Home", "Map", "Account"]);
+    expect(within(barre).getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
     expect(within(barre).getByRole("link", { name: "Account" })).toHaveAttribute("href", "/en/compte");
   });
 });

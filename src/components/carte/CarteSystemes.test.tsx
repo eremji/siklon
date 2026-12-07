@@ -100,6 +100,7 @@ describe("CarteSystemes", () => {
     espion.surDonnees = [];
     espion.peintures = [];
     document.documentElement.style.removeProperty("--map-land");
+    document.documentElement.style.removeProperty("--map-sea");
   });
 
   it("peint la terre en fond dès qu'une tuile du fond de carte est chargée, et pas avant", async () => {
@@ -114,6 +115,20 @@ describe("CarteSystemes", () => {
 
     espion.surDonnees[0]({ sourceId: "openmaptiles", tile: {} });
     expect(espion.peintures).toContainEqual(["fond", "background-color", "#3F6B4F"]);
+  });
+
+  it("se repeint quand l'utilisateur choisit un autre thème (#196)", async () => {
+    render(<CarteSystemes systemes={systemes} />);
+    await waitFor(() => expect(espion.surChargement).toHaveLength(1));
+    act(() => espion.surChargement[0]());
+    espion.peintures = [];
+
+    document.documentElement.style.setProperty("--map-sea", "#0D1113");
+    act(() => {
+      window.dispatchEvent(new Event("siklon:theme"));
+    });
+
+    expect(espion.peintures).toContainEqual(["mer", "fill-color", "#0D1113"]);
   });
 
   it("ouvre la carte sur une emprise qui montre tous les systèmes", async () => {

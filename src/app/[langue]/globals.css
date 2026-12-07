@@ -1,24 +1,26 @@
 @import "tailwindcss";
 
-/* Jetons Lagon : voir DESIGN.md */
+/* Jetons de la direction G · Isobare : voir DESIGN.md. Clair par défaut, « Veilleuse » (noir pur)
+   quand le téléphone est en sombre ou quand l'utilisateur la choisit (data-theme sur <html>). */
 :root {
   color-scheme: light;
-  --bg: #F2F7F6;
+  --bg: #F6F3EC;
   --surface: #FFFFFF;
-  --soft: #E3F0EE;
-  --text: #10292E;
-  --text-2: #3E5A60;
+  --soft: #DCD5C8;
+  --text: #12181B;
+  --text-2: #4F5559;
   --header: #0E5E6F;
   --header-text: #FFFFFF;
   --accent: #0E5E6F;
   --on-accent: #FFFFFF;
-  --field: #6B8287;
-  --map-sea: #CFE7E4;
-  --map-land: #3F6B4F;
-  --map-land-hi: #1F3D2B;
+  --field: #4F5559;
+  --map-sea: #E3E5DF;
+  --map-land: #6B7470;
+  --map-land-hi: #12181B;
   --danger: #B91C1C;
   --danger-text: #B91C1C;
   --danger-soft: #FDECEC;
+  /* Couleurs de vigilance Météo-France, inchangées par la refonte G (DESIGN.md). */
   --vig-jaune: #FACC15;
   --vig-orange: #EA7A00;
   --vig-rouge: #B91C1C;
@@ -34,22 +36,23 @@
   --on-vig-fonce: #FFFFFF;
 }
 
+/* Veilleuse quand le téléphone est en sombre, sauf si l'utilisateur a choisi Clair. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --bg: #0B1F24;
-    --surface: #12303A;
-    --soft: #1A3E48;
-    --text: #E6F2F0;
-    --text-2: #A9C4C2;
-    --header: #12303A;
-    --header-text: #E6F2F0;
+    --bg: #000000;
+    --surface: #121618;
+    --soft: #262C2F;
+    --text: #EEF0EC;
+    --text-2: #A3AAAD;
+    --header: #121618;
+    --header-text: #EEF0EC;
     --accent: #5EC4C9;
-    --on-accent: #0B1F24;
-    --field: #6E9096;
-    --map-sea: #0E2830;
-    --map-land: #6B8F7A;
-    --map-land-hi: #C9DDD6;
+    --on-accent: #00282C;
+    --field: #A3AAAD;
+    --map-sea: #0D1113;
+    --map-land: #6A7376;
+    --map-land-hi: #EEF0EC;
     --danger: #DC2626;
     --danger-text: #F87171;
     --danger-soft: #3A1A1F;
@@ -61,21 +64,22 @@
   }
 }
 
+/* Veilleuse choisie par l'utilisateur (bouton de thème) : mêmes valeurs que ci-dessus. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0B1F24;
-  --surface: #12303A;
-  --soft: #1A3E48;
-  --text: #E6F2F0;
-  --text-2: #A9C4C2;
-  --header: #12303A;
-  --header-text: #E6F2F0;
+  --bg: #000000;
+  --surface: #121618;
+  --soft: #262C2F;
+  --text: #EEF0EC;
+  --text-2: #A3AAAD;
+  --header: #121618;
+  --header-text: #EEF0EC;
   --accent: #5EC4C9;
-  --on-accent: #0B1F24;
-  --field: #6E9096;
-  --map-sea: #0E2830;
-  --map-land: #6B8F7A;
-  --map-land-hi: #C9DDD6;
+  --on-accent: #00282C;
+  --field: #A3AAAD;
+  --map-sea: #0D1113;
+  --map-land: #6A7376;
+  --map-land-hi: #EEF0EC;
   --danger: #DC2626;
   --danger-text: #F87171;
   --danger-soft: #3A1A1F;
@@ -114,7 +118,8 @@
   --color-nhc-twa: var(--nhc-twa);
   --color-on-vig-clair: var(--on-vig-clair);
   --color-on-vig-fonce: var(--on-vig-fonce);
-  --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--police-texte), ui-sans-serif, system-ui, sans-serif;
+  --font-titre: var(--police-titre), ui-sans-serif, system-ui, sans-serif;
   /* Feuille du bas (US-07c) : monte du bas de l'écran, seulement sans prefers-reduced-motion. */
   --animate-monter: monter 220ms ease-out;
   @keyframes monter {
@@ -136,6 +141,12 @@ html {
 body {
   background: var(--bg);
   color: var(--text);
+}
+
+/* Titres en Bricolage Grotesque (DESIGN.md, « Typographie ») ; le reste en Atkinson Hyperlegible Next. */
+h1,
+h2 {
+  font-family: var(--font-titre);
 }
 
 /* Bouton d'attribution de la carte (US-15) : zone tactile de 44 px (DESIGN.md). La bordure

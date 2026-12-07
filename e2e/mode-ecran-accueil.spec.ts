@@ -8,7 +8,7 @@ test("la barre d'état prend le fond --bg du thème, reste opaque, et le contenu
   const couleurs = await page
     .locator('meta[name="theme-color"]')
     .evaluateAll((metas) => metas.map((meta) => `${meta.getAttribute("media")} ${meta.getAttribute("content")}`));
-  expect(couleurs.sort()).toEqual(["(prefers-color-scheme: dark) #0B1F24", "(prefers-color-scheme: light) #F2F7F6"]);
+  expect(couleurs.sort()).toEqual(["(prefers-color-scheme: dark) #000000", "(prefers-color-scheme: light) #F6F3EC"]);
   await expect(page.locator('meta[name="apple-mobile-web-app-status-bar-style"]')).toHaveAttribute("content", "default");
   // Sans viewport-fit=cover, iOS garde la page hors de la barre d'état et de la barre d'accueil.
   await expect(page.locator('meta[name="viewport"]')).not.toHaveAttribute("content", /viewport-fit=cover/);

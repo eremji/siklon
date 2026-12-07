@@ -2,14 +2,46 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
 import { chemin as cheminDans, decouperChemin, type Langue } from "@/lib/langues";
 import { COMMUN } from "@/lib/textes/commun";
 
-// DESIGN.md : barre flottante en pilule, onglet actif sur --accent. L'entrée Alertes viendra
-// avec sa page (US-07, US-09).
+// Refonte G (#196, DESIGN.md « Navigation ») : barre d'onglets fixe en bas. La cible est de 4 onglets
+// (Accueil, Carte, Alertes, Compte) ; Alertes viendra avec sa page (US-29, #202), en une ligne dans
+// ENTREES (icône et libellés sont prêts). Jusqu'à l'US-24, Accueil mène à la liste des îles.
+
+// Icônes en trait (DESIGN.md, « Accessibilité »), tracées sur une grille de 24.
+const ICONES: Record<"accueil" | "carte" | "alertes" | "compte", ReactNode> = {
+  accueil: (
+    <>
+      <path d="M3 18c3-1 5-1 9 0s6 1 9 0" />
+      <path d="M8 15c0-4 2-7 4-8 2 1 4 4 4 8" />
+      <path d="M12 7V3" />
+    </>
+  ),
+  carte: (
+    <>
+      <path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z" />
+      <path d="M9 4v14M15 6v14" />
+    </>
+  ),
+  alertes: (
+    <>
+      <path d="M4 5h16v11H9l-5 4V5Z" />
+      <path d="M8 9h8M8 12h5" />
+    </>
+  ),
+  compte: (
+    <>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21c1-4 4-6 8-6s7 2 8 6" />
+    </>
+  ),
+};
+
 const ENTREES = [
-  { href: "/", libelle: "carte", section: (chemin: string) => chemin === "/" || chemin.startsWith("/systemes") },
-  { href: "/iles", libelle: "monIle", section: (chemin: string) => /^\/(iles|historique)(\/|$)/.test(chemin) },
+  { href: "/iles", libelle: "accueil", section: (chemin: string) => /^\/(iles|historique)(\/|$)/.test(chemin) },
+  { href: "/", libelle: "carte", section: (chemin: string) => chemin === "/" || /^\/systemes(\/|$)/.test(chemin) },
   { href: "/compte", libelle: "compte", section: (chemin: string) => /^\/compte(\/|$)/.test(chemin) },
 ] as const;
 
@@ -20,23 +52,38 @@ function Barre({ langue, chemin }: { langue: Langue; chemin?: string }) {
   return (
     <nav
       aria-label={textes.nom}
-      className="fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-10 mx-auto flex w-fit gap-1 rounded-full bg-surface p-1.5 shadow-lg shadow-foreground/15"
+      className="fixed inset-x-0 bottom-0 z-10 border-t border-soft bg-background pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
     >
-      {ENTREES.map(({ href, libelle, section }) => {
-        const actif = page !== undefined && section(page);
-        return (
-          <Link
-            key={href}
-            href={cheminDans(langue, href)}
-            aria-current={actif ? "page" : undefined}
-            className={`flex min-h-11 min-w-11 items-center rounded-full px-5 text-base font-bold ${
-              actif ? "bg-accent text-on-accent" : "text-foreground"
-            }`}
-          >
-            {textes[libelle]}
-          </Link>
-        );
-      })}
+      {/* Onglets de largeur égale, quel que soit leur nombre. */}
+      <div className="mx-auto grid max-w-md auto-cols-fr grid-flow-col">
+        {ENTREES.map(({ href, libelle, section }) => {
+          const actif = page !== undefined && section(page);
+          return (
+            <Link
+              key={libelle}
+              href={cheminDans(langue, href)}
+              aria-current={actif ? "page" : undefined}
+              className={`flex min-h-13 flex-col items-center justify-center gap-0.5 text-[13px] ${
+                actif ? "font-bold text-foreground" : "text-muted"
+              }`}
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                className={`box-content size-6 rounded-[14px] px-3.5 py-[3px] ${actif ? "bg-accent text-on-accent" : ""}`}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                {ICONES[libelle]}
+              </svg>
+              {textes[libelle]}
+            </Link>
+          );
+        })}
+      </div>
     </nav>
   );
 }
