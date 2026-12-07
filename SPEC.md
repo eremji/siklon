@@ -208,13 +208,25 @@ En tant que visiteur, je veux un affichage sombre la nuit ou pendant une
 coupure de courant, afin de ménager mes yeux et ma batterie.
 - Le thème suit le réglage du téléphone (clair ou sombre).
 - Un bouton permet de forcer le thème clair ou sombre ; le choix est
-  conservé.
+  conservé. Depuis la refonte G (#196) : bouton Auto / Clair / Veilleuse
+  de la page Compte, le sombre devenant « Veilleuse » en noir pur.
 - En mode sombre, tous les contrastes restent AA et l'en-tête de la page
   île garde la couleur de la vigilance en cours (voir DESIGN.md).
 
 ## Évolutions après la V1
 Issues #126 à #131. L'ordre de livraison reste à fixer. Les maquettes
 sont dans le canevas « Siklon · US-17 à US-22 » (lien dans chaque issue).
+
+### Refonte G · Isobare (#196 à #202)
+Direction graphique adoptée le 2026-12-07 (DESIGN.md), livrée par étapes,
+sans changer les fonctions des écrans :
+1. #196 : fondations (DESIGN.md, polices Bricolage Grotesque et Atkinson
+   Hyperlegible Next, thème Veilleuse et bouton Auto / Clair / Veilleuse,
+   barre d'onglets Accueil / Carte / Compte ; 3 onglets en attendant
+   l'US-29, la décision 7 (4 onglets, avec Alertes) reste la cible) ;
+2. puis un écran par US : US-24 (#197), US-26 (#199), US-25 (#198),
+   US-27 (#200), US-28 (#201), US-29 (#202) ;
+3. ensuite US-18 à US-22 dans le nouveau style, et la fin de l'US-15.
 
 ### US-17 : Connaître la saison à risque de mon île
 En tant que visiteur, je veux voir à quels mois les cyclones passent près
