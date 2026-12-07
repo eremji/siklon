@@ -291,9 +291,19 @@ active.
 - La page d'accueil affiche un résumé d'une ligne qui mène à la page.
 - Les comparaisons sont écrites en toutes lettres (« 2 de plus que la
   moyenne »), pas seulement en couleur.
-- À décider : source de la saison en cours (« best tracks » provisoires
-  du NHC ou systèmes enregistrés depuis `CurrentStorms.json`) ; compter
-  ou non les dépressions non nommées.
+- Décisions du 2026-12-07 :
+  - une saison absente de HURDAT2 se lit dans les « best tracks »
+    provisoires du NHC (b-decks ATCF, `ftp.nhc.noaa.gov/atcf/btk/`, puis
+    `atcf/archive/<année>/` compressés), à la demande, en cache une heure ;
+    la fiche historique d'un de ses systèmes lit aussi son b-deck ;
+  - la page montre la plus récente saison commencée (au 1er juin, ou dès
+    une tempête nommée formée avant), puis la précédente ; une saison est
+    « en cours » jusqu'au 30 novembre inclus, heure des Antilles ;
+  - seuls les systèmes nommés (tempête tropicale ou subtropicale et plus)
+    sont comptés et listés ; l'intensité maximale ne tient compte que des
+    phases tropicales ou subtropicales.
+- Livraisons : 1. page, bilans, liste et fiches (#127) ; 2. carte des
+  trajectoires ; 3. résumé sur l'accueil, après la refonte de l'accueil.
 
 ### US-19 : Voir ce qui a été mesuré sur mon île pendant un cyclone passé
 En tant que visiteur, je veux voir le vent et la pression mesurés sur mon
