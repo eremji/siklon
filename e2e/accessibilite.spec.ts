@@ -408,7 +408,7 @@ test.describe("checklist", () => {
     await creerCompte(page, testInfo.project.name);
     await page.goto("/fr/iles/guadeloupe/checklist");
 
-    const carburant = page.getByRole("checkbox", { name: "Faire le plein de carburant." }).filter({ visible: true });
+    const carburant = page.getByRole("checkbox", { name: "Faire le plein" }).filter({ visible: true });
     await tabulerJusqua(page, carburant);
     await page.keyboard.press("Space");
     await expect(carburant).toBeChecked();
@@ -432,7 +432,7 @@ test.describe("checklist", () => {
     await page.keyboard.press("Tab");
     await expect(saisie).toBeFocused();
 
-    const masquer = bouton(page, "Masquer : Faire le plein de carburant.");
+    const masquer = bouton(page, "Masquer : Faire le plein");
     await page.goto("/fr/iles/guadeloupe/checklist");
     await tabulerJusqua(page, masquer);
     await page.keyboard.press("Enter");

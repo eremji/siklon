@@ -105,12 +105,18 @@ describe("contenu de la checklist en anglais (US-10)", () => {
 
   it("reprend la quantité d'eau de la Croix-Rouge en litres", () => {
     expect(elementsEn.find(({ id }) => id === "vert-eau")?.texte).toBe(
-      "Drinking water: 3 litres per person per day, for 72 hours (9 litres per person).",
+      "Drinking water: 3 liters per person per day, for 72 hours (9 liters per person).",
     );
   });
 
+  it("écrit les consignes en anglais américain, comme les titres courts (décision du 2026-12-07)", () => {
+    const britannique =
+      /litre|torch|neighbour|aerial|tinned|plaster|sanitiser|organis|tin opener|bin bag|downpipe|fire brigade|wind-up|grey/i;
+    for (const { id, texte } of elementsEn) expect({ id, texte: britannique.test(texte) }).toEqual({ id, texte: false });
+  });
+
   it("explique les numéros d'urgence français à un lecteur non francophone", () => {
-    expect(elementsEn.find(({ id }) => id === "vert-numeros")?.texte).toContain("15 (medical emergency), 17 (police), 18 (fire brigade)");
+    expect(elementsEn.find(({ id }) => id === "vert-numeros")?.texte).toContain("15 (medical emergency), 17 (police), 18 (fire department)");
   });
 
   it("ne conseille jamais de bougie", () => {
