@@ -24,6 +24,11 @@ export const ACCUEIL = traductions(
       horsSaison: "La saison reprend le 1er juin : préparez votre kit.",
       kit: "Ma checklist",
     },
+    /** US-26 (#199) : l'écran d'action en vigilance rouge ou violette. */
+    action: {
+      gestes: "Gestes à faire maintenant",
+      voirTout: (nombre: number) => `Voir les ${nombre} gestes`,
+    },
     carte: "Voir la carte des systèmes actifs",
     chargement: "Chargement de votre île…",
   },
@@ -48,6 +53,10 @@ export const ACCUEIL = traductions(
       enSaison: "Hurricane season is under way: check your kit.",
       horsSaison: "The season starts again on June 1: get your kit ready.",
       kit: "My checklist",
+    },
+    action: {
+      gestes: "What to do now",
+      voirTout: (nombre: number) => `See all ${nombre} actions`,
     },
     carte: "See the map of active systems",
     chargement: "Loading your island…",

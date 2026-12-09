@@ -1,7 +1,8 @@
 // Checklist de base de l'US-08 : une liste par niveau de vigilance, tirée des guides officiels.
 // Contenu relu et validé par le porteur du projet le 2026-11-20 ; traduction anglaise (US-10) validée
-// le 2026-11-26. Ne pas le modifier sans nouvelle validation. Les identifiants sont conservés dans les
-// comptes : ne jamais en réutiliser un, et garder les mêmes dans les deux langues.
+// le 2026-11-26, passée en anglais américain le 2026-12-07 (US-26). Ne pas le modifier sans nouvelle
+// validation. Les identifiants sont conservés dans les comptes : ne jamais en réutiliser un, et garder
+// les mêmes dans les deux langues.
 import { traductions } from "@/lib/textes/traductions";
 import type { Niveau } from "@/lib/vigilance/niveaux";
 
@@ -249,20 +250,20 @@ const CHECKLISTS_EN: Record<Niveau, ChecklistNiveau> = {
       {
         titre: "Emergency kit, to last 72 hours",
         elements: [
-          e("vert-eau", "Drinking water: 3 litres per person per day, for 72 hours (9 litres per person).", [KIT]),
-          e("vert-nourriture", "Non-perishable food that needs no cooking: tinned food, dried fruit, baby food, pet food.", [KIT, GP]),
-          e("vert-trousse", "First aid kit: disinfectant, plasters.", [KIT, GP]),
+          e("vert-eau", "Drinking water: 3 liters per person per day, for 72 hours (9 liters per person).", [KIT]),
+          e("vert-nourriture", "Non-perishable food that needs no cooking: canned food, dried fruit, baby food, pet food.", [KIT, GP]),
+          e("vert-trousse", "First aid kit: disinfectant, bandages.", [KIT, GP]),
           e("vert-medicaments", "Regular medicines, prescriptions and medical equipment.", [KIT, GP]),
-          e("vert-hygiene", "Hygiene kit: soap, toothbrush, toothpaste, hand sanitiser, sanitary products, baby care items.", [KIT, GP]),
-          e("vert-radio", "Battery-powered, wind-up or solar radio, with spare batteries.", [KIT, GP]),
-          e("vert-lampe", "Torch with spare batteries.", [KIT, GP]),
+          e("vert-hygiene", "Hygiene kit: soap, toothbrush, toothpaste, hand sanitizer, sanitary products, baby care items.", [KIT, GP]),
+          e("vert-radio", "Battery-powered, hand-crank or solar radio, with spare batteries.", [KIT, GP]),
+          e("vert-lampe", "Flashlight with spare batteries.", [KIT, GP]),
           e("vert-telephone", "Phone and charger.", [GP]),
           e("vert-sifflet", "Whistle or glow stick to signal where you are.", [KIT, GP]),
           e("vert-couverture", "Emergency blanket and mosquito net.", [KIT]),
           e("vert-vetements", "Change of clothes and rain gear.", [KIT, GP]),
           e("vert-papiers", "Waterproof pouch with copies of important documents and a spare set of keys.", [KIT, GP]),
           e("vert-argent", "Cash.", [KIT, GP]),
-          e("vert-outils", "Basic tools: multi-tool, tin opener, bin bags, gloves.", [KIT, GP]),
+          e("vert-outils", "Basic tools: multi-tool, can opener, trash bags, gloves.", [KIT, GP]),
           e("vert-loisirs", "Games, books, notepad.", [KIT]),
           e("vert-rangement-kit", "Keep the kit in a safe, easy-to-reach place, ready to take with you.", [KIT]),
         ],
@@ -271,12 +272,12 @@ const CHECKLISTS_EN: Record<Niveau, ChecklistNiveau> = {
         titre: "Home and family",
         elements: [
           e("vert-logement", "Check that your home can withstand wind and water, and that it is not in a flood zone or exposed to landslides.", [OURAGANS]),
-          e("vert-plan-abri", "Prepare a shelter plan for the whole family: a small interior room without windows, or the neighbourhood emergency shelter, and the route to get there.", [OURAGANS, GP]),
+          e("vert-plan-abri", "Prepare a shelter plan for the whole family: a small interior room without windows, or the neighborhood emergency shelter, and the route to get there.", [OURAGANS, GP]),
           e("vert-abris-commune", "Find out where the safe shelters are in your municipality.", [GP]),
           e("vert-renforcer", "Strengthen the roof, windows and structure (tie-downs).", [OURAGANS, GP]),
           e("vert-elaguer", "Cut back dead or weak branches.", [OURAGANS]),
-          e("vert-gouttieres", "Clean gutters and downpipes, and check drainage ditches.", [OURAGANS]),
-          e("vert-numeros", "Write down the emergency numbers: 15 (medical emergency), 17 (police), 18 (fire brigade), 112, 114 (deaf and hard of hearing), 196 (sea rescue).", [GP]),
+          e("vert-gouttieres", "Clean gutters and downspouts, and check drainage ditches.", [OURAGANS]),
+          e("vert-numeros", "Write down the emergency numbers: 15 (medical emergency), 17 (police), 18 (fire department), 112, 114 (deaf and hard of hearing), 196 (sea rescue).", [GP]),
         ],
       },
     ],
@@ -307,7 +308,7 @@ const CHECKLISTS_EN: Record<Niveau, ChecklistNiveau> = {
           e("orange-consolider", "Reinforce your home.", [SBH, GP]),
           e("orange-ouvertures", "Protect openings: fasten and reinforce shutters, nail up wooden boards, protect large windows and glass doors.", [SBH, GP]),
           e("orange-documents", "Put documents and personal belongings somewhere safe and dry, in waterproof bags.", [SBH, GP]),
-          e("orange-stockage", "Organise the storage of food and equipment.", [SBH]),
+          e("orange-stockage", "Organize the storage of food and equipment.", [SBH]),
           e("orange-citerne", "Disconnect the rainwater supply to the tank and protect water tanks.", [SBH]),
           e("orange-bateaux", "Move boats to shelter or take them out of the water.", [SBH, GP]),
           e("orange-achats", "Do your last shopping for several days of self-sufficiency.", [SBH]),
@@ -332,7 +333,7 @@ const CHECKLISTS_EN: Record<Niveau, ChecklistNiveau> = {
           e("rouge-animaux", "Bring pets into a safe place, away from gullies.", [SBH, GP]),
           e("rouge-piece-sure", "Prepare the safest room in your home.", [SBH, GP]),
           e("rouge-proches", "Tell your loved ones where you are sheltering.", [SBH, GP]),
-          e("rouge-antennes", "Take down aerials and remove outdoor fixtures.", [SBH]),
+          e("rouge-antennes", "Take down antennas and remove outdoor fixtures.", [SBH]),
           e("rouge-telephone", "Charge your phone.", [OURAGANS]),
           e("rouge-reseaux", "Turn off gas, electricity and water if the authorities ask you to.", [GP, OURAGANS]),
         ],
@@ -374,7 +375,7 @@ const CHECKLISTS_EN: Record<Niveau, ChecklistNiveau> = {
           e("gris-aliments", "Throw away thawed or suspect food.", [SBH, GP, OURAGANS]),
           e("gris-deplacements", "Limit your travel and let emergency services through.", [SBH, GP, OURAGANS]),
           e("gris-telephone", "Use the phone only in an emergency.", [SBH, OURAGANS]),
-          e("gris-entraide", "Help your neighbours and elderly or isolated people; call emergency services if someone is injured.", [SBH, OURAGANS]),
+          e("gris-entraide", "Help your neighbors and elderly or isolated people; call emergency services if someone is injured.", [SBH, OURAGANS]),
           e("gris-kit", "Restock the emergency kit.", [KIT]),
         ],
       },

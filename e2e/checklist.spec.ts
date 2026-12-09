@@ -23,7 +23,10 @@ test("la checklist d'une île française suit la vigilance en cours et cite ses 
   await expect(titre(page, 2, "Checklist de préparation")).toBeVisible();
   await expect(titre(page, 3, "Vigilance orange : préparez-vous")).toBeVisible();
   const liste = page.getByRole("list", { name: "Liste en cours : Vigilance orange : préparez-vous" });
+  // US-26 : le titre court de Siklon, puis la consigne officielle complète.
+  await expect(liste.getByText("Faire le plein", { exact: true })).toBeVisible();
   await expect(liste.getByText("Faire le plein de carburant.")).toBeVisible();
+  await expect(visible(page, /^Titres courts proposés par Siklon\./)).toBeVisible();
   await expect(liste.getByText(/^Source : /).first()).toBeVisible();
 
   await expect(visible(page, /^Si ce n'est pas encore fait : /)).toHaveCount(2);
@@ -105,25 +108,25 @@ test("un utilisateur connecté coche des éléments et les retrouve cochés, sur
   await page.goto("/iles/guadeloupe/checklist");
 
   await expect(visible(page, /^Connectez-vous pour cocher/)).toHaveCount(0);
-  const carburant = caseVisible(page, "Faire le plein de carburant.");
+  const carburant = caseVisible(page, "Faire le plein");
   await expect(carburant).not.toBeChecked();
   await Promise.all([page.waitForResponse((reponse) => reponse.request().method() === "POST"), carburant.check()]);
   await Promise.all([
     page.waitForResponse((reponse) => reponse.request().method() === "POST"),
-    caseVisible(page, "Retirer de l'argent liquide.").check(),
+    caseVisible(page, "Retirer du liquide").check(),
   ]);
   await Promise.all([
     page.waitForResponse((reponse) => reponse.request().method() === "POST"),
-    caseVisible(page, "Retirer de l'argent liquide.").uncheck(),
+    caseVisible(page, "Retirer du liquide").uncheck(),
   ]);
 
   await page.reload();
-  await expect(caseVisible(page, "Faire le plein de carburant.")).toBeChecked();
-  await expect(caseVisible(page, "Retirer de l'argent liquide.")).not.toBeChecked();
+  await expect(caseVisible(page, "Faire le plein")).toBeChecked();
+  await expect(caseVisible(page, "Retirer du liquide")).not.toBeChecked();
 
   // L'état vaut pour le foyer : la même case est cochée sur la checklist d'une autre île.
   await page.goto("/iles/martinique/checklist");
-  await expect(caseVisible(page, "Faire le plein de carburant.")).toBeChecked();
+  await expect(caseVisible(page, "Faire le plein")).toBeChecked();
 });
 
 test("un utilisateur masque un élément, le retrouve masqué après rechargement, puis le réaffiche", async (
@@ -134,7 +137,7 @@ test("un utilisateur masque un élément, le retrouve masqué après rechargemen
   await connecterNouveauCompte(page, testInfo.project.name);
   await page.goto("/iles/guadeloupe/checklist");
 
-  const bateaux = "Mettre les bateaux à l'abri ou les sortir de l'eau.";
+  const bateaux = "Mettre les bateaux à l'abri";
   await page.getByRole("button", { name: `Masquer : ${bateaux}` }).filter({ visible: true }).click();
   await expect(caseVisible(page, bateaux)).toHaveCount(0);
   await expect(visible(page, "Éléments masqués (1)")).toBeVisible();
@@ -177,10 +180,10 @@ test("la checklist d'un utilisateur connecté respecte WCAG AA", async ({ page, 
   await fixtureVigilance(context, baseURL, "orange");
   await connecterNouveauCompte(page, testInfo.project.name);
   await page.goto("/iles/saint-martin/checklist");
-  await caseVisible(page, "Faire le plein de carburant.").check();
+  await caseVisible(page, "Faire le plein").check();
   await page.getByRole("textbox", { name: "Ajouter un élément" }).filter({ visible: true }).fill("Croquettes du chien");
   await page.getByRole("button", { name: "Ajouter", exact: true }).filter({ visible: true }).click();
-  await page.getByRole("button", { name: "Masquer : Retirer de l'argent liquide." }).filter({ visible: true }).click();
+  await page.getByRole("button", { name: "Masquer : Retirer du liquide" }).filter({ visible: true }).click();
   await expect(visible(page, "Éléments masqués (1)")).toBeVisible();
   await visible(page, "Éléments masqués (1)").click();
 
@@ -238,7 +241,7 @@ test.describe("en anglais (US-10)", () => {
     await expect(visible(page, /^This checklist is translated from official French guides/)).toBeVisible();
     await expect(visible(page, "Threat becoming clearer, within 24 to 36 hours. (Prefecture of Guadeloupe)")).toBeVisible();
     const liste = page.getByRole("list", { name: "Current list: Orange vigilance: get prepared" });
-    await expect(liste.getByText("Fill up with fuel.")).toBeVisible();
+    await expect(liste.getByText("Fill up with fuel", { exact: true })).toBeVisible();
     await expect(liste.getByText(/^Source: /).first()).toBeVisible();
     await expect(visible(page, /^If not done yet: /)).toHaveCount(2);
     await expect(
@@ -271,9 +274,9 @@ test.describe("en anglais (US-10)", () => {
 
     await Promise.all([
       page.waitForResponse((reponse) => reponse.request().method() === "POST"),
-      caseVisible(page, "Fill up with fuel.").check(),
+      caseVisible(page, "Fill up with fuel").check(),
     ]);
-    await page.getByRole("button", { name: "Hide: Withdraw cash." }).filter({ visible: true }).click();
+    await page.getByRole("button", { name: "Hide: Withdraw cash" }).filter({ visible: true }).click();
     await expect(visible(page, "Hidden items (1)")).toBeVisible();
     await page.getByRole("textbox", { name: "Add an item" }).filter({ visible: true }).fill("Dog food");
     await page.getByRole("button", { name: "Add", exact: true }).filter({ visible: true }).click();
@@ -284,7 +287,7 @@ test.describe("en anglais (US-10)", () => {
 
     // Mêmes identifiants dans les deux langues : la checklist française reprend le même état.
     await page.goto("/fr/iles/guadeloupe/checklist");
-    await expect(caseVisible(page, "Faire le plein de carburant.")).toBeChecked();
+    await expect(caseVisible(page, "Faire le plein")).toBeChecked();
     await expect(visible(page, "Éléments masqués (1)")).toBeVisible();
     await expect(caseVisible(page, "Dog food")).toBeVisible();
   });

@@ -1,7 +1,7 @@
 import { Lien } from "@/components/langue/Lien";
 import type { ReactNode } from "react";
 import type { EtatAction, ResultatCoche } from "@/app/[langue]/iles/[ile]/checklist/actions";
-import { CHECKLISTS, type ElementChecklist, type IdSource, SOURCES } from "@/lib/checklist/contenu";
+import { CHECKLISTS, type ElementChecklist, SOURCES } from "@/lib/checklist/contenu";
 import { etapeChecklist, etapesPrecedentes } from "@/lib/checklist/etapes";
 import { type ElementPerso, LONGUEUR_MAX_TEXTE } from "@/lib/db/checklist";
 import { LANGUES, type Langue } from "@/lib/langues";
@@ -11,6 +11,7 @@ import { infoNiveau, type Niveau, NIVEAUX } from "@/lib/vigilance/niveaux";
 import { BoutonAction } from "./BoutonAction";
 import { CaseElement } from "./CaseElement";
 import { FormulaireAjout } from "./FormulaireAjout";
+import { texteGeste, TuileGeste } from "./TuileGeste";
 
 // Checklist de l'US-08 : la liste du niveau en cours, les éléments ajoutés par l'utilisateur, les
 // listes précédentes repliées et les documents officiels cités. Un utilisateur connecté coche,
@@ -44,10 +45,6 @@ const ELEMENTS_DE_BASE = Object.fromEntries(
 
 type Commun = { niveau: Niveau; langue: Langue; compte: CompteChecklist };
 
-function auteurs(sources: IdSource[], langue: Langue): string {
-  return [...new Set(sources.map((id) => SOURCES[langue][id].auteur))].join(CHECKLIST[langue].liste.separateurAuteurs);
-}
-
 /** Titre d'une liste ; en anglais, le terme d'origine de la vigilance suit, en français (US-10). */
 function TitreListe({ niveau, langue }: { niveau: Niveau; langue: Langue }) {
   const origine = langue !== "fr" && niveau !== "vert" ? infoNiveau(niveau, "fr") : null;
@@ -78,28 +75,24 @@ function Sections({ niveau, langue, prefixe, compte }: Commun & { prefixe: strin
           <p className="text-base text-muted">{textes.toutMasque}</p>
         ) : (
           <ul aria-label={`${prefixe}${section.titre ?? checklist.titre}`} className="flex flex-col gap-2">
-            {visibles.map(({ id, texte, sources }) => (
-              <li key={id} className="flex flex-col gap-1 rounded-2xl bg-surface p-4">
-                {compte ? (
-                  <CaseElement id={id} texte={texte} cocheInitiale={compte.coches.includes(id)} cocher={compte.cocher} />
-                ) : (
-                  <p className="text-base">{texte}</p>
-                )}
-                <div className="flex items-end justify-between gap-2">
-                  <p className="text-sm text-muted">
-                    {textes.source}
-                    {auteurs(sources, langue)}
-                  </p>
-                  {compte && (
+            {visibles.map((element) => (
+              <TuileGeste
+                key={element.id}
+                element={element}
+                langue={langue}
+                idBase={`checklist-${element.id}`}
+                coche={compte ? { initiale: compte.coches.includes(element.id), cocher: compte.cocher } : undefined}
+                actions={
+                  compte && (
                     <BoutonAction
                       action={compte.masquer}
-                      champs={{ element: id, masque: "1" }}
+                      champs={{ element: element.id, masque: "1" }}
                       libelle={textes.masquer}
-                      description={textes.action(textes.masquer, texte)}
+                      description={textes.action(textes.masquer, texteGeste(element, langue).titre)}
                     />
-                  )}
-                </div>
-              </li>
+                  )
+                }
+              />
             ))}
           </ul>
         )}
@@ -194,17 +187,20 @@ function ElementsMasques({ langue, compte }: { langue: Langue; compte: NonNullab
   return (
     <Repli titre={textes.masques(masques.length)}>
       <ul aria-label={textes.listeMasques} className="flex flex-col gap-2">
-        {masques.map(({ id, texte }) => (
-          <li key={id} className="flex items-center justify-between gap-2 rounded-2xl bg-surface p-4">
-            <p className="text-base">{texte}</p>
-            <BoutonAction
-              action={compte.masquer}
-              champs={{ element: id, masque: "0" }}
-              libelle={textes.reafficher}
-              description={textes.action(textes.reafficher, texte)}
-            />
-          </li>
-        ))}
+        {masques.map((element) => {
+          const { titre } = texteGeste(element, langue);
+          return (
+            <li key={element.id} className="flex items-center justify-between gap-2 rounded-2xl bg-surface p-4">
+              <p className="text-base">{titre}</p>
+              <BoutonAction
+                action={compte.masquer}
+                champs={{ element: element.id, masque: "0" }}
+                libelle={textes.reafficher}
+                description={textes.action(textes.reafficher, titre)}
+              />
+            </li>
+          );
+        })}
       </ul>
     </Repli>
   );
@@ -247,6 +243,7 @@ export function Checklist({ langue, nomIle, source, niveau, compte }: {
         {textes.titre}
       </h2>
       {textes.traduction && <p className="text-base">{textes.traduction}</p>}
+      <p className="text-base">{textes.titresCourts}</p>
       {!compte && (
         <Lien
           href="/compte/connexion"

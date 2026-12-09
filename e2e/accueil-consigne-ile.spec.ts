@@ -115,7 +115,7 @@ test("avec un compte, l'accueil montre le bloc de chaque île suivie, sans choix
 });
 
 for (const colorScheme of ["light", "dark"] as const) {
-  for (const vigilance of ["vert", "jaune", "orange", "rouge"] as const) {
+  for (const vigilance of ["vert", "jaune", "orange", "rouge", "violet"] as const) {
     test(`l'accueil respecte WCAG AA en ${colorScheme === "light" ? "clair" : "Veilleuse"}, vigilance ${vigilance}`, async ({
       page,
       context,
