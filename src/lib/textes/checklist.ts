@@ -14,6 +14,9 @@ export const CHECKLIST = traductions(
       titre: "Checklist de préparation",
       /** Affiché en anglais seulement : le contenu est traduit de documents officiels français. */
       traduction: null as string | null,
+      /** US-26 : les titres courts sont de Siklon, les consignes complètes des documents officiels. */
+      titresCourts:
+        "Titres courts proposés par Siklon. Sous chacun, la consigne officielle complète et sa source (documents cités en bas de page).",
       connexion: "Connectez-vous pour cocher les éléments et garder votre progression",
       origineNhc: (ile: string) =>
         `Ces listes viennent des guides des préfectures françaises des Antilles et de la Croix-Rouge. Suivez d'abord les consignes des autorités de ${ile}.`,
@@ -60,6 +63,8 @@ export const CHECKLIST = traductions(
       titre: "Preparedness checklist",
       traduction:
         "This checklist is translated from official French guides (prefectures of the French Antilles, French Red Cross). The sources are in French.",
+      titresCourts:
+        "Short titles suggested by Siklon. Under each one, the full official instruction and its source (documents listed at the bottom of the page).",
       connexion: "Sign in to check off items and keep your progress",
       origineNhc: (ile: string) =>
         `These lists come from the guides of the French prefectures of the Antilles and the French Red Cross. Follow the instructions of the authorities of ${ile} first.`,

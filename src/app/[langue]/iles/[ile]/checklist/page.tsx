@@ -4,14 +4,12 @@ import { Lien } from "@/components/langue/Lien";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { Checklist, type CompteChecklist } from "@/components/checklist/Checklist";
+import { Checklist } from "@/components/checklist/Checklist";
+import { compteChecklist } from "@/components/checklist/compteChecklist";
 import { MentionOfficielle } from "@/components/MentionOfficielle";
 import { PropositionEcranAccueil } from "@/components/ecranAccueil/PropositionEcranAccueil";
 import { AlertesNhc } from "@/components/vigilance/AlertesNhc";
 import { BandeauVigilance, EnTeteIle } from "@/components/vigilance/BandeauVigilance";
-import { utilisateurCourant } from "@/lib/auth/serveur";
-import { lireElementsCoches, lireElementsMasques, lireElementsPerso } from "@/lib/db/checklist";
-import { connexionComptes } from "@/lib/db/pool";
 import { alertesNhcEnCours, vigilanceEnCours } from "@/lib/ecranAccueil/alerteEnCours";
 import { type Emprise, type FichierVigilance, ILES, type Ile, nomIle, trouverIle } from "@/lib/iles";
 import { langueDeLaPage } from "@/lib/langueDeLaPage";
@@ -23,13 +21,6 @@ import { COOKIE_FIXTURE, etatFixture, fixtureDemandee } from "@/lib/vigilance/fi
 import { ALERTE } from "@/lib/textes/alerte";
 import { CHECKLIST } from "@/lib/textes/checklist";
 import { vigilanceAffichee } from "@/lib/vigilance/source";
-import {
-  ajouterElementChecklist,
-  cocherElementChecklist,
-  cocherElementPersoChecklist,
-  masquerElementChecklist,
-  supprimerElementChecklist,
-} from "./actions";
 
 type Props = PageProps<"/[langue]/iles/[ile]/checklist">;
 
@@ -42,34 +33,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const textes = CHECKLIST[langue].page;
   const ile = trouverIle((await params).ile);
   return { title: ile ? textes.titreOnglet(nomIle(ile, langue)) : textes.introuvable };
-}
-
-// État de la checklist de l'utilisateur connecté, null pour un visiteur. Si la base des comptes ne
-// répond pas, la checklist de base reste affichée : elle compte plus que l'enregistrement.
-async function compteChecklist(): Promise<CompteChecklist> {
-  try {
-    const utilisateur = await utilisateurCourant();
-    if (!utilisateur) return null;
-    const db = connexionComptes();
-    const [coches, masques, perso] = await Promise.all([
-      lireElementsCoches(db, utilisateur.id),
-      lireElementsMasques(db, utilisateur.id),
-      lireElementsPerso(db, utilisateur.id),
-    ]);
-    return {
-      coches,
-      masques,
-      perso,
-      cocher: cocherElementChecklist,
-      cocherPerso: cocherElementPersoChecklist,
-      masquer: masquerElementChecklist,
-      ajouter: ajouterElementChecklist,
-      supprimer: supprimerElementChecklist,
-    };
-  } catch (erreur) {
-    console.warn("[checklist] état du compte indisponible", { raison: erreur instanceof Error ? erreur.message : String(erreur) });
-    return null;
-  }
 }
 
 // Une seule lecture de la vigilance par requête : elle alimente l'en-tête et le choix de la liste.

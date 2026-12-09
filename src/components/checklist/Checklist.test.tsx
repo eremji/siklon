@@ -108,6 +108,44 @@ function compteComplet(etat: Partial<NonNullable<CompteChecklist>> = {}): NonNul
   };
 }
 
+describe("Titres courts des gestes (US-26)", () => {
+  it("affiche le titre court au-dessus de la consigne officielle complète", () => {
+    render(<Checklist {...guadeloupe} niveau="orange" compte={null} />);
+
+    const carburant = within(listeEnCours()).getByText("Faire le plein").closest("li")!;
+    expect(within(carburant).getByText("Faire le plein de carburant.")).toBeInTheDocument();
+    expect(carburant.textContent).toMatch(/^Faire le plein\s*Faire le plein de carburant\./);
+  });
+
+  it("n'écrit pas deux fois une consigne que le titre répète", () => {
+    render(<Checklist {...guadeloupe} niveau="orange" compte={null} />);
+
+    const consolider = within(listeEnCours()).getByText("Consolider le logement").closest("li")!;
+    expect(within(consolider).queryByText("Consolider le logement.")).not.toBeInTheDocument();
+  });
+
+  it("dit que les titres courts sont proposés par Siklon et d'où viennent les consignes", () => {
+    render(<Checklist {...guadeloupe} niveau="orange" compte={null} />);
+
+    expect(screen.getByText(/^Titres courts proposés par Siklon\./)).toHaveTextContent(/consigne officielle complète et sa source/);
+  });
+
+  it("nomme la case par le titre court et la décrit par la consigne officielle", () => {
+    render(<Checklist {...guadeloupe} niveau="orange" compte={compteComplet()} />);
+
+    const carburant = screen.getByRole("checkbox", { name: "Faire le plein" });
+    expect(carburant).toHaveAccessibleDescription("Faire le plein de carburant.");
+    expect(screen.getByRole("checkbox", { name: "Consolider le logement" })).not.toHaveAccessibleDescription();
+  });
+
+  it("donne les titres en anglais américain", () => {
+    render(<Checklist langue="en" nomIle="Guadeloupe" source="meteo-france" niveau="orange" compte={null} />);
+
+    expect(screen.getByText("Fill up with fuel")).toBeInTheDocument();
+    expect(screen.getByText(/^Short titles suggested by Siklon\./)).toBeInTheDocument();
+  });
+});
+
 describe("Checklist d'un utilisateur connecté", () => {
   const compte = (coches: string[] = [], cocher = vi.fn().mockResolvedValue({ ok: true })) => compteComplet({ coches, cocher });
 
@@ -115,8 +153,8 @@ describe("Checklist d'un utilisateur connecté", () => {
     render(<Checklist {...guadeloupe} niveau="orange" compte={compte(["orange-carburant"])} />);
 
     expect(within(listeEnCours()).getAllByRole("checkbox")).toHaveLength(12);
-    expect(screen.getByRole("checkbox", { name: "Faire le plein de carburant." })).toBeChecked();
-    expect(screen.getByRole("checkbox", { name: "Retirer de l'argent liquide." })).not.toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Faire le plein" })).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Retirer du liquide" })).not.toBeChecked();
     expect(screen.queryByRole("link", { name: /Connectez-vous/ })).not.toBeInTheDocument();
   });
 
@@ -124,33 +162,33 @@ describe("Checklist d'un utilisateur connecté", () => {
     const cocher = vi.fn().mockResolvedValue({ ok: true });
     render(<Checklist {...guadeloupe} niveau="orange" compte={compte(["orange-carburant"], cocher)} />);
 
-    await userEvent.click(screen.getByRole("checkbox", { name: "Retirer de l'argent liquide." }));
-    await userEvent.click(screen.getByRole("checkbox", { name: "Faire le plein de carburant." }));
+    await userEvent.click(screen.getByRole("checkbox", { name: "Retirer du liquide" }));
+    await userEvent.click(screen.getByRole("checkbox", { name: "Faire le plein" }));
 
     expect(cocher).toHaveBeenNthCalledWith(1, "orange-argent", true, "fr");
     expect(cocher).toHaveBeenNthCalledWith(2, "orange-carburant", false, "fr");
-    expect(screen.getByRole("checkbox", { name: "Retirer de l'argent liquide." })).toBeChecked();
-    expect(screen.getByRole("checkbox", { name: "Faire le plein de carburant." })).not.toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Retirer du liquide" })).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Faire le plein" })).not.toBeChecked();
   });
 
   it("remet la case dans son état et explique l'échec quand l'enregistrement est refusé", async () => {
     const cocher = vi.fn().mockResolvedValue({ ok: false, message: "Votre session a expiré." });
     render(<Checklist {...guadeloupe} niveau="orange" compte={compte([], cocher)} />);
 
-    await userEvent.click(screen.getByRole("checkbox", { name: "Retirer de l'argent liquide." }));
+    await userEvent.click(screen.getByRole("checkbox", { name: "Retirer du liquide" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Votre session a expiré.");
-    expect(screen.getByRole("checkbox", { name: "Retirer de l'argent liquide." })).not.toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Retirer du liquide" })).not.toBeChecked();
   });
 
   it("remet la case dans son état quand le serveur ne répond pas", async () => {
     const cocher = vi.fn().mockRejectedValue(new Error("réseau"));
     render(<Checklist {...guadeloupe} niveau="orange" compte={compte(["orange-argent"], cocher)} />);
 
-    await userEvent.click(screen.getByRole("checkbox", { name: "Retirer de l'argent liquide." }));
+    await userEvent.click(screen.getByRole("checkbox", { name: "Retirer du liquide" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Enregistrement impossible. Vérifiez votre connexion et réessayez.");
-    expect(screen.getByRole("checkbox", { name: "Retirer de l'argent liquide." })).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Retirer du liquide" })).toBeChecked();
   });
 });
 
@@ -171,14 +209,14 @@ describe("masquage des éléments de base", () => {
     render(<Checklist {...guadeloupe} niveau="orange" compte={compteComplet()} />);
 
     expect(within(listeEnCours()).getAllByRole("button", { name: /^Masquer : / })).toHaveLength(12);
-    expect(screen.getByRole("button", { name: "Masquer : Mettre les bateaux à l'abri ou les sortir de l'eau." })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Masquer : Mettre les bateaux à l'abri" })).toBeInTheDocument();
   });
 
   it("envoie l'élément à masquer", async () => {
     const masquer = vi.fn().mockResolvedValue({});
     render(<Checklist {...guadeloupe} niveau="orange" compte={compteComplet({ masquer })} />);
 
-    await userEvent.click(screen.getByRole("button", { name: "Masquer : Mettre les bateaux à l'abri ou les sortir de l'eau." }));
+    await userEvent.click(screen.getByRole("button", { name: "Masquer : Mettre les bateaux à l'abri" }));
 
     const donnees = masquer.mock.calls[0][1] as FormData;
     expect(Object.fromEntries(donnees)).toEqual({ element: "orange-bateaux", masque: "1", langueInterface: "fr" });
@@ -191,7 +229,7 @@ describe("masquage des éléments de base", () => {
     expect(within(listeEnCours()).getAllByRole("listitem")).toHaveLength(11);
     const masques = screen.getByText("Éléments masqués (2)").closest("details")!;
     expect(masques).not.toHaveAttribute("open");
-    await userEvent.click(within(masques).getByRole("button", { name: "Réafficher : Jeux, livres, bloc-notes." }));
+    await userEvent.click(within(masques).getByRole("button", { name: "Réafficher : Jeux, livres, bloc-notes" }));
 
     expect(Object.fromEntries(masquer.mock.calls[0][1] as FormData)).toEqual({ element: "vert-loisirs", masque: "0", langueInterface: "fr" });
   });
@@ -205,7 +243,7 @@ describe("masquage des éléments de base", () => {
     const masquer = vi.fn().mockResolvedValue({ message: "Votre session a expiré." });
     render(<Checklist {...guadeloupe} niveau="orange" compte={compteComplet({ masquer })} />);
 
-    await userEvent.click(screen.getByRole("button", { name: "Masquer : Retirer de l'argent liquide." }));
+    await userEvent.click(screen.getByRole("button", { name: "Masquer : Retirer du liquide" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Votre session a expiré.");
   });
 });
@@ -287,7 +325,7 @@ describe("Checklist en anglais (US-10)", () => {
     expect(within(titre).getByText("(Vigilance orange · Préparez-vous)")).toHaveAttribute("lang", "fr");
     expect(screen.getByText("Threat becoming clearer, within 24 to 36 hours. (Prefecture of Guadeloupe)")).toBeInTheDocument();
     const liste = screen.getByRole("list", { name: "Current list: Orange vigilance: get prepared" });
-    const carburant = within(liste).getByText("Fill up with fuel.").closest("li")!;
+    const carburant = within(liste).getByText("Fill up with fuel").closest("li")!;
     expect(
       within(carburant).getByText("Source: Prefecture of Saint-Barthélemy and Saint-Martin; Prefecture of Guadeloupe; French Red Cross (PIRAC)"),
     ).toBeInTheDocument();
@@ -356,10 +394,10 @@ describe("Checklist en anglais (US-10)", () => {
     });
     enAnglais(<Checklist {...guadeloupeEn} niveau="orange" compte={compte} />);
 
-    await userEvent.click(screen.getByRole("checkbox", { name: "Withdraw cash." }));
+    await userEvent.click(screen.getByRole("checkbox", { name: "Withdraw cash" }));
     expect(cocher).toHaveBeenCalledWith("orange-argent", true, "en");
 
-    await userEvent.click(screen.getByRole("button", { name: "Hide: Fill up with fuel." }));
+    await userEvent.click(screen.getByRole("button", { name: "Hide: Fill up with fuel" }));
     expect(Object.fromEntries(masquer.mock.calls[0][1] as FormData)).toEqual({
       element: "orange-carburant",
       masque: "1",
@@ -369,7 +407,7 @@ describe("Checklist en anglais (US-10)", () => {
     expect(screen.getByRole("heading", { level: 3, name: "My items" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Delete: Dog food" })).toBeInTheDocument();
     expect(screen.getByText("Hidden items (1)")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Show again: Games, books, notepad." })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Show again: Games, books, notepad" })).toBeInTheDocument();
 
     await userEvent.type(screen.getByRole("textbox", { name: "Add an item" }), "Spare glasses");
     await userEvent.click(screen.getByRole("button", { name: "Add" }));
@@ -388,7 +426,7 @@ describe("Checklist en anglais (US-10)", () => {
     const cocher = vi.fn().mockRejectedValue(new Error("réseau"));
     enAnglais(<Checklist {...guadeloupeEn} niveau="orange" compte={compteComplet({ cocher })} />);
 
-    await userEvent.click(screen.getByRole("checkbox", { name: "Withdraw cash." }));
+    await userEvent.click(screen.getByRole("checkbox", { name: "Withdraw cash" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Could not save. Check your connection and try again.");
   });
 });
