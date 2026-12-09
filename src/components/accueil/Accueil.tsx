@@ -1,4 +1,6 @@
+import type { CompteChecklist } from "@/components/checklist/Checklist";
 import { Lien } from "@/components/langue/Lien";
+import { ileEnAction } from "@/lib/accueil/ecranAction";
 import type { Ile } from "@/lib/iles";
 import type { Langue } from "@/lib/langues";
 import type { EtatFlux } from "@/lib/nhc/client";
@@ -6,15 +8,24 @@ import type { AlerteIle } from "@/lib/partage/ile";
 import { ACCUEIL } from "@/lib/textes/accueil";
 import { BlocConsigneIle } from "./BlocConsigneIle";
 import { ChoixIle } from "./ChoixIle";
+import { EcranAction } from "./EcranAction";
 import { RienASignaler } from "./RienASignaler";
+
+/** Gestes cochés et masqués d'un utilisateur connecté, et l'action qui coche (US-08). */
+export type EtatGestes = Pick<NonNullable<CompteChecklist>, "coches" | "masques" | "cocher">;
 
 /**
  * US-24 (#197) : l'onglet Accueil. En haut, le bloc de chaque île (suivies avec un compte, choisie
  * sur le téléphone sans compte) ; sans île, le choix de l'île. Dessous, l'état de l'Atlantique.
+ * US-26 (#199) : en vigilance rouge ou violette, l'île la plus grave passe en tête en écran d'action,
+ * avec ses premiers gestes ; viennent ensuite les autres îles, puis les systèmes. Le fil des
+ * changements (US-29) prendra place sous les systèmes.
  */
-export function Accueil({ iles, compte, flux, maintenant, langue }: {
+export function Accueil({ iles, compte, gestes, flux, maintenant, langue }: {
   iles: { ile: Ile; alerte: AlerteIle }[];
   compte: boolean;
+  /** Gestes de l'utilisateur connecté, lus seulement pour l'écran d'action ; null sinon. */
+  gestes: EtatGestes | null;
   flux: EtatFlux;
   maintenant: Date;
   langue: Langue;
@@ -22,11 +33,16 @@ export function Accueil({ iles, compte, flux, maintenant, langue }: {
   const textes = ACCUEIL[langue];
   const [premiere] = iles;
   const calme = flux.etat === "ok" && flux.systemes.length === 0;
+  const action = ileEnAction(iles.map(({ alerte }) => alerte));
+  const enTete = action && iles[action.rang];
   return (
     <>
-      {iles.map(({ ile, alerte }) => (
-        <BlocConsigneIle key={ile.slug} ile={ile} alerte={alerte} langue={langue} />
-      ))}
+      {action && enTete && (
+        <EcranAction ile={enTete.ile} alerte={enTete.alerte} etape={action.etape} gestes={gestes} langue={langue} />
+      )}
+      {iles.map(({ ile, alerte }) =>
+        ile === enTete?.ile ? null : <BlocConsigneIle key={ile.slug} ile={ile} alerte={alerte} langue={langue} />,
+      )}
       {!premiere && (
         <section aria-labelledby="titre-choix" className="flex flex-col gap-3 rounded-3xl bg-surface p-6">
           <h2 id="titre-choix" className="text-2xl font-bold">

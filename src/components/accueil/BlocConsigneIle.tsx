@@ -34,7 +34,13 @@ function Isobares() {
  * en une phrase, source et heure, à la couleur de la vigilance en cours ; tout le bloc mène à la page
  * de l'île (lien étiré sur le bloc, nommé par son texte pour les lecteurs d'écran).
  */
-export function BlocConsigneIle({ ile, alerte, langue }: { ile: Ile; alerte: AlerteIle; langue: Langue }) {
+export function BlocConsigneIle({ ile, alerte, langue, resume }: {
+  ile: Ile;
+  alerte: AlerteIle;
+  langue: Langue;
+  /** Écran d'action (US-26) : consigne en plus grand, suivie du délai de la menace et de sa source. */
+  resume?: string | null;
+}) {
   const nom = nomIle(ile, langue);
   const bloc = consigneIle(alerte, langue);
   return (
@@ -43,7 +49,8 @@ export function BlocConsigneIle({ ile, alerte, langue }: { ile: Ile; alerte: Ale
       <h2 className="text-2xl font-bold">{nom}</h2>
       <p className="font-titre text-4xl font-bold leading-tight">{bloc.niveau}</p>
       {bloc.origine && <p className="text-base font-bold">{bloc.origine}</p>}
-      <p className="text-xl font-bold">{bloc.consigne}</p>
+      <p className={`font-bold ${resume === undefined ? "text-xl" : "text-2xl"}`}>{bloc.consigne}</p>
+      {resume && <p className="text-xl font-bold">{resume}</p>}
       <p className="text-sm">{bloc.source}</p>
       {bloc.echec && <p className="text-sm font-bold">{bloc.echec}</p>}
       <Lien
