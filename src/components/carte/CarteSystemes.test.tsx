@@ -232,23 +232,26 @@ describe("CarteSystemes", () => {
     expect(simplifiee.querySelector("path[data-terres]")).toHaveAttribute("d", "M10 10l5 0 0 5z");
   });
 
+  // Délais réels : assez longs pour qu'un runner de CI chargé crée la carte avant la fin du délai (#221).
   it("remplace par la carte simplifiée une carte interactive encore en chargement après le délai (US-14)", async () => {
-    render(<CarteSystemes systemes={systemes} delaiMs={30} />);
+    render(<CarteSystemes systemes={systemes} delaiMs={300} />);
     await waitFor(() => expect(espion.options).toHaveLength(1));
 
-    expect(await screen.findByRole("img", { name: "Carte simplifiée des systèmes actifs" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("img", { name: "Carte simplifiée des systèmes actifs" }, { timeout: 3000 }),
+    ).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("voici une carte simplifiée");
     // La carte interactive est libérée : elle ne remplacera pas le dessin plus tard.
-    expect(espion.retraits).toBe(1);
+    await waitFor(() => expect(espion.retraits).toBe(1));
     expect(screen.getByRole("region", { name: "Carte des systèmes actifs" }).querySelector("[aria-busy]")).toBeNull();
   });
 
   it("garde la carte interactive chargée avant le délai", async () => {
-    render(<CarteSystemes systemes={systemes} delaiMs={60} />);
+    render(<CarteSystemes systemes={systemes} delaiMs={500} />);
     await waitFor(() => expect(espion.surChargement).toHaveLength(1));
     act(() => espion.surChargement[0]());
 
-    await new Promise((resolve) => setTimeout(resolve, 120));
+    await new Promise((resolve) => setTimeout(resolve, 600));
     expect(screen.queryByRole("img", { name: "Carte simplifiée des systèmes actifs" })).toBeNull();
     expect(espion.retraits).toBe(0);
   });
