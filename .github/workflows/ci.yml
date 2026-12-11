@@ -140,6 +140,8 @@ jobs:
           echo "E2E_BETTER_AUTH_SECRET=$secret" >> "$GITHUB_ENV"
       - name: Import de la fixture HURDAT2
         run: npm run import:hurdat2 -- e2e/fixtures/hurdat2-1851-2005-010126.txt
+      - name: Import de la fixture des mesures Météo-France
+        run: npm run import:mesures -- e2e/fixtures/mesures
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - run: npm run test:e2e -- --shard=${{ matrix.partie }}/2

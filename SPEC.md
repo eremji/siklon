@@ -11,7 +11,7 @@ consulter l'historique des cyclones passés près de chez eux.
 |---|---|
 | Zone | Bassin Atlantique entier (tous les systèmes suivis par le NHC), avec un focus sur les îles des Antilles |
 | Temps réel | Flux NHC `CurrentStorms.json` et produits associés (avis, cône, prévisions de trajectoire) |
-| Historique | HURDAT2 (trajectoire, vents, pression toutes les 6 h), importé dans Postgres |
+| Historique | HURDAT2 (trajectoire, vents, pression toutes les 6 h) et mesures des stations Météo-France des îles françaises (US-19), importés dans Postgres |
 | Alertes | Vigilance Météo-France (vert, jaune, orange, rouge, violet, gris) pour Guadeloupe, Martinique, Saint-Martin et Saint-Barthélemy ; watches/warnings NHC pour les autres îles |
 | Comptes | Oui : inscription, îles suivies, préférences de notification, checklist personnelle |
 | Authentification | Compte Google ou email + mot de passe, via la bibliothèque Better Auth |
@@ -339,15 +339,20 @@ En tant que visiteur, je veux voir le vent et la pression mesurés sur mon
 subi.
 - La fiche d'un cyclone historique ouverte depuis une île affiche la
   rafale maximale, le vent moyen maximal et la pression minimale, avec la
-  station et l'heure de chaque valeur.
-- Les valeurs viennent de l'archive SYNOP (voir « Stations SYNOP
-  Météo-France »), sur la période où le centre était à moins de
-  `RADIUS_WATCH_KM` de l'île.
+  station et l'heure locale de chaque valeur. Une heure dont la minute n'a
+  pas été notée est signalée comme approchée.
+- Les valeurs viennent des données horaires de Météo-France (voir
+  « Stations de mesure Météo-France »), sur la période où le centre était
+  à moins de `RADIUS_WATCH_KM` de l'île.
+- Si la station n'a pas relevé toutes les heures de la période (panne,
+  relevés toutes les 3 h), le bloc donne le nombre d'heures relevées et
+  prévient que la vraie valeur a pu être plus forte (ou plus basse).
 - Une phrase compare avec HURDAT2 (vent au centre et rafale mesurée).
-- Sans mesure (avant 1996, station en panne, île sans station, île non
-  française), le bloc l'écrit ; aucune valeur n'est estimée.
-- Les mesures des stations antillaises sont importées dans Postgres par
-  un script, comme HURDAT2.
+- Sans mesure (saison non couverte, station en panne, île non française),
+  le bloc l'écrit ; aucune valeur n'est estimée.
+- Un script calcule ces extrêmes et les importe dans Postgres
+  (`npm run import:mesures -- <dossier>`), à relancer après chaque import
+  HURDAT2 : les trajectoires fixent les heures retenues.
 
 ### US-20 : Savoir si ma commune a été reconnue en catastrophe naturelle
 En tant qu'habitant d'une île française, je veux savoir si ma commune a
@@ -498,20 +503,30 @@ d'ouragan), `TWA` (veille de tempête tropicale). Un avertissement
 annonce des conditions attendues, une veille des conditions possibles :
 les avertissements passent donc avant les veilles.
 
-### Stations SYNOP Météo-France
-- Source : archive SYNOP OMM de Météo-France sur data.gouv.fr (Licence
-  Ouverte 2.0), un fichier CSV compressé par an depuis 1996, environ
-  70 Mo chacun ; l'import ne garde que les stations ci-dessous (US-19).
-- À vérifier avant de coder : les colonnes (rafale, vent moyen, pression
-  au niveau de la mer), leur pas de temps et la présence des cinq
-  stations dans les fichiers annuels.
+### Stations de mesure Météo-France
+- Source : « Données climatologiques de base - horaires » de Météo-France
+  sur data.gouv.fr (Licence Ouverte 2.0), fichiers CSV compressés
+  `H_971_…` et `H_972_…`, par département et par décennie. Le fichier 971
+  contient aussi Saint-Martin et Saint-Barthélemy (US-19).
+- L'archive SYNOP OMM, prévue au départ, a été écartée le 12 décembre 2026 :
+  un relevé toutes les 3 h et presque aucune rafale avant 2025.
+- Colonnes lues : `FXI` (rafale maximale de l'heure) et son heure `HXI` ;
+  `FF` et `FXY` (vent moyen sur 10 min, à l'heure ronde et maximum de
+  l'heure) et `HXY` ; `PMER` et `PMERMIN` (pression au niveau de la mer).
+  Vent en m/s, pression en hPa. Une valeur de code qualité 2 (douteuse) est
+  écartée.
+- Les heures sont locales (UTC−4 toute l'année), pas en UTC : vérifié contre
+  l'archive SYNOP. La ligne de l'heure HH couvre l'heure qui précède.
+- Import : fichiers des deux départements depuis 1950, sans période
+  manquante. Avant 1990, les rafales sont rares et les relevés souvent
+  espacés de 3 h.
 
-| Île | Stations (indicatif OMM) |
+| Île | Stations (numéro de poste Météo-France) |
 |---|---|
-| Guadeloupe | Le Raizet (78897), La Désirade (78890) |
-| Martinique | Lamentin (78925), Trinité-Caravel (78922) |
-| Saint-Barthélemy | Saint-Barthélemy (78894) |
-| Saint-Martin | aucune station dans l'archive |
+| Guadeloupe | Le Raizet (97101015), La Désirade (97110002) |
+| Martinique | Lamentin (97213004), Trinité-Caravel (97230001) |
+| Saint-Martin | Grand-Case (97127004), depuis 1994 |
+| Saint-Barthélemy | Saint-Barthélemy Météo (97123001), Aéroport de Saint-Barthélemy (97123005) |
 
 ### Arrêtés de catastrophe naturelle
 - Source : fichier « Arrêtés de catastrophe naturelle par commune »

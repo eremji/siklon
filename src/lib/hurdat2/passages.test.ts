@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { RADIUS_IMPACT_KM, RAYON_TERRE_KM } from "../constantes";
 import { trouverIle } from "../iles";
 import type { PointHurdat2, TempeteHurdat2 } from "./parseur";
-import { calculerPassage, categorieVent } from "./passages";
+import { calculerPassage, categorieVent, intervallesDansRayon } from "./passages";
 
 const guadeloupe = trouverIle("guadeloupe")!;
 const { lat: LAT, lon: LON } = guadeloupe.pointReference;
@@ -110,5 +110,34 @@ describe("categorieVent (échelle de Saffir-Simpson, en nœuds)", () => {
 
   it("renvoie null sans vent connu", () => {
     expect(categorieVent(null)).toBeNull();
+  });
+});
+
+describe("intervallesDansRayon", () => {
+  const heures = (intervalles: { debut: Date; fin: Date }[]) =>
+    intervalles.map(({ debut, fin }) => [debut, fin].map((d) => (d.getTime() - Date.UTC(1990, 7, 15)) / 3_600_000));
+  // 1° de latitude par heure, du sud au nord, centre sur l'île à 6 h : 300 km = 2,70 h de part et d'autre.
+  const DEMI_TRAVERSEE = 300 / KM_PAR_DEGRE;
+
+  it("interpole l'entrée et la sortie, et réunit les segments qui se suivent", () => {
+    const [[debut, fin], ...reste] = heures(
+      intervallesDansRayon(tempete(pt(0, LAT - 6, LON), pt(6, LAT, LON), pt(12, LAT + 6, LON)), guadeloupe, 300),
+    );
+    expect(reste).toEqual([]);
+    expect(debut).toBeCloseTo(6 - DEMI_TRAVERSEE, 2);
+    expect(fin).toBeCloseTo(6 + DEMI_TRAVERSEE, 2);
+  });
+
+  it("sépare deux passages quand la tempête s'éloigne puis revient", () => {
+    const aller = [pt(0, LAT, LON), pt(6, LAT + 6, LON), pt(12, LAT, LON)];
+    expect(intervallesDansRayon(tempete(...aller), guadeloupe, 300)).toHaveLength(2);
+  });
+
+  it("couvre toute la période d'une tempête immobile dans le rayon", () => {
+    expect(heures(intervallesDansRayon(tempete(pt(0, LAT, LON), pt(6, LAT, LON)), guadeloupe, 300))).toEqual([[0, 6]]);
+  });
+
+  it("est vide pour une trajectoire qui reste hors du rayon", () => {
+    expect(intervallesDansRayon(tempete(pt(0, LAT + 5, LON), pt(6, LAT + 6, LON)), guadeloupe, 300)).toEqual([]);
   });
 });

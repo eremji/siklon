@@ -4,6 +4,7 @@ import "server-only";
 // pas d'une requête à l'autre, et chaque visite interrogerait Postgres (fonctions en iad1, base à Paris).
 import { cacheLife, cacheTag } from "next/cache";
 import { type FiltresHistorique, lireDernierImport, lirePassages, lireTempete } from "../db/historique";
+import { lireMesures } from "../db/mesures";
 import { connexion } from "../db/pool";
 
 export async function chargerPassages(filtres: FiltresHistorique) {
@@ -25,4 +26,11 @@ export async function chargerDernierImport() {
   cacheLife("days");
   cacheTag("historique");
   return lireDernierImport(connexion());
+}
+
+export async function chargerMesures(ileSlug: string, tempeteId: string) {
+  "use cache: remote";
+  cacheLife("days");
+  cacheTag("historique");
+  return lireMesures(connexion(), ileSlug, tempeteId);
 }

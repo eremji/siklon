@@ -41,6 +41,10 @@ describe("formaterVent", () => {
     expect(formaterVent(140, "fr")).toBe("259 km/h (140 nœuds)");
   });
 
+  it("arrondit les nœuds d'une mesure convertie sans fausser les km/h", () => {
+    expect(formaterVent(98.16, "fr")).toBe("182 km/h (98 nœuds)");
+  });
+
   it("signale un vent inconnu", () => {
     expect(formaterVent(null, "fr")).toBe("vent inconnu");
   });

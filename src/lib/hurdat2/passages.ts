@@ -43,12 +43,17 @@ function ventA(a: PointHurdat2, b: PointHurdat2, t: number): number | null {
   return interpoler(a.ventKt, b.ventKt, t);
 }
 
-/** Plus proche passage de la tempête à moins de `rayonKm` du point de référence, ou null. */
-export function calculerPassage(
-  tempete: Pick<TempeteHurdat2, "id" | "points">,
-  ile: Ile,
-  rayonKm = RADIUS_IMPACT_KM,
-): PassageIle | null {
+interface PortionSegment {
+  /** Plus courte distance du segment à l'île, et sa position sur le segment (0 à 1). */
+  distance: number;
+  plusProche: number;
+  /** Entrée et sortie du rayon, sur le segment (0 à 1). */
+  entree: number;
+  sortie: number;
+}
+
+/** Portion du segment [a, b] à moins de `rayonKm` du point de référence de l'île, ou null. */
+function portionDansRayon(a: PointHurdat2, b: PointHurdat2, ile: Ile, rayonKm: number): PortionSegment | null {
   const ref = ile.pointReference;
   // Projection équirectangulaire centrée sur l'île : linéaire en lat/lon, donc fidèle à
   // l'interpolation, et précise à mieux que 1 % à l'échelle du rayon.
@@ -57,41 +62,53 @@ export function calculerPassage(
     x: (p.lon - ref.lon) * cosLat * KM_PAR_DEGRE,
     y: (p.lat - ref.lat) * KM_PAR_DEGRE,
   });
+  const pa = projeter(a);
+  const pb = projeter(b);
+  const dx = pb.x - pa.x;
+  const dy = pb.y - pa.y;
+  const longueur2 = dx * dx + dy * dy;
+  const produit = pa.x * dx + pa.y * dy;
 
+  const t = longueur2 === 0 ? 0 : Math.min(1, Math.max(0, -produit / longueur2));
+  const distance = distanceKm(ref, { lat: interpoler(a.lat, b.lat, t), lon: interpoler(a.lon, b.lon, t) });
+  if (distance > rayonKm) return null;
+  // Système immobile dans le rayon : il y reste tout le segment.
+  if (longueur2 === 0) return { distance, plusProche: t, entree: 0, sortie: 1 };
+
+  // Portion du segment dans le rayon : |pa + s·d|² ≤ r², bornée à [0, 1].
+  const c = pa.x * pa.x + pa.y * pa.y - rayonKm * rayonKm;
+  const discriminant = produit * produit - longueur2 * c;
+  if (discriminant < 0) return { distance, plusProche: t, entree: t, sortie: t };
+  const racine = Math.sqrt(discriminant);
+  return {
+    distance,
+    plusProche: t,
+    entree: Math.max(0, (-produit - racine) / longueur2),
+    sortie: Math.min(1, (-produit + racine) / longueur2),
+  };
+}
+
+const segmentsDe = (points: PointHurdat2[]): PointHurdat2[][] =>
+  points.length === 1 ? [[points[0], points[0]]] : points.slice(1).map((b, i) => [points[i], b]);
+
+/** Plus proche passage de la tempête à moins de `rayonKm` du point de référence, ou null. */
+export function calculerPassage(
+  tempete: Pick<TempeteHurdat2, "id" | "points">,
+  ile: Ile,
+  rayonKm = RADIUS_IMPACT_KM,
+): PassageIle | null {
   let meilleur: { distance: number; horodatage: number } | null = null;
   let ventMax: number | null = null;
   const retenirVent = (vent: number | null) => {
     if (vent !== null && (ventMax === null || vent > ventMax)) ventMax = vent;
   };
 
-  const points = tempete.points;
-  const segments = points.length === 1 ? [[points[0], points[0]]] : points.slice(1).map((b, i) => [points[i], b]);
-
-  for (const [a, b] of segments) {
-    const pa = projeter(a);
-    const pb = projeter(b);
-    const dx = pb.x - pa.x;
-    const dy = pb.y - pa.y;
-    const longueur2 = dx * dx + dy * dy;
-    const produit = pa.x * dx + pa.y * dy;
-
-    const t = longueur2 === 0 ? 0 : Math.min(1, Math.max(0, -produit / longueur2));
-    const distance = distanceKm(ref, { lat: interpoler(a.lat, b.lat, t), lon: interpoler(a.lon, b.lon, t) });
-    if (distance > rayonKm) continue;
-
-    const horodatage = interpoler(a.horodatage.getTime(), b.horodatage.getTime(), t);
+  for (const [a, b] of segmentsDe(tempete.points)) {
+    const portion = portionDansRayon(a, b, ile, rayonKm);
+    if (!portion) continue;
+    const { distance, plusProche, entree, sortie } = portion;
+    const horodatage = interpoler(a.horodatage.getTime(), b.horodatage.getTime(), plusProche);
     if (meilleur === null || distance < meilleur.distance) meilleur = { distance, horodatage };
-
-    // Portion du segment dans le rayon : |pa + s·d|² ≤ r², bornée à [0, 1].
-    const c = pa.x * pa.x + pa.y * pa.y - rayonKm * rayonKm;
-    const discriminant = produit * produit - longueur2 * c;
-    if (longueur2 === 0 || discriminant < 0) {
-      retenirVent(ventA(a, b, t));
-      continue;
-    }
-    const racine = Math.sqrt(discriminant);
-    const entree = Math.max(0, (-produit - racine) / longueur2);
-    const sortie = Math.min(1, (-produit + racine) / longueur2);
     retenirVent(ventA(a, b, entree));
     retenirVent(ventA(a, b, sortie));
   }
@@ -106,4 +123,25 @@ export function calculerPassage(
     ventMaxKt,
     categorie: categorieVent(ventMaxKt),
   };
+}
+
+/** Périodes où le centre de la tempête était à moins de `rayonKm` de l'île, dans l'ordre. */
+export function intervallesDansRayon(
+  tempete: Pick<TempeteHurdat2, "points">,
+  ile: Ile,
+  rayonKm: number,
+): { debut: Date; fin: Date }[] {
+  const intervalles: { debut: Date; fin: Date }[] = [];
+  for (const [a, b] of segmentsDe(tempete.points)) {
+    const portion = portionDansRayon(a, b, ile, rayonKm);
+    if (!portion) continue;
+    const instant = (t: number) => new Date(interpoler(a.horodatage.getTime(), b.horodatage.getTime(), t));
+    const debut = instant(portion.entree);
+    const fin = instant(portion.sortie);
+    const precedent = intervalles.at(-1);
+    // Segments qui se suivent dans le rayon : une seule période.
+    if (precedent && debut.getTime() <= precedent.fin.getTime()) precedent.fin = fin;
+    else intervalles.push({ debut, fin });
+  }
+  return intervalles;
 }

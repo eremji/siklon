@@ -5,12 +5,13 @@ import { Lien } from "@/components/langue/Lien";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { MentionOfficielle } from "@/components/MentionOfficielle";
+import { BlocMesures } from "@/components/historique/BlocMesures";
 import { CarteTrajectoire } from "@/components/historique/CarteTrajectoire";
 import { SourceHurdat2 } from "@/components/historique/SourceHurdat2";
 import { TableauTrajectoire } from "@/components/historique/TableauTrajectoire";
 import { SourceSaison } from "@/components/saisons/SourceSaison";
 import type { DernierImport, TempeteHistorique } from "@/lib/db/historique";
-import { chargerDernierImport, chargerTempete } from "@/lib/historique/chargement";
+import { chargerDernierImport, chargerMesures, chargerTempete } from "@/lib/historique/chargement";
 import {
   formaterDate,
   formaterDateHeureUtc,
@@ -22,6 +23,7 @@ import {
 import { calculerPassage, categorieVent } from "@/lib/hurdat2/passages";
 import { nomIle, nomVille, trouverIle } from "@/lib/iles";
 import { langueDeLaPage } from "@/lib/langueDeLaPage";
+import { STATIONS_MESURES } from "@/lib/mesures/stations";
 import { COOKIE_FIXTURE, fixtureDemandee } from "@/lib/nhc/source";
 import { chargerSaisonProvisoire } from "@/lib/saisons/chargement";
 import { tempeteProvisoire } from "@/lib/saisons/fiche";
@@ -52,6 +54,15 @@ async function Fiche({ params, searchParams }: PageProps<"/[langue]/historique/[
   const ile = typeof slug === "string" ? trouverIle(slug) : undefined;
   const langue = await langueDeLaPage();
   const textes = HISTORIQUE[langue].fiche;
+
+  // Lues en même temps que la fiche ; leur panne ne prive pas de la trajectoire.
+  const lectureMesures =
+    ile && ile.slug in STATIONS_MESURES
+      ? chargerMesures(ile.slug, id).catch((erreur: unknown) => {
+          console.error("Mesures indisponibles :", erreur instanceof Error ? erreur.message : "erreur inconnue");
+          return "indisponible" as const;
+        })
+      : null;
 
   let tempete: TempeteHistorique | null;
   let dernierImport: DernierImport | null;
@@ -136,6 +147,7 @@ async function Fiche({ params, searchParams }: PageProps<"/[langue]/historique/[
           </>
         )}
       </dl>
+      {ile && <BlocMesures langue={langue} ile={ile} annee={tempete.annee} mesures={await lectureMesures} />}
       <CarteTrajectoire langue={langue} titre={titre} points={tempete.points} ile={ile} />
       <details className="flex flex-col gap-2">
         <summary className="flex min-h-11 cursor-pointer items-center text-base font-bold text-accent">

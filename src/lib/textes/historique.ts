@@ -58,6 +58,33 @@ export const HISTORIQUE = traductions(
         `${distance} de ${ville} le ${date} (${categorie})`,
       voirPoints: "Voir les points de la trajectoire",
     },
+    mesures: {
+      titre: "Mesuré sur l'île",
+      intro: (km: number, ville: string) =>
+        `Pendant que le centre était à moins de ${km} km de ${ville}. Heures locales.`,
+      grandeurs: {
+        rafale: "Rafale maximale",
+        vent: "Vent moyen maximal, sur 10 minutes",
+        pression: "Pression minimale, au niveau de la mer",
+      },
+      nonMesure: { rafale: "Non mesurée", vent: "Non mesuré", pression: "Non mesurée" },
+      stationEtHeure: (station: string, heure: string, exacte: boolean) =>
+        `${station}, le ${heure}${exacte ? "" : ", ou dans l'heure d'avant"}`,
+      incomplet: (releves: number, heures: number) => `Relevés incomplets (${releves} heures sur ${heures}) : `,
+      aPuEtre: {
+        rafale: "la rafale a pu être plus forte.",
+        vent: "le vent a pu être plus fort.",
+        pression: "la pression a pu être plus basse.",
+      },
+      sansReleve: "Aucune mesure : les stations de l'île n'ont rien relevé pendant ce cyclone.",
+      horsPeriode: (debut: number, fin: number) => `Aucune mesure : nos données couvrent les saisons ${debut} à ${fin}.`,
+      sansStation: "Aucune mesure : Météo-France n'a pas de station sur cette île.",
+      pasEncore: "Les mesures de Météo-France ne sont pas encore disponibles.",
+      indisponible: "Les mesures sont momentanément indisponibles. Réessayez plus tard.",
+      source: (date: string) =>
+        `Source : Météo-France, données climatologiques de base horaires (Licence Ouverte 2.0). Import du ${date}.`,
+      lien: "Données de Météo-France sur data.gouv.fr",
+    },
     carte: {
       description: (titre: string, n: number, ile: string | null) =>
         `Carte de la trajectoire de ${titre}, ${n} points${ile ? `, près de ${ile}` : ""}`,
@@ -165,6 +192,32 @@ export const HISTORIQUE = traductions(
       passage: (distance: string, ville: string, date: string, categorie: string) =>
         `${distance} from ${ville} on ${date} (${categorie})`,
       voirPoints: "Show track points",
+    },
+    mesures: {
+      titre: "Measured on the island",
+      intro: (km: number, ville: string) => `While the centre was within ${km} km of ${ville}. Local times.`,
+      grandeurs: {
+        rafale: "Strongest gust",
+        vent: "Strongest mean wind, over 10 minutes",
+        pression: "Lowest pressure, at sea level",
+      },
+      nonMesure: { rafale: "Not measured", vent: "Not measured", pression: "Not measured" },
+      stationEtHeure: (station: string, heure: string, exacte: boolean) =>
+        `${station}, ${heure}${exacte ? "" : ", or in the hour before"}`,
+      incomplet: (releves: number, heures: number) => `Incomplete readings (${releves} of ${heures} hours): `,
+      aPuEtre: {
+        rafale: "the gust may have been stronger.",
+        vent: "the wind may have been stronger.",
+        pression: "the pressure may have been lower.",
+      },
+      sansReleve: "No measurements: the island's stations recorded nothing during this storm.",
+      horsPeriode: (debut: number, fin: number) => `No measurements: our data covers the ${debut} to ${fin} seasons.`,
+      sansStation: "No measurements: Météo-France has no station on this island.",
+      pasEncore: "Météo-France measurements are not available yet.",
+      indisponible: "Measurements are temporarily unavailable. Please try again later.",
+      source: (date: string) =>
+        `Source: Météo-France, hourly basic climatological data (Licence Ouverte 2.0). Imported on ${date}.`,
+      lien: "Météo-France data on data.gouv.fr",
     },
     carte: {
       description: (titre: string, n: number, ile: string | null) =>
