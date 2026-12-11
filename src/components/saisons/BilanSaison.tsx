@@ -8,6 +8,7 @@ import type { Langue } from "@/lib/langues";
 import type { SystemeBilan } from "@/lib/saisons/bilan";
 import type { BilanAffiche } from "@/lib/saisons/bilans";
 import { SAISONS } from "@/lib/textes/saisons";
+import { CarteSaison } from "./CarteSaison";
 import { SourceSaison } from "./SourceSaison";
 
 interface Props {
@@ -74,6 +75,7 @@ function Contenu({ langue, affiche, versionHurdat2, actifs }: Props & { affiche:
         ))}
       </ul>
       <p className="text-sm text-muted">{textes.bilan.noteMajeurs}</p>
+      <CarteSaison langue={langue} annee={bilan.annee} systemes={bilan.systemes} />
       <h3 className="text-lg font-bold">{textes.liste.titre(bilan.annee)}</h3>
       {bilan.systemes.length === 0 ? (
         <p className="text-base">{textes.liste.aucun}</p>

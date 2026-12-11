@@ -204,6 +204,16 @@ un an sur le téléphone (cookie `siklon-ile`).
   (noms omis faute de place, jamais superposés), marqueurs des systèmes
   identiques à ceux de la carte interactive. Pas de trait de côte. Une
   phrase sous le dessin dit pourquoi la carte est simplifiée.
+- Carte d'une saison (page « Saisons », US-18) : SVG rendu côté serveur,
+  fond `--map-sea` et terres `--map-land`, une trace par système nommé
+  selon son intensité maximale. Tempête : trait `--text` ; ouragan
+  (catégories 1 et 2) : trait `--danger` ; ouragan majeur (3 et plus) :
+  trait `--danger` deux fois plus épais. Jamais de couleur de vigilance.
+  Chaque trace a un liseré `--map-sea` et un point à son intensité
+  maximale, où s'écrivent son nom et sa catégorie (« Isaias · cat. 3 »),
+  en haut à droite d'abord, puis aux trois autres coins ; un nom sans
+  place est omis, et la légende renvoie alors à la liste des systèmes.
+  La légende montre les trois traits avec leur nom.
 
 ## Accessibilité
 - Vrais éléments interactifs (`button`, `a`, `input` avec `label`),

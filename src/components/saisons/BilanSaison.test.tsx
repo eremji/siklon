@@ -12,6 +12,8 @@ const isaias = {
   ventMaxKt: 105,
   categorie: 3 as const,
   iles: [],
+  trace: [{ lat: 14, lon: -45 }, { lat: 20, lon: -60 }, { lat: 30, lon: -65 }],
+  pointMax: { lat: 20, lon: -60 },
 };
 const dolly = {
   id: "AL042026",
@@ -21,6 +23,8 @@ const dolly = {
   ventMaxKt: 35,
   categorie: 0 as const,
   iles: ["saint-martin", "porto-rico"],
+  trace: [{ lat: 16, lon: -58 }, { lat: 18, lon: -63 }, { lat: 19, lon: -67 }],
+  pointMax: { lat: 18, lon: -63 },
 };
 
 const provisoire: BilanAffiche = {
@@ -86,6 +90,15 @@ describe("BilanSaison", () => {
     expect(systemes[0]).toHaveTextContent("Tempête · 65 km/h (35 nœuds)");
     expect(systemes[0]).toHaveTextContent("Près de Saint-Martin et Porto Rico");
     expect(systemes[1]).toHaveTextContent("Ouragan de catégorie 3 · 194 km/h (105 nœuds)");
+  });
+
+  it("montre la carte des trajectoires de la saison entre les compteurs et la liste", () => {
+    afficher(provisoire);
+    const carte = screen.getByRole("img", { name: "Carte des trajectoires de la saison 2026, 2 systèmes nommés" });
+    const liste = screen.getByRole("heading", { name: "Systèmes de la saison 2026" });
+    const compteurs = screen.getByRole("list", { name: "Bilan de la saison 2026" });
+    expect(compteurs.compareDocumentPosition(carte) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(carte.compareDocumentPosition(liste) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("ouvre la fiche du système actif plutôt que sa fiche historique", () => {
