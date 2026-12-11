@@ -6,7 +6,9 @@ vi.mock("@/app/[langue]/actions", () => ({ choisirIle: vi.fn() }));
 
 import { FournisseurLangue } from "@/components/langue/ContexteLangue";
 import { trouverIle } from "@/lib/iles";
+import points from "@/lib/nhc/__fixtures__/prevision-at1-points.json";
 import type { EtatFlux } from "@/lib/nhc/client";
+import { lirePositionsPrevues } from "@/lib/nhc/positions";
 import type { SystemeActif } from "@/lib/nhc/systemes";
 import type { AlerteIle } from "@/lib/partage/ile";
 import { Accueil } from "./Accueil";
@@ -24,14 +26,14 @@ const actif: EtatFlux = { etat: "ok", systemes: [kyle], rejetes: 0, luLe };
 
 describe("Accueil", () => {
   it("sans île, invite à choisir son île", () => {
-    render(<Accueil iles={[]} compte={false} gestes={null} flux={calme} maintenant={maintenant} langue="fr" />);
+    render(<Accueil iles={[]} compte={false} gestes={null} flux={calme} positions={{}} maintenant={maintenant} langue="fr" />);
     expect(screen.getByRole("heading", { level: 2, name: "Votre île" })).toBeInTheDocument();
     expect(screen.getByRole("combobox", { name: "Île" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Ma checklist" })).toBeNull();
   });
 
   it("avec l'île choisie sans compte : le bloc, puis le moyen d'en changer", () => {
-    render(<Accueil iles={[{ ile: guadeloupe, alerte: orange }]} compte={false} gestes={null} flux={calme} maintenant={maintenant} langue="fr" />);
+    render(<Accueil iles={[{ ile: guadeloupe, alerte: orange }]} compte={false} gestes={null} flux={calme} positions={{}} maintenant={maintenant} langue="fr" />);
     expect(screen.getByRole("region", { name: "Guadeloupe" })).toHaveTextContent("Préparez-vous.");
     expect(screen.getByText("Changer d'île")).toBeInTheDocument();
     expect(screen.getByRole("combobox", { name: "Île" })).toHaveValue("guadeloupe");
@@ -44,7 +46,7 @@ describe("Accueil", () => {
         compte
         gestes={null}
         flux={calme}
-        maintenant={maintenant}
+        positions={{}} maintenant={maintenant}
         langue="fr"
       />,
     );
@@ -54,22 +56,73 @@ describe("Accueil", () => {
   });
 
   it("sans système actif : « Rien à signaler », conseil de saison et checklist de la première île", () => {
-    render(<Accueil iles={[{ ile: guadeloupe, alerte: orange }]} compte={false} gestes={null} flux={calme} maintenant={maintenant} langue="fr" />);
+    render(<Accueil iles={[{ ile: guadeloupe, alerte: orange }]} compte={false} gestes={null} flux={calme} positions={{}} maintenant={maintenant} langue="fr" />);
     expect(screen.getByRole("heading", { name: "Rien à signaler" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Ma checklist" })).toHaveAttribute("href", "/fr/iles/guadeloupe/checklist");
   });
 
   it("avec un système actif : pas de « Rien à signaler », un lien vers la carte", () => {
-    render(<Accueil iles={[{ ile: guadeloupe, alerte: orange }]} compte={false} gestes={null} flux={actif} maintenant={maintenant} langue="fr" />);
+    render(<Accueil iles={[{ ile: guadeloupe, alerte: orange }]} compte={false} gestes={null} flux={actif} positions={{}} maintenant={maintenant} langue="fr" />);
     expect(screen.queryByRole("heading", { name: "Rien à signaler" })).toBeNull();
     expect(screen.getByRole("link", { name: "Voir la carte des systèmes actifs" })).toHaveAttribute("href", "/fr/carte");
   });
 
   it("flux NHC indisponible : ne dit pas « Rien à signaler »", () => {
     render(
-      <Accueil iles={[]} compte={false} gestes={null} flux={{ etat: "indisponible", luLe }} maintenant={maintenant} langue="fr" />,
+      <Accueil iles={[]} compte={false} gestes={null} flux={{ etat: "indisponible", luLe }} positions={{}} maintenant={maintenant} langue="fr" />,
     );
     expect(screen.queryByRole("heading", { name: "Rien à signaler" })).toBeNull();
+  });
+});
+
+describe("Accueil avec des systèmes actifs : le passage dit en mots (US-25)", () => {
+  // Kyle, avis n° 14 ; jeudi 10 septembre 2026, midi heure des Antilles.
+  const prevision = lirePositionsPrevues(points, "AT1")!;
+  const jeudiMidi = new Date("2026-09-10T16:00:00.000Z");
+  const leah = { id: "al122026", nom: "Leah" } as SystemeActif;
+  // Leah suit la trajectoire de Kyle, un demi-degré plus au nord : elle menace aussi la Guadeloupe, de plus loin.
+  const previsionLeah = { ...prevision, positions: prevision.positions.map((p) => ({ ...p, lat: p.lat + 0.5 })) };
+  const deuxSystemes: EtatFlux = { etat: "ok", systemes: [leah, kyle], rejetes: 0, luLe };
+  const rendu = (ile = guadeloupe, flux = actif, positions: Record<string, typeof prevision> = { al112026: prevision }) =>
+    render(
+      <Accueil iles={[{ ile, alerte: orange }]} compte={false} gestes={null} flux={flux} positions={positions} maintenant={jeudiMidi} langue="fr" />,
+    );
+
+  it("à la place du lien, dit quand le système passera au plus près de l'île, puis garde le lien vers la carte", () => {
+    rendu();
+
+    const passage = screen.getByRole("region", { name: /^Kyle passera au plus près cette nuit/ });
+    expect(passage).toHaveTextContent("Estimation Siklon · Guadeloupe");
+    const carte = screen.getByRole("link", { name: "Voir la carte des systèmes actifs" });
+    expect(passage.compareDocumentPosition(carte) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("plusieurs systèmes menacent l'île : le plus proche en mots, les autres nommés en une ligne", () => {
+    rendu(guadeloupe, deuxSystemes, { al112026: prevision, al122026: previsionLeah });
+
+    expect(screen.getAllByRole("region", { name: /passera au plus près|s'éloigne/ })).toHaveLength(1);
+    expect(screen.getByRole("region", { name: /^Kyle passera/ })).toBeInTheDocument();
+    expect(screen.getByText("Aussi à moins de 300 km de Pointe-à-Pitre : Leah.")).toBeInTheDocument();
+  });
+
+  it("aucun système ne passera dans le rayon de l'île : une phrase, puis le lien vers la carte", () => {
+    rendu(martinique);
+
+    expect(screen.queryByRole("region", { name: /passera au plus près/ })).toBeNull();
+    expect(
+      screen.getByText("Aucun système ne doit passer à moins de 300 km de Fort-de-France d'ici 5 jours (estimation Siklon)."),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Voir la carte des systèmes actifs" })).toBeInTheDocument();
+  });
+
+  it("prévision indisponible : ne dit pas que l'île est hors de portée sans le préciser", () => {
+    rendu(guadeloupe, actif, {});
+
+    expect(
+      screen.getByText(
+        "Aucun système dont la prévision est disponible ne doit passer à moins de 300 km de Pointe-à-Pitre d'ici 5 jours (estimation Siklon).",
+      ),
+    ).toBeInTheDocument();
   });
 });
 
@@ -81,7 +134,7 @@ describe("Accueil en vigilance rouge ou violette : l'écran d'action (US-26)", (
   ];
 
   it("met l'île la plus grave en tête, avec sa consigne et le délai de la préfecture en grand, sans isobares", () => {
-    render(<Accueil iles={deuxIles} compte gestes={gestes()} flux={actif} maintenant={maintenant} langue="fr" />);
+    render(<Accueil iles={deuxIles} compte gestes={gestes()} flux={actif} positions={{}} maintenant={maintenant} langue="fr" />);
 
     const [premiere, seconde] = screen.getAllByRole("region", { name: /^(Guadeloupe|Martinique)$/ });
     expect(premiere).toHaveAccessibleName("Guadeloupe");
@@ -93,7 +146,7 @@ describe("Accueil en vigilance rouge ou violette : l'écran d'action (US-26)", (
 
   it("propose de cocher les 3 premiers gestes, dans l'état enregistré, puis « Voir les 10 gestes »", async () => {
     const cocher = vi.fn().mockResolvedValue({ ok: true });
-    render(<Accueil iles={deuxIles} compte gestes={gestes(["rouge-abri"], cocher)} flux={actif} maintenant={maintenant} langue="fr" />);
+    render(<Accueil iles={deuxIles} compte gestes={gestes(["rouge-abri"], cocher)} flux={actif} positions={{}} maintenant={maintenant} langue="fr" />);
 
     const liste = screen.getByRole("list", { name: "Gestes à faire maintenant" });
     expect(within(liste).getAllByRole("checkbox")).toHaveLength(3);
@@ -109,12 +162,15 @@ describe("Accueil en vigilance rouge ou violette : l'écran d'action (US-26)", (
   });
 
   it("garde l'ordre : île en action, gestes, autres îles suivies, puis les systèmes", () => {
-    render(<Accueil iles={deuxIles} compte gestes={gestes()} flux={actif} maintenant={maintenant} langue="fr" />);
+    const positions = { al112026: lirePositionsPrevues(points, "AT1")! };
+    render(<Accueil iles={deuxIles} compte gestes={gestes()} flux={actif} positions={positions} maintenant={maintenant} langue="fr" />);
 
     const ordre = [
       screen.getByRole("region", { name: "Guadeloupe" }),
       screen.getByRole("link", { name: "Voir les 10 gestes" }),
       screen.getByRole("region", { name: "Martinique" }),
+      // Le passage concerne l'île en tête, la Guadeloupe.
+      screen.getByRole("region", { name: "Kyle s'éloigne de Pointe-à-Pitre." }),
       screen.getByRole("link", { name: "Voir la carte des systèmes actifs" }),
     ];
     for (const [rang, element] of ordre.slice(1).entries()) {
@@ -123,7 +179,7 @@ describe("Accueil en vigilance rouge ou violette : l'écran d'action (US-26)", (
   });
 
   it("pour un visiteur : les gestes à lire et l'invitation à se connecter pour les cocher", () => {
-    render(<Accueil iles={[{ ile: guadeloupe, alerte: rouge }]} compte={false} gestes={null} flux={actif} maintenant={maintenant} langue="fr" />);
+    render(<Accueil iles={[{ ile: guadeloupe, alerte: rouge }]} compte={false} gestes={null} flux={actif} positions={{}} maintenant={maintenant} langue="fr" />);
 
     const liste = screen.getByRole("list", { name: "Gestes à faire maintenant" });
     expect(within(liste).queryByRole("checkbox")).toBeNull();
@@ -135,14 +191,14 @@ describe("Accueil en vigilance rouge ou violette : l'écran d'action (US-26)", (
   });
 
   it("en vigilance orange, l'accueil reste celui de l'US-24", () => {
-    render(<Accueil iles={[{ ile: guadeloupe, alerte: orange }]} compte={false} gestes={null} flux={actif} maintenant={maintenant} langue="fr" />);
+    render(<Accueil iles={[{ ile: guadeloupe, alerte: orange }]} compte={false} gestes={null} flux={actif} positions={{}} maintenant={maintenant} langue="fr" />);
     expect(screen.queryByRole("list", { name: "Gestes à faire maintenant" })).toBeNull();
   });
 
   it("en anglais : titres américains et « See all 10 actions »", () => {
     render(
       <FournisseurLangue langue="en">
-        <Accueil iles={[{ ile: guadeloupe, alerte: rouge }]} compte={false} gestes={null} flux={actif} maintenant={maintenant} langue="en" />
+        <Accueil iles={[{ ile: guadeloupe, alerte: rouge }]} compte={false} gestes={null} flux={actif} positions={{}} maintenant={maintenant} langue="en" />
       </FournisseurLangue>,
     );
     expect(screen.getByRole("list", { name: "What to do now" })).toHaveTextContent("Follow instructions");

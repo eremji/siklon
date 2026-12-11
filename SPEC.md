@@ -252,6 +252,30 @@ une seconde si je dois agir.
 - Livraison 2 : sous le bloc, le système le plus proche (`MenaceIle`) et
   les deux derniers changements d'alerte de l'île (US-09) (décision D).
 
+### US-25 : Savoir en mots quand le cyclone passera au plus près (#198)
+En tant qu'habitant d'une île menacée, je veux lire en mots quand le
+cyclone passera au plus près de mon île et à quelle distance, afin de
+comprendre la menace sans interpréter des chiffres trop précis.
+- Chronologie, sur la trajectoire prévue interpolée par quarts d'heure :
+  passage sous `RADIUS_WATCH_KM`, plus proche passage, éloignement ;
+  l'étape en cours est « Maintenant » (distance du moment arrondie aux
+  50 km supérieurs), les étapes passées disparaissent.
+- Moments relatifs à l'heure locale de l'île : « ce matin », « cet
+  après-midi », « ce soir », « cette nuit », « demain matin », « samedi
+  soir », « dans la nuit de vendredi à samedi » ; de 0 h à 6 h, c'est la
+  nuit qui suit la veille. Distances arrondies à 50 km (« moins de
+  50 km » en dessous), direction en 8 secteurs.
+- Petite ligne exacte (« vendredi 11 sept. vers 3 h · environ 180 km de
+  Pointe-à-Pitre »), phrase d'incertitude, avis NHC d'origine et son
+  heure, mention « Estimation Siklon » ; le partage garde les heures
+  absolues (décision du 2026-11-27).
+- Accueil (livraison 1) : à la place du lien vers la carte, le système
+  qui passe le plus près de l'île en tête ; les autres systèmes dans le
+  rayon sont nommés en une ligne ; sans système dans le rayon, une phrase
+  le dit ; le lien vers la carte reste dessous (décisions du 2026-12-11).
+- Page de l'île (livraison 2) : la chronologie remplace l'affichage de
+  l'US-03 (délai en heures et phrase de passage).
+
 ### US-17 : Connaître la saison à risque de mon île
 En tant que visiteur, je veux voir à quels mois les cyclones passent près
 de mon île, afin de savoir quand être le plus vigilant.
