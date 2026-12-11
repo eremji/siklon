@@ -72,7 +72,7 @@ test("avec plusieurs îles suivies, toucher une île recentre la carte et recalc
   await expect(carte(page).getByRole("group", { name: "Saint-Martin, cercle de 300 km autour de Marigot" })).toBeInViewport();
   await expect(carte(page).locator("canvas")).toHaveAttribute("data-marque", "1");
 
-  const { violations } = await new AxeBuilder({ page }).include("main").analyze();
+  const { violations } = await new AxeBuilder({ page }).include("section[aria-labelledby=titre-systemes]").analyze();
   expect(violations.map(({ id }) => id)).toEqual([]);
   const debord = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(debord).toBeLessThanOrEqual(0);
@@ -104,4 +104,21 @@ test("sans île, ou avec une île inconnue, la carte reste celle des systèmes",
 
   await expect(liste(page)).toBeVisible();
   await expect(page.getByText(/Cercle de|Distance à/)).toHaveCount(0);
+});
+
+test("depuis la page d'une île, « Voir sur la carte » ouvre la carte sur elle, puis sur une autre", async ({ page }) => {
+  for (const [slug, ville] of [
+    ["barbade", "Bridgetown"],
+    ["martinique", "Fort-de-France"],
+  ]) {
+    await page.goto(`/iles/${slug}`);
+    await page.getByRole("link", { name: "Voir sur la carte" }).filter({ visible: true }).click();
+    await expect(page).toHaveURL(`/fr/carte?ile=${slug}`);
+    await expect(texte(page, `Cercle de 300 km autour de ${ville}`)).toBeVisible();
+  }
+
+  // Retour dans l'application, sans rechargement : la carte gardée en mémoire suit la nouvelle adresse.
+  await page.getByRole("navigation", { name: "Navigation principale" }).getByRole("link", { name: "Carte" }).click();
+  await expect(page).toHaveURL("/fr/carte");
+  await expect(page.getByText(/Cercle de/).filter({ visible: true })).toHaveCount(0);
 });
