@@ -42,7 +42,13 @@ test("sans compte, l'île choisie est gardée sur le téléphone et son bloc mè
   await expect(guadeloupe.getByText("Préparez-vous.")).toBeVisible();
   await expect(guadeloupe.getByText(/^Source : Météo-France, mise à jour du .+ \(heure des Antilles françaises\)\.$/)).toBeVisible();
   await expect(guadeloupe.locator("[data-isobares]")).toHaveCount(1);
-  // Des systèmes sont actifs : l'accueil renvoie vers la carte.
+  // Des systèmes sont actifs : le passage du plus proche, dit en mots (US-25), puis le lien vers la carte.
+  // L'avis de la fixture (Kyle, septembre 2026) est passé : à l'heure du serveur, Kyle s'éloigne.
+  const passage = page.getByRole("region", { name: "Kyle s'éloigne de Pointe-à-Pitre." }).filter({ visible: true });
+  await expect(passage.getByText("Estimation Siklon · Guadeloupe")).toBeVisible();
+  await expect(passage.getByRole("listitem")).toHaveText(["MaintenantKyle s'éloigne, à plus de 300 km"]);
+  await expect(passage.getByText(/^Au plus près : vendredi 11 sept\. vers 3 h · environ 180 km de Pointe-à-Pitre$/)).toBeVisible();
+  await expect(passage.getByText(/^La trajectoire peut encore changer de plusieurs dizaines de kilomètres\. D'après l'avis NHC n° 14 du /)).toBeVisible();
   await expect(page.getByRole("link", { name: "Voir la carte des systèmes actifs" })).toHaveAttribute("href", "/fr/carte");
 
   await guadeloupe.getByRole("link", { name: "Voir la page de Guadeloupe" }).click();
@@ -125,6 +131,25 @@ for (const colorScheme of ["light", "dark"] as const) {
       await page.emulateMedia({ colorScheme });
       await page.goto("/");
       await choisir(page, "Guadeloupe");
+      const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+      expect(violations).toEqual([]);
+    });
+  }
+}
+
+// US-25 (#198) : le passage dit en mots, sous le bloc en orange et après les gestes en rouge.
+for (const colorScheme of ["light", "dark"] as const) {
+  for (const vigilance of ["orange", "rouge"] as const) {
+    test(`le passage en mots respecte WCAG AA en ${colorScheme === "light" ? "clair" : "Veilleuse"}, vigilance ${vigilance}`, async ({
+      page,
+      context,
+      baseURL,
+    }) => {
+      await fixtures(context, baseURL, "actifs", vigilance);
+      await page.emulateMedia({ colorScheme });
+      await page.goto("/");
+      await choisir(page, "Guadeloupe");
+      await expect(page.getByRole("region", { name: "Kyle s'éloigne de Pointe-à-Pitre." }).filter({ visible: true })).toBeVisible();
       const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
       expect(violations).toEqual([]);
     });
