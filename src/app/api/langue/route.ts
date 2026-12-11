@@ -1,4 +1,4 @@
-// Bascule de langue (US-10) : le lien « English » / « Français » du pied de page passe par ici.
+// Bascule de langue (US-10) : le lien « English » / « Français » de l'en-tête passe par ici.
 // La langue choisie est gardée dans un cookie (le proxy la lit pour les adresses sans langue),
 // puis la même page s'ouvre dans cette langue. Un simple lien : marche sans JavaScript.
 // Si la personne est connectée, la langue de son compte (emails, notifications) suit aussi.
@@ -12,6 +12,13 @@ const UN_AN_EN_SECONDES = 365 * 24 * 60 * 60;
 // jamais une autre adresse, ni //, ni \, ni caractère encodé.
 const CHEMIN_DU_SITE = /^(\/[A-Za-z0-9_-]+)*\/?$/;
 
+// Sans page dans le lien (en-tête de secours d'une page statique, sans JavaScript : US-32), la page
+// d'où vient le clic, lue dans le Referer, seulement s'il vient de Siklon ; sinon l'accueil.
+function pageDuReferer(request: NextRequest): string {
+  const referer = URL.parse(request.headers.get("referer") ?? "");
+  return referer?.origin === request.nextUrl.origin ? referer.pathname : "/";
+}
+
 export async function GET(request: NextRequest): Promise<NextResponse> {
   const vers = request.nextUrl.searchParams.get("vers");
   if (!estLangue(vers)) return new NextResponse("Langue inconnue.", { status: 400, headers: { "cache-control": "no-store" } });
@@ -24,7 +31,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     });
   }
 
-  const page = request.nextUrl.searchParams.get("page") ?? "/";
+  const page = request.nextUrl.searchParams.get("page") ?? pageDuReferer(request);
   const reste = CHEMIN_DU_SITE.test(page) ? decouperChemin(page).reste : "/";
   const reponse = NextResponse.redirect(new URL(chemin(vers, reste), request.nextUrl), 303);
   reponse.cookies.set(COOKIE_LANGUE, vers, {

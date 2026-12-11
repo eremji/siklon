@@ -4,10 +4,10 @@ import { notFound } from "next/navigation";
 import { langue } from "next/root-params";
 import { Suspense } from "react";
 import { PropositionHorsPagesAlertes } from "@/components/ecranAccueil/PropositionEcranAccueil";
+import { EnTete, EnTeteSansPage } from "@/components/EnTete";
 import { FournisseurLangue } from "@/components/langue/ContexteLangue";
 import { BarreNavigation, BarreNavigationSansSection } from "@/components/navigation/BarreNavigation";
 import { ID_CONTENU, LienEvitement } from "@/components/navigation/LienEvitement";
-import { PiedDePage } from "@/components/PiedDePage";
 import { langueDeLaPage } from "@/lib/langueDeLaPage";
 import { estLangue, LANGUES } from "@/lib/langues";
 import { APPLE_WEB_APP, COULEURS_THEME } from "@/lib/pwa/metadonnees";
@@ -57,12 +57,17 @@ export default async function RootLayout({ children }: LayoutProps<"/[langue]">)
   return (
     // data-theme est posé par SCRIPT_THEME avant l'hydratation : React ne doit pas s'en étonner.
     <html lang={valeur} className={`${titre.variable} ${texte.variable} h-full font-sans antialiased`} suppressHydrationWarning>
-      {/* pb-24 : la barre d'onglets ne masque jamais le pied de page. */}
+      {/* pb-24 : la barre d'onglets ne masque jamais le bas du contenu. */}
       <body className="flex min-h-full flex-col pb-24">
         {/* Thème choisi (Auto / Clair / Veilleuse) posé avant le premier affichage : pas d'éclair. */}
         <script dangerouslySetInnerHTML={{ __html: SCRIPT_THEME }} />
         <LienEvitement langue={valeur} />
         <FournisseurLangue langue={valeur}>
+          {/* Confidentialité et langue en haut à droite (US-32) ; après le lien d'évitement, qui le saute. */}
+          {/* usePathname suspend sur les pages à paramètre inconnu au build (Cache Components). */}
+          <Suspense fallback={<EnTeteSansPage langue={valeur} />}>
+            <EnTete langue={valeur} />
+          </Suspense>
           {/* Cible du lien d'évitement (US-15) : pas un arrêt de tabulation, donc sans halo. */}
           <div id={ID_CONTENU} tabIndex={-1} className="flex flex-1 flex-col outline-none">
             {children}
@@ -72,7 +77,6 @@ export default async function RootLayout({ children }: LayoutProps<"/[langue]">)
             <PropositionHorsPagesAlertes />
           </Suspense>
         </FournisseurLangue>
-        <PiedDePage langue={valeur} />
         {/* usePathname suspend sur les pages à paramètre inconnu au build (Cache Components). */}
         <Suspense fallback={<BarreNavigationSansSection langue={valeur} />}>
           <BarreNavigation langue={valeur} />

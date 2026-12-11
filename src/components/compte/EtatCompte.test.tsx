@@ -124,14 +124,14 @@ describe("EtatCompte en anglais (US-10)", () => {
     expect(screen.getByRole("link", { name: "Create an account" })).toHaveAttribute("href", "/en/compte/inscription");
   });
 
-  it("connecté, résume le compte en anglais et dit que la langue suit le choix du pied de page", () => {
+  it("connecté, résume le compte en anglais et dit que la langue suit le choix de l'en-tête", () => {
     rendre(
       <EtatCompte utilisateur={{ id: "id-1", email: "a@b.fr", emailVerifie: false, motDePasse: true, langue: "en" }} {...anglais} />,
     );
     expect(screen.getByText("Email address")).toBeInTheDocument();
     expect(screen.getByText("Not confirmed")).toBeInTheDocument();
     expect(screen.getByText("Message language")).toBeInTheDocument();
-    expect(screen.getByText("Follows the language chosen at the bottom of the page.")).toBeInTheDocument();
+    expect(screen.getByText("Follows the language chosen at the top of the screen.")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Confirm my address" })).toBeInTheDocument();
     expect(screen.getByText("Open the link sent to your email address. Alerts are only sent to a confirmed address.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Sign out" })).toBeInTheDocument();

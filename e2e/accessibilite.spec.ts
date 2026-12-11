@@ -101,7 +101,7 @@ for (const [adresse, libelle] of [
     const dansLeContenu = await page.evaluate(
       () =>
         document.getElementById("contenu")!.contains(document.activeElement) ||
-        document.activeElement!.closest("footer, nav") !== null,
+        document.activeElement!.closest("nav") !== null,
     );
     expect(dansLeContenu).toBe(true);
   });
