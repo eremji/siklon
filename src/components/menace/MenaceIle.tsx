@@ -1,46 +1,46 @@
 import { LienNhc } from "@/components/LienNhc";
-import { AlerteObsolescence } from "@/components/systemes/AlerteObsolescence";
 import { EchecMiseAJourNhc } from "@/components/systemes/EchecMiseAJourNhc";
 import { Pastille } from "@/components/systemes/Pastille";
 import { RADIUS_WATCH_KM } from "@/lib/constantes";
 import { type Ile, nomIle, nomVille } from "@/lib/iles";
 import type { Langue } from "@/lib/langues";
-import { formaterDistance, formaterHeureAvis, formaterHeurePassage } from "@/lib/menace/formatage";
 import type { EtatFlux } from "@/lib/nhc/client";
 import { formaterHeureAntilles, libelleHeureAntilles } from "@/lib/nhc/fraicheur";
-import { type Menace, evaluerMenaces } from "@/lib/nhc/menace";
+import { evaluerMenaces } from "@/lib/nhc/menace";
 import { ECHEANCE_MAX_H, type PositionsPrevues } from "@/lib/nhc/positions";
 import { type SystemeActif, descriptionSysteme } from "@/lib/nhc/systemes";
 import { ILES_TEXTES } from "@/lib/textes/iles";
-import { DelaiPassage } from "./DelaiPassage";
+import { PassageEnMots } from "./PassageEnMots";
 
 const JOURS_PREVUS = ECHEANCE_MAX_H / 24;
 
-function CarteMenace({ ile, menace, langue }: { ile: Ile; menace: Menace<SystemeActif>; langue: Langue }) {
-  const { systeme, passage, avis } = menace;
-  const textes = ILES_TEXTES[langue].menace;
+/** US-25 (#198) : chaque système menaçant garde sa carte, qui dit en mots quand il passera au plus près. */
+function CarteMenace({ ile, systeme, prevision, maintenant, langue }: {
+  ile: Ile;
+  systeme: SystemeActif;
+  prevision: PositionsPrevues;
+  maintenant: Date;
+  langue: Langue;
+}) {
   return (
-    <li className="flex flex-col gap-2 rounded-3xl bg-surface p-4">
-      <div className="flex items-center gap-3">
-        <Pastille systeme={systeme} />
-        <div className="flex flex-col">
-          <span className="text-lg font-bold">{systeme.nom}</span>
-          <span className="text-sm text-muted">{descriptionSysteme(systeme, langue)}</span>
-        </div>
-      </div>
-      {/* Avant le délai : un délai calculé sur un avis périmé ne doit pas être lu comme à jour (#71). */}
-      <AlerteObsolescence emisLe={avis.emisLe} />
-      <DelaiPassage heure={passage.heure} />
-      <p className="text-base">
-        {textes.passage(
-          formaterHeurePassage(passage.heure, ile.fuseau, langue),
-          formaterDistance(passage.distanceKm, langue),
-          nomVille(ile, langue),
-        )}
-      </p>
-      <p className="text-sm text-muted">
-        {textes.estimation(avis.numero, formaterHeureAvis(avis.emisLe, ile.fuseau, langue))}
-      </p>
+    <li>
+      <PassageEnMots
+        ile={ile}
+        systeme={systeme}
+        prevision={prevision}
+        maintenant={maintenant}
+        langue={langue}
+        titre="h3"
+        enTete={
+          <div className="flex items-center gap-3">
+            <Pastille systeme={systeme} />
+            <div className="flex flex-col">
+              <span className="text-lg font-bold">{systeme.nom}</span>
+              <span className="text-sm text-muted">{descriptionSysteme(systeme, langue)}</span>
+            </div>
+          </div>
+        }
+      />
     </li>
   );
 }
@@ -92,12 +92,15 @@ export function MenaceIle({
   ile,
   flux,
   positions,
+  maintenant,
   langue,
 }: {
   ile: Ile;
   flux: EtatFlux;
   // Positions prévues disponibles, par identifiant de système.
   positions: Record<string, PositionsPrevues>;
+  // Heure du serveur à la requête : les moments du passage sont dits par rapport à elle (US-25).
+  maintenant: Date;
   langue: Langue;
 }) {
   const textes = ILES_TEXTES[langue].menace;
@@ -120,8 +123,15 @@ export function MenaceIle({
       <Incompletude sansPrevision={sansPrevision} rejetes={flux.rejetes} langue={langue} />
       {menaces.length > 0 ? (
         <ul aria-label={textes.liste(nom)} className="flex flex-col gap-3">
-          {menaces.map((menace) => (
-            <CarteMenace key={menace.systeme.id} ile={ile} menace={menace} langue={langue} />
+          {menaces.map(({ systeme }) => (
+            <CarteMenace
+              key={systeme.id}
+              ile={ile}
+              systeme={systeme}
+              prevision={positions[systeme.id]!}
+              maintenant={maintenant}
+              langue={langue}
+            />
           ))}
         </ul>
       ) : (

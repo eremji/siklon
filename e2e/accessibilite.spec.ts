@@ -513,7 +513,9 @@ test.describe("historique", () => {
 const PHRASES_SECONDAIRES = [
   /^Source ?:/,
   /^Siklon ne remplace pas les consignes officielles/,
-  /^Estimation Siklon calculée/,
+  /^La trajectoire peut encore changer/,
+  // US-25 : la petite ligne qui garde l'heure et la distance exactes du passage au plus près.
+  /^Au plus près : /,
   /^(Historique lu|Avis n°|Trajectoire et cône)/,
   /cyclones? passés? à moins de \d+ km/,
   /^Saison officielle :/,

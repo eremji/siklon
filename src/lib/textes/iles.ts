@@ -31,10 +31,6 @@ export const ILES_TEXTES = traductions(
       rayon: (km: number, ville: string, jours: number) =>
         `Systèmes dont la trajectoire prévue passe à moins de ${km} km de ${ville} dans les ${jours} prochains jours.`,
       liste: (ile: string) => `Systèmes qui menacent ${ile}`,
-      passage: (heure: string, distance: string, ville: string) =>
-        `Plus proche passage estimé : ${heure}, à ${distance} de ${ville}.`,
-      estimation: (numero: string, heure: string) =>
-        `Estimation Siklon calculée à partir des positions prévues de l'avis NHC n° ${numero} du ${heure} (heure locale).`,
       aucune: (ile: string) => `Aucun système ne menace ${ile} pour le moment.`,
       aucuneDisponible: (ile: string) => `Aucun système dont la prévision est disponible ne menace ${ile}.`,
       sansPrevision: (noms: string, n: number) =>
@@ -52,7 +48,7 @@ export const ILES_TEXTES = traductions(
       consultez: "Consultez",
       indisponible: "Les données du NHC sont momentanément indisponibles : la menace ne peut pas être évaluée.",
       source: "Source : positions prévues du NHC (",
-      sourceFin: "). Le délai et la distance sont des estimations, pas des prévisions officielles.",
+      sourceFin: "). Les moments et les distances sont des estimations, pas des prévisions officielles.",
       fluxLu: (heure: string, fuseau: string) => `Flux NHC lu le ${heure} (${fuseau}).`,
     },
   },
@@ -84,10 +80,6 @@ export const ILES_TEXTES = traductions(
       rayon: (km: number, ville: string, jours: number) =>
         `Systems whose forecast track passes within ${km} km of ${ville} in the next ${jours} days.`,
       liste: (ile: string) => `Systems threatening ${ile}`,
-      passage: (heure: string, distance: string, ville: string) =>
-        `Closest estimated approach: ${heure}, ${distance} from ${ville}.`,
-      estimation: (numero: string, heure: string) =>
-        `Siklon estimate based on the forecast positions in NHC advisory ${numero} issued ${heure} (local time).`,
       aucune: (ile: string) => `No system is threatening ${ile} at the moment.`,
       aucuneDisponible: (ile: string) => `No system with an available forecast is threatening ${ile}.`,
       sansPrevision: (noms: string, n: number) =>
@@ -105,7 +97,7 @@ export const ILES_TEXTES = traductions(
       consultez: "See",
       indisponible: "NHC data is temporarily unavailable: the threat cannot be assessed.",
       source: "Source: NHC forecast positions (",
-      sourceFin: "). The time and distance are estimates, not official forecasts.",
+      sourceFin: "). The times and distances are estimates, not official forecasts.",
       fluxLu: (heure: string, fuseau: string) => `NHC feed read ${heure} (${fuseau}).`,
     },
   },

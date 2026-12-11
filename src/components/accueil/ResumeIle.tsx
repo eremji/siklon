@@ -15,19 +15,21 @@ export type VigilanceIle = { source: "meteo-france"; etat: EtatVigilance } | { s
 
 /**
  * US-14 : l'essentiel d'une île suivie, en haut de l'accueil et avant la carte : niveau de
- * vigilance puis délai avant passage, chacun avec sa source et son heure de mise à jour.
+ * vigilance puis passage au plus près dit en mots (US-25), chacun avec sa source et son heure de mise à jour.
  */
 export function ResumeIle({
   ile,
   vigilance,
   flux,
   positions,
+  maintenant,
   langue,
 }: {
   ile: Ile;
   vigilance: VigilanceIle;
   flux: EtatFlux;
   positions: Record<string, PositionsPrevues>;
+  maintenant: Date;
   langue: Langue;
 }) {
   const nom = nomIle(ile, langue);
@@ -46,7 +48,7 @@ export function ResumeIle({
           />
         )
       )}
-      <MenaceIle ile={ile} flux={flux} positions={positions} langue={langue} />
+      <MenaceIle ile={ile} flux={flux} positions={positions} maintenant={maintenant} langue={langue} />
       <Lien
         href={`/iles/${ile.slug}`}
         className="flex min-h-11 items-center text-base font-bold text-accent underline underline-offset-4"

@@ -188,8 +188,8 @@ quand j'en ai besoin.
 - La première page utile s'affiche en moins de 3 s sur une connexion 3G.
 - Si la carte interactive ne se charge pas, une carte simplifiée s'affiche
   à la place (voir DESIGN.md).
-- Les informations essentielles (niveau de vigilance, délai avant passage)
-  s'affichent avant la carte.
+- Les informations essentielles (niveau de vigilance, passage au plus
+  près dit en mots, voir US-25) s'affichent avant la carte.
 
 ### US-15 : Utiliser l'app quelles que soient mes capacités
 En tant que visiteur malvoyant, daltonien ou utilisant un lecteur d'écran,
@@ -273,8 +273,12 @@ comprendre la menace sans interpréter des chiffres trop précis.
   qui passe le plus près de l'île en tête ; les autres systèmes dans le
   rayon sont nommés en une ligne ; sans système dans le rayon, une phrase
   le dit ; le lien vers la carte reste dessous (décisions du 2026-12-11).
-- Page de l'île (livraison 2) : la chronologie remplace l'affichage de
-  l'US-03 (délai en heures et phrase de passage).
+- Page de l'île (livraison 2) : chaque système menaçant garde sa carte
+  (pastille, nom, catégorie), dont la chronologie remplace l'affichage de
+  l'US-03 (délai en heures et phrase de passage) ; de même dans le résumé
+  de chaque île suivie (US-14). Les moments sont dits par rapport à
+  l'heure du serveur à la requête. Le partage et les notifications gardent
+  les heures absolues.
 
 ### US-17 : Connaître la saison à risque de mon île
 En tant que visiteur, je veux voir à quels mois les cyclones passent près

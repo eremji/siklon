@@ -17,7 +17,9 @@ test("le visiteur choisit son île dans la liste des îles", async ({ page, cont
   await expect(page.getByRole("heading", { level: 1, name: "Guadeloupe" })).toBeVisible();
 });
 
-test("la page d'une île menacée affiche le délai, l'heure et la distance du plus proche passage, avec l'avis NHC", async ({
+// US-25 : les moments sont dits par rapport à l'heure du serveur, après l'avis de la fixture (septembre 2026) :
+// le titre dit que Kyle s'éloigne. L'heure et la distance exactes restent sur la petite ligne.
+test("la page d'une île menacée dit en mots quand chaque système passe au plus près, avec l'avis NHC", async ({
   page,
   context,
   baseURL,
@@ -27,16 +29,15 @@ test("la page d'une île menacée affiche le délai, l'heure et la distance du p
   await page.clock.setFixedTime(new Date("2026-09-10T19:00:00.000Z"));
   await page.goto("/iles/guadeloupe");
 
-  const menace = page.getByRole("list", { name: "Systèmes qui menacent Guadeloupe" }).getByRole("listitem");
-  await expect(menace).toHaveCount(1);
-  await expect(menace).toContainText("Kyle");
-  await expect(menace.getByText("Dans environ 12 h")).toBeVisible();
-  await expect(menace).toContainText(
-    "Plus proche passage estimé : 11 septembre vers 3 h, à environ 180 km de Pointe-à-Pitre.",
-  );
-  await expect(menace).toContainText(
-    "Estimation Siklon calculée à partir des positions prévues de l'avis NHC n° 14 du 10 septembre à 11 h 00 (heure locale).",
-  );
+  const menaces = page.getByRole("list", { name: "Systèmes qui menacent Guadeloupe" });
+  await expect(menaces.getByRole("region")).toHaveCount(1);
+  await expect(menaces).toContainText("Ouragan de catégorie 4");
+  await expect(menaces.getByRole("heading", { level: 3, name: "Kyle s'éloigne de Pointe-à-Pitre." })).toBeVisible();
+  await expect(menaces.getByRole("list", { name: "Chronologie du passage de Kyle" })).toBeVisible();
+  await expect(menaces).toContainText("Au plus près : vendredi 11 sept. vers 3 h · environ 180 km de Pointe-à-Pitre");
+  await expect(menaces).toContainText("La trajectoire peut encore changer de plusieurs dizaines de kilomètres.");
+  await expect(menaces).toContainText("D'après l'avis NHC n° 14 du 10 septembre à 11 h 00 (heure locale).");
+  await expect(menaces).not.toContainText(/Dans environ|Plus proche passage estimé/);
   await expect(page.getByText(`Systèmes dont la trajectoire prévue passe à moins de ${RADIUS_WATCH_KM} km de Pointe-à-Pitre`)).toBeVisible();
   await expect(page.getByRole("alert").filter({ hasText: "Prévisions indisponibles pour Leah et Thirteen" })).toBeVisible();
   await expect(page.getByText("Siklon ne remplace pas les consignes officielles.")).toBeVisible();
@@ -45,21 +46,21 @@ test("la page d'une île menacée affiche le délai, l'heure et la distance du p
   expect(audit.violations).toEqual([]);
 });
 
-// #71 : la page île doit signaler, comme l'accueil, un délai calculé sur un avis périmé.
-test("la page d'une île signale un avis NHC de plus de 6 h avant le délai", async ({ page, context, baseURL }) => {
+// #71 : la page île doit signaler, comme l'accueil, des moments calculés sur un avis périmé.
+test("la page d'une île signale un avis NHC de plus de 6 h avant la chronologie", async ({ page, context, baseURL }) => {
   await fixtureNhc(context, baseURL, "actifs");
   // Fixture : avis n° 14 de Kyle émis à 15 h UTC ; il est 23 h UTC, soit 8 h plus tard.
   await page.clock.setFixedTime(new Date("2026-09-10T23:00:00.000Z"));
   await page.goto("/iles/guadeloupe");
 
-  const menace = page.getByRole("list", { name: "Systèmes qui menacent Guadeloupe" }).getByRole("listitem");
-  const avertissement = menace.getByText("Données possiblement obsolètes : aucun nouvel avis du NHC depuis plus de 6 h.");
+  const menaces = page.getByRole("list", { name: "Systèmes qui menacent Guadeloupe" });
+  const avertissement = menaces.getByText("Données possiblement obsolètes : aucun nouvel avis du NHC depuis plus de 6 h.");
   await expect(avertissement).toBeVisible();
-  const [hautAvertissement, hautDelai] = await Promise.all([
+  const [hautAvertissement, hautChronologie] = await Promise.all([
     avertissement.boundingBox(),
-    menace.getByText("Dans environ 8 h").boundingBox(),
+    menaces.getByRole("list", { name: "Chronologie du passage de Kyle" }).boundingBox(),
   ]);
-  expect(hautAvertissement!.y).toBeLessThan(hautDelai!.y);
+  expect(hautAvertissement!.y).toBeLessThan(hautChronologie!.y);
 });
 
 test("la page indique qu'aucun système ne menace l'île", async ({ page, context, baseURL }) => {
@@ -125,15 +126,13 @@ test.describe("en anglais (US-10)", () => {
       await expect(autres.getByRole("link", { name: lien })).toBeVisible();
     }
     await expect(page.getByRole("heading", { level: 2, name: "Systems threatening the island" })).toBeVisible();
-    const menace = page.getByRole("list", { name: "Systems threatening Guadeloupe" }).getByRole("listitem");
-    await expect(menace).toContainText("Category 4 hurricane");
-    await expect(menace.getByText("In about 12 hours")).toBeVisible();
-    await expect(menace).toContainText(
-      "Closest estimated approach: 11 September around 3 am, about 180 km from Pointe-à-Pitre.",
-    );
-    await expect(menace).toContainText(
-      "Siklon estimate based on the forecast positions in NHC advisory 14 issued 10 September at 11:00 am (local time).",
-    );
+    const menaces = page.getByRole("list", { name: "Systems threatening Guadeloupe" });
+    await expect(menaces).toContainText("Category 4 hurricane");
+    await expect(menaces.getByRole("heading", { level: 3, name: "Kyle is moving away from Pointe-à-Pitre." })).toBeVisible();
+    await expect(menaces.getByRole("list", { name: "Timeline of Kyle's passage" })).toBeVisible();
+    await expect(menaces).toContainText("Closest: Friday 11 Sept around 3 am · about 180 km from Pointe-à-Pitre");
+    await expect(menaces).toContainText("Based on NHC advisory 14 issued 10 September at 11:00 am (local time).");
+    await expect(menaces).not.toContainText(/In about|Closest estimated approach/);
     await expect(page.getByRole("alert").filter({ hasText: "Forecasts unavailable for Leah and Thirteen" })).toBeVisible();
 
     const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
