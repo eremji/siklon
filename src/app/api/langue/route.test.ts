@@ -43,6 +43,25 @@ describe("GET /api/langue (bascule de langue)", () => {
     },
   );
 
+  // US-32 : sans JavaScript, l'en-tête d'une page statique peut garder son lien de secours, sans page.
+  it("sans page, reprend la page d'où vient le clic (Referer du site)", async () => {
+    const reponse = await basculer("vers=en", { referer: `${SITE}/fr/compte/connexion?x=1` });
+    expect(reponse.headers.get("location")).toBe(`${SITE}/en/compte/connexion`);
+  });
+
+  it.each(["https://pirate.example/fr/iles", `${SITE}//pirate.example`, "pas une adresse"])(
+    "sans page, ignore un Referer d'un autre site ou douteux : %s mène à l'accueil",
+    async (referer) => {
+      const reponse = await basculer("vers=en", { referer });
+      expect(reponse.headers.get("location")).toBe(`${SITE}/en`);
+    },
+  );
+
+  it("une page donnée l'emporte sur le Referer", async () => {
+    const reponse = await basculer("vers=en&page=%2Files", { referer: `${SITE}/fr/historique` });
+    expect(reponse.headers.get("location")).toBe(`${SITE}/en/iles`);
+  });
+
   it("refuse une langue que l'app ne propose pas, sans écrire de cookie", async () => {
     const reponse = await basculer("vers=es&page=%2Files");
     expect(reponse.status).toBe(400);

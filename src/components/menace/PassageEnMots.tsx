@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { AlerteObsolescence } from "@/components/systemes/AlerteObsolescence";
 import { RADIUS_WATCH_KM } from "@/lib/constantes";
 import { type Ile, nomIle, nomVille } from "@/lib/iles";
@@ -15,13 +16,17 @@ const majuscule = (texte: string) => texte.charAt(0).toUpperCase() + texte.slice
  * US-25 (#198) : quand le système passera au plus près de l'île, dit en mots relatifs à l'heure locale
  * (« cette nuit », « demain matin »), avec les distances arrondies à 50 km. L'heure et la distance
  * exactes restent sur une petite ligne. Estimation Siklon, avec l'incertitude et l'avis NHC d'origine.
+ * Sur la page de l'île, chaque système menaçant a son bloc, sous un en-tête qui le présente.
  */
-export function PassageEnMots({ ile, systeme, prevision, maintenant, langue }: {
+export function PassageEnMots({ ile, systeme, prevision, maintenant, langue, titre: Titre = "h2", enTete }: {
   ile: Ile;
   systeme: Pick<SystemeActif, "id" | "nom">;
   prevision: PositionsPrevues;
   maintenant: Date;
   langue: Langue;
+  // Niveau du titre selon la page : h3 sous le titre « Menaces » de la page de l'île.
+  titre?: "h2" | "h3";
+  enTete?: ReactNode;
 }) {
   const point = ile.pointReference;
   const chronologie = chronologiePassage(prevision.positions, point);
@@ -63,10 +68,11 @@ export function PassageEnMots({ ile, systeme, prevision, maintenant, langue }: {
   const idTitre = `titre-passage-${systeme.id}`;
   return (
     <section aria-labelledby={idTitre} className="flex flex-col gap-3 rounded-3xl bg-surface p-6">
+      {enTete}
       <p className="text-sm font-bold text-accent">{textes.estimation(nomIle(ile, langue))}</p>
-      <h2 id={idTitre} className="text-2xl font-bold">
+      <Titre id={idTitre} className="text-2xl font-bold">
         {titre}
-      </h2>
+      </Titre>
       {/* Avant la chronologie : des moments calculés sur un avis périmé ne doivent pas être lus comme à jour (#71). */}
       <AlerteObsolescence emisLe={prevision.avis.emisLe} />
       <ol aria-label={textes.chronologie(systeme.nom)} className="flex flex-col gap-3">

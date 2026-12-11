@@ -57,7 +57,7 @@ test("créer un compte, se déconnecter, puis se reconnecter", async ({ page, co
   await expect(page).toHaveURL("/fr/compte");
   await expect(texteVisible(page, email)).toBeVisible();
   await expect(texteVisible(page, "Non confirmée")).toBeVisible();
-  // Langue du compte, dans le résumé (le pied de page a aussi un lien « English »).
+  // Langue du compte, dans le résumé (l'en-tête a aussi un lien « English »).
   await expect(page.getByRole("main").getByText("English", { exact: true })).toBeVisible();
 
   // Un seul cookie, celui de la session, protégé du JavaScript de la page.
@@ -579,9 +579,9 @@ test.describe("en anglais (US-10)", () => {
     await expect(texteVisible(page, "Not confirmed")).toBeVisible();
     const langueDuCompte = page.getByRole("main").getByRole("definition").filter({ hasText: /^(English|Français)$/ });
     await expect(langueDuCompte).toHaveText("English");
-    await expect(texteVisible(page, "Follows the language chosen at the bottom of the page.")).toBeVisible();
+    await expect(texteVisible(page, "Follows the language chosen at the top of the screen.")).toBeVisible();
 
-    await page.getByRole("contentinfo").getByRole("link", { name: "Français" }).click();
+    await page.getByRole("banner").getByRole("link", { name: "Français" }).click();
     await expect(page).toHaveURL("/fr/compte");
     await expect(page.getByRole("main").getByRole("definition").filter({ hasText: /^(English|Français)$/ })).toHaveText(
       "Français",

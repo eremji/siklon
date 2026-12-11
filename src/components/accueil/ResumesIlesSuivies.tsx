@@ -6,7 +6,7 @@ import { fluxNhc, positionsNhc } from "@/lib/nhc/lecture";
 import { ResumeIle } from "./ResumeIle";
 
 /**
- * US-14 : vigilance et délai avant passage de chaque île suivie, en haut de l'accueil, rendus sur
+ * US-14 : vigilance et passage au plus près de chaque île suivie, en haut de l'accueil, rendus sur
  * le serveur avant la carte. Rien pour un visiteur sans compte ou sans île suivie.
  */
 export async function ResumesIlesSuivies() {
@@ -22,6 +22,8 @@ export async function ResumesIlesSuivies() {
     Promise.all(iles.map((ile) => alerteDeLIle(ile, fixtures))),
   ]);
 
+  // Heure du serveur à la requête : les moments du passage sont dits par rapport à elle (US-25).
+  const maintenant = new Date();
   return (
     <div className="flex flex-col gap-6">
       {iles.map((ile, rang) => (
@@ -31,6 +33,7 @@ export async function ResumesIlesSuivies() {
           vigilance={vigilances[rang]!}
           flux={flux}
           positions={positions}
+          maintenant={maintenant}
           langue={langue}
         />
       ))}

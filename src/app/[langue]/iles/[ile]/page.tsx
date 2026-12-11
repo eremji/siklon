@@ -41,7 +41,7 @@ async function Menaces({ ile, langue }: { ile: Ile; langue: Langue }) {
   const flux = await fluxNhc(fixture);
   const systemes = flux.etat === "ok" ? flux.systemes : [];
   const positions = await positionsNhc(fixture, systemes);
-  return <MenaceIle ile={ile} flux={flux} positions={positions} langue={langue} />;
+  return <MenaceIle ile={ile} flux={flux} positions={positions} maintenant={new Date()} langue={langue} />;
 }
 
 // #191 : en alerte, l'en-tête de la page prend la couleur de la vigilance et mène à la page d'alerte.
