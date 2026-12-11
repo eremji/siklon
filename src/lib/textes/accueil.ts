@@ -29,6 +29,14 @@ export const ACCUEIL = traductions(
       gestes: "Gestes à faire maintenant",
       voirTout: (nombre: number) => `Voir les ${nombre} gestes`,
     },
+    /** US-25 (#198) : à la place du lien, le système le plus proche de l'île en tête. */
+    systemes: {
+      aussi: (km: number, ville: string, noms: string) => `Aussi à moins de ${km} km de ${ville} : ${noms}.`,
+      horsRayon: (km: number, ville: string, jours: number) =>
+        `Aucun système ne doit passer à moins de ${km} km de ${ville} d'ici ${jours} jours (estimation Siklon).`,
+      horsRayonIncomplet: (km: number, ville: string, jours: number) =>
+        `Aucun système dont la prévision est disponible ne doit passer à moins de ${km} km de ${ville} d'ici ${jours} jours (estimation Siklon).`,
+    },
     carte: "Voir la carte des systèmes actifs",
     chargement: "Chargement de votre île…",
   },
@@ -57,6 +65,13 @@ export const ACCUEIL = traductions(
     action: {
       gestes: "What to do now",
       voirTout: (nombre: number) => `See all ${nombre} actions`,
+    },
+    systemes: {
+      aussi: (km: number, ville: string, noms: string) => `Also within ${km} km of ${ville}: ${noms}.`,
+      horsRayon: (km: number, ville: string, jours: number) =>
+        `No system is expected to pass within ${km} km of ${ville} in the next ${jours} days (Siklon estimate).`,
+      horsRayonIncomplet: (km: number, ville: string, jours: number) =>
+        `No system with an available forecast is expected to pass within ${km} km of ${ville} in the next ${jours} days (Siklon estimate).`,
     },
     carte: "See the map of active systems",
     chargement: "Loading your island…",

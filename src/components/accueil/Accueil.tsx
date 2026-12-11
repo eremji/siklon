@@ -4,12 +4,14 @@ import { ileEnAction } from "@/lib/accueil/ecranAction";
 import type { Ile } from "@/lib/iles";
 import type { Langue } from "@/lib/langues";
 import type { EtatFlux } from "@/lib/nhc/client";
+import type { PositionsPrevues } from "@/lib/nhc/positions";
 import type { AlerteIle } from "@/lib/partage/ile";
 import { ACCUEIL } from "@/lib/textes/accueil";
 import { BlocConsigneIle } from "./BlocConsigneIle";
 import { ChoixIle } from "./ChoixIle";
 import { EcranAction } from "./EcranAction";
 import { RienASignaler } from "./RienASignaler";
+import { SystemesProches } from "./SystemesProches";
 
 /** Gestes cochés et masqués d'un utilisateur connecté, et l'action qui coche (US-08). */
 export type EtatGestes = Pick<NonNullable<CompteChecklist>, "coches" | "masques" | "cocher">;
@@ -20,13 +22,16 @@ export type EtatGestes = Pick<NonNullable<CompteChecklist>, "coches" | "masques"
  * US-26 (#199) : en vigilance rouge ou violette, l'île la plus grave passe en tête en écran d'action,
  * avec ses premiers gestes ; viennent ensuite les autres îles, puis les systèmes. Le fil des
  * changements (US-29) prendra place sous les systèmes.
+ * US-25 (#198) : les systèmes, c'est le passage dit en mots du plus proche de l'île en tête.
  */
-export function Accueil({ iles, compte, gestes, flux, maintenant, langue }: {
+export function Accueil({ iles, compte, gestes, flux, positions, maintenant, langue }: {
   iles: { ile: Ile; alerte: AlerteIle }[];
   compte: boolean;
   /** Gestes de l'utilisateur connecté, lus seulement pour l'écran d'action ; null sinon. */
   gestes: EtatGestes | null;
   flux: EtatFlux;
+  /** Positions prévues des systèmes actifs, par identifiant (US-25). */
+  positions: Record<string, PositionsPrevues>;
   maintenant: Date;
   langue: Langue;
 }) {
@@ -35,6 +40,7 @@ export function Accueil({ iles, compte, gestes, flux, maintenant, langue }: {
   const calme = flux.etat === "ok" && flux.systemes.length === 0;
   const action = ileEnAction(iles.map(({ alerte }) => alerte));
   const enTete = action && iles[action.rang];
+  const ileSystemes = enTete ? enTete.ile : premiere?.ile;
   return (
     <>
       {action && enTete && (
@@ -65,10 +71,22 @@ export function Accueil({ iles, compte, gestes, flux, maintenant, langue }: {
       {calme ? (
         <RienASignaler luLe={flux.luLe} maintenant={maintenant} ile={premiere?.ile} langue={langue} />
       ) : (
-        // Systèmes actifs, ou flux NHC indisponible : la carte dit ce qu'on sait (US-25 détaillera).
-        <Lien href="/carte" className="flex min-h-11 items-center text-base font-bold text-accent underline underline-offset-4">
-          {textes.carte}
-        </Lien>
+        <>
+          {flux.etat === "ok" && ileSystemes && (
+            <SystemesProches
+              ile={ileSystemes}
+              systemes={flux.systemes}
+              rejetes={flux.rejetes}
+              positions={positions}
+              maintenant={maintenant}
+              langue={langue}
+            />
+          )}
+          {/* Systèmes actifs, ou flux NHC indisponible : la carte dit ce qu'on sait. */}
+          <Lien href="/carte" className="flex min-h-11 items-center text-base font-bold text-accent underline underline-offset-4">
+            {textes.carte}
+          </Lien>
+        </>
       )}
     </>
   );
