@@ -44,7 +44,7 @@ test("sans compte, la liste des systèmes passe avant la carte", async ({ page }
 });
 
 test.describe("avec une île suivie", () => {
-  test("la vigilance et le délai avant passage s'affichent en haut de l'accueil, avant la carte", async ({
+  test("la vigilance et le passage au plus près s'affichent en haut de l'accueil, avant la carte", async ({
     page,
   }, testInfo) => {
     await suivreGuadeloupe(page, testInfo);
@@ -53,7 +53,8 @@ test.describe("avec une île suivie", () => {
     const resume = page.getByRole("region", { name: "Guadeloupe" }).filter({ visible: true });
     await expect(resume.getByRole("heading", { level: 2, name: "Guadeloupe" })).toBeVisible();
     await expect(resume.getByText("Vigilance orange")).toBeVisible();
-    await expect(resume.getByText("Dans environ 12 h")).toBeVisible();
+    // US-25 : l'avis de la fixture (septembre 2026) est passé à l'heure du serveur, Kyle s'éloigne.
+    await expect(resume.getByRole("heading", { level: 3, name: "Kyle s'éloigne de Pointe-à-Pitre." })).toBeVisible();
     await expect(resume).toContainText("Météo-France");
     await expect(resume).toContainText("avis NHC n° 14");
     await expect(carte(page)).toBeAttached();
@@ -64,8 +65,8 @@ test.describe("avec une île suivie", () => {
     await suivreGuadeloupe(page, testInfo);
     const html = await (await page.request.get("/fr/carte")).text();
     expect(html).toContain("Vigilance orange");
-    // Le délai relatif (« Dans environ… ») se calcule à l'heure du téléphone ; l'heure du passage est déjà là.
-    expect(html).toContain("Plus proche passage estimé");
+    // US-25 : le passage dit en mots se calcule à l'heure du serveur, il est déjà dans la page.
+    expect(html).toContain("Au plus près : ");
   });
 
   for (const colorScheme of ["light", "dark"] as const) {

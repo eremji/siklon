@@ -7,8 +7,10 @@ import { lirePositionsPrevues } from "@/lib/nhc/positions";
 import type { SystemeActif } from "@/lib/nhc/systemes";
 import { ResumeIle } from "./ResumeIle";
 
-// US-14 : en haut de l'accueil, l'essentiel de chaque île suivie (vigilance et délai avant passage).
+// US-14 : l'essentiel de chaque île suivie (vigilance, puis passage au plus près dit en mots, US-25).
 const luLe = "2026-09-10T16:00:00.000Z";
+// Heure du serveur à la requête : jeudi 10 septembre, 15 h aux Antilles.
+const MAINTENANT = new Date("2026-09-10T19:00:00.000Z");
 const guadeloupe = trouverIle("guadeloupe")!;
 const dominique = trouverIle("dominique")!;
 const kyle: SystemeActif = {
@@ -34,7 +36,7 @@ describe("ResumeIle", () => {
   afterEach(() => vi.useRealTimers());
 
   it("titre la région du nom de l'île, en titre de section sous le logo de l'accueil", () => {
-    render(<ResumeIle langue="fr" ile={guadeloupe} vigilance={vigilanceOrange} flux={flux} positions={positions} />);
+    render(<ResumeIle maintenant={MAINTENANT} langue="fr" ile={guadeloupe} vigilance={vigilanceOrange} flux={flux} positions={positions} />);
 
     const region = screen.getByRole("region", { name: "Guadeloupe" });
     expect(within(region).getByRole("heading", { level: 2, name: "Guadeloupe" })).toBeInTheDocument();
@@ -42,7 +44,7 @@ describe("ResumeIle", () => {
   });
 
   it("affiche le niveau de vigilance Météo-France, avec sa source et son heure de mise à jour", () => {
-    render(<ResumeIle langue="fr" ile={guadeloupe} vigilance={vigilanceOrange} flux={flux} positions={positions} />);
+    render(<ResumeIle maintenant={MAINTENANT} langue="fr" ile={guadeloupe} vigilance={vigilanceOrange} flux={flux} positions={positions} />);
 
     const region = screen.getByRole("region", { name: "Guadeloupe" });
     expect(within(region).getByText("Vigilance orange")).toBeInTheDocument();
@@ -50,25 +52,32 @@ describe("ResumeIle", () => {
     expect(region).toHaveTextContent(/Météo-France.*10 h 00/);
   });
 
-  it("affiche le délai avant le plus proche passage, avec l'avis NHC qui le fonde", () => {
-    render(<ResumeIle langue="fr" ile={guadeloupe} vigilance={vigilanceOrange} flux={flux} positions={positions} />);
+  it("dit en mots quand le système passera au plus près, avec l'avis NHC qui le fonde (US-25)", () => {
+    render(<ResumeIle maintenant={MAINTENANT} langue="fr" ile={guadeloupe} vigilance={vigilanceOrange} flux={flux} positions={positions} />);
 
     const menaces = screen.getByRole("list", { name: "Systèmes qui menacent Guadeloupe" });
-    expect(within(menaces).getByText("Dans environ 12 h")).toBeInTheDocument();
+    expect(
+      within(menaces).getByRole("heading", {
+        level: 3,
+        name: "Kyle passera au plus près cette nuit, autour de 200 km au nord de Pointe-à-Pitre.",
+      }),
+    ).toBeInTheDocument();
     expect(menaces).toHaveTextContent("avis NHC n° 14");
+    expect(menaces).not.toHaveTextContent(/Dans environ/);
   });
 
-  it("donne la vigilance avant le délai", () => {
-    render(<ResumeIle langue="fr" ile={guadeloupe} vigilance={vigilanceOrange} flux={flux} positions={positions} />);
+  it("donne la vigilance avant le passage", () => {
+    render(<ResumeIle maintenant={MAINTENANT} langue="fr" ile={guadeloupe} vigilance={vigilanceOrange} flux={flux} positions={positions} />);
 
     const niveau = screen.getByText("Vigilance orange");
-    const delai = screen.getByText("Dans environ 12 h");
-    expect(niveau.compareDocumentPosition(delai) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const passage = screen.getByRole("heading", { level: 3, name: /^Kyle passera au plus près/ });
+    expect(niveau.compareDocumentPosition(passage) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("pour une île sans vigilance Météo-France, affiche les watches/warnings NHC", () => {
     render(
       <ResumeIle
+        maintenant={MAINTENANT}
         langue="fr"
         ile={dominique}
         vigilance={{ source: "nhc", etat: { etat: "ok", alertes: [], luLe } }}
@@ -86,7 +95,7 @@ describe("ResumeIle", () => {
   });
 
   it("mène à la page de l'île", () => {
-    render(<ResumeIle langue="fr" ile={guadeloupe} vigilance={vigilanceOrange} flux={flux} positions={positions} />);
+    render(<ResumeIle maintenant={MAINTENANT} langue="fr" ile={guadeloupe} vigilance={vigilanceOrange} flux={flux} positions={positions} />);
 
     expect(screen.getByRole("link", { name: "Voir la page de Guadeloupe" })).toHaveAttribute(
       "href",
@@ -95,7 +104,7 @@ describe("ResumeIle", () => {
   });
 
   it("en anglais, titre et lien en anglais (US-10)", () => {
-    render(<ResumeIle langue="en" ile={guadeloupe} vigilance={vigilanceOrange} flux={flux} positions={positions} />);
+    render(<ResumeIle maintenant={MAINTENANT} langue="en" ile={guadeloupe} vigilance={vigilanceOrange} flux={flux} positions={positions} />);
 
     expect(screen.getByRole("heading", { level: 2, name: "Guadeloupe" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Open the Guadeloupe page" })).toBeInTheDocument();

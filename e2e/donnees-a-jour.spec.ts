@@ -173,7 +173,8 @@ test("la page d'une île garde l'estimation sur les dernières positions connues
   await page.goto("/iles/guadeloupe");
 
   await expect(page.getByRole("alert").filter({ hasText: AVERTISSEMENT_POSITIONS })).toBeVisible();
-  await expect(page.getByRole("list", { name: "Systèmes qui menacent Guadeloupe" }).getByRole("listitem")).toHaveCount(1);
+  // Une carte par système menaçant : la section de sa chronologie en mots (US-25).
+  await expect(page.getByRole("list", { name: "Systèmes qui menacent Guadeloupe" }).getByRole("region")).toHaveCount(1);
 
   await page.goto("/en/iles/guadeloupe");
   await expect(

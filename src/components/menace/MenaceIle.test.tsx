@@ -10,6 +10,8 @@ import { FournisseurLangue } from "@/components/langue/ContexteLangue";
 import { MenaceIle } from "./MenaceIle";
 
 const luLe = "2026-09-10T16:00:00.000Z";
+// Heure du serveur à la requête : jeudi 10 septembre, 15 h aux Antilles.
+const MAINTENANT = new Date("2026-09-10T19:00:00.000Z");
 const guadeloupe = trouverIle("guadeloupe")!;
 const dominique = trouverIle("dominique")!;
 const martinique = trouverIle("martinique")!;
@@ -40,55 +42,56 @@ describe("MenaceIle", () => {
   beforeEach(() => vi.useFakeTimers({ now: new Date("2026-09-10T19:00:00.000Z") }));
   afterEach(() => vi.useRealTimers());
 
-  it("affiche, pour un système qui menace l'île, le délai, l'heure et la distance du plus proche passage", () => {
-    render(<MenaceIle langue="fr" ile={guadeloupe} flux={ok([systeme()])} positions={positionsKyle} />);
+  it("chaque système menaçant affiche sa chronologie en mots, sans délai en heures", () => {
+    render(<MenaceIle maintenant={MAINTENANT} langue="fr" ile={guadeloupe} flux={ok([systeme()])} positions={positionsKyle} />);
 
-    const menaces = within(screen.getByRole("list", { name: "Systèmes qui menacent Guadeloupe" })).getAllByRole(
-      "listitem",
-    );
+    const menaces = screen.getAllByRole("listitem").filter((item) => item.parentElement?.tagName === "UL");
+    expect(within(screen.getByRole("list", { name: "Systèmes qui menacent Guadeloupe" })).getAllByRole("region")).toHaveLength(1);
     expect(menaces).toHaveLength(1);
-    expect(menaces[0]).toHaveTextContent("Kyle");
-    expect(menaces[0]).toHaveTextContent("Ouragan de catégorie 4");
-    expect(menaces[0]).toHaveTextContent("Dans environ 12 h");
-    expect(menaces[0]).toHaveTextContent(
-      "Plus proche passage estimé : 11 septembre vers 3 h, à environ 180 km de Pointe-à-Pitre.",
-    );
+    const menace = menaces[0]!;
+    expect(menace).toHaveTextContent("Kyle");
+    expect(menace).toHaveTextContent("Ouragan de catégorie 4");
+    expect(
+      within(menace).getByRole("heading", {
+        level: 3,
+        name: "Kyle passera au plus près cette nuit, autour de 200 km au nord de Pointe-à-Pitre.",
+      }),
+    ).toBeInTheDocument();
+    expect(within(menace).getByRole("list", { name: "Chronologie du passage de Kyle" })).toBeInTheDocument();
+    expect(menace).toHaveTextContent("Au plus près : vendredi 11 sept. vers 3 h · environ 180 km de Pointe-à-Pitre");
+    expect(menace).toHaveTextContent("La trajectoire peut encore changer de plusieurs dizaines de kilomètres.");
+    expect(menace).not.toHaveTextContent(/Dans environ|Dans moins d'une heure|Plus proche passage estimé/);
   });
 
-  it("signale un avis NHC de plus de 6 h, avant le délai", () => {
+  it("signale un avis NHC de plus de 6 h, avant la chronologie", () => {
     // Avis n° 14 émis à 15 h UTC ; il est 22 h UTC, soit 7 h plus tard.
     vi.setSystemTime(new Date("2026-09-10T22:00:00.000Z"));
-    render(<MenaceIle langue="fr" ile={guadeloupe} flux={ok([systeme()])} positions={positionsKyle} />);
+    render(<MenaceIle maintenant={MAINTENANT} langue="fr" ile={guadeloupe} flux={ok([systeme()])} positions={positionsKyle} />);
 
-    const menace = within(screen.getByRole("list", { name: "Systèmes qui menacent Guadeloupe" })).getByRole(
-      "listitem",
-    );
-    const avertissement = within(menace).getByText(
+    const menaces = screen.getByRole("list", { name: "Systèmes qui menacent Guadeloupe" });
+    const avertissement = within(menaces).getByText(
       "Données possiblement obsolètes : aucun nouvel avis du NHC depuis plus de 6 h.",
     );
-    const delai = within(menace).getByText("Dans environ 9 h");
-    expect(avertissement.compareDocumentPosition(delai) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const chronologie = within(menaces).getByRole("list", { name: "Chronologie du passage de Kyle" });
+    expect(avertissement.compareDocumentPosition(chronologie) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("ne signale rien quand l'avis NHC a moins de 6 h", () => {
-    render(<MenaceIle langue="fr" ile={guadeloupe} flux={ok([systeme()])} positions={positionsKyle} />);
+    render(<MenaceIle maintenant={MAINTENANT} langue="fr" ile={guadeloupe} flux={ok([systeme()])} positions={positionsKyle} />);
 
     expect(screen.queryByText(/Données possiblement obsolètes/)).not.toBeInTheDocument();
   });
 
   it("présente le calcul comme une estimation, avec le numéro et l'heure de l'avis NHC utilisé", () => {
-    render(<MenaceIle langue="fr" ile={guadeloupe} flux={ok([systeme()])} positions={positionsKyle} />);
+    render(<MenaceIle maintenant={MAINTENANT} langue="fr" ile={guadeloupe} flux={ok([systeme()])} positions={positionsKyle} />);
 
-    expect(
-      screen.getByText(
-        "Estimation Siklon calculée à partir des positions prévues de l'avis NHC n° 14 du 10 septembre à 11 h 00 (heure locale).",
-      ),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Estimation Siklon · Guadeloupe")).toBeInTheDocument();
+    expect(screen.getByText(/D'après l'avis NHC n° 14 du 10 septembre à 11 h 00 \(heure locale\)\./)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "nhc.noaa.gov" })).toHaveAttribute("href", "https://www.nhc.noaa.gov/");
   });
 
   it("explique le rayon de menace, mesuré depuis le point de référence de l'île", () => {
-    render(<MenaceIle langue="fr" ile={guadeloupe} flux={ok([systeme()])} positions={positionsKyle} />);
+    render(<MenaceIle maintenant={MAINTENANT} langue="fr" ile={guadeloupe} flux={ok([systeme()])} positions={positionsKyle} />);
 
     expect(
       screen.getByText(
@@ -98,14 +101,14 @@ describe("MenaceIle", () => {
   });
 
   it("indique qu'aucun système ne menace l'île quand aucun système n'est actif", () => {
-    render(<MenaceIle langue="fr" ile={martinique} flux={ok([])} positions={{}} />);
+    render(<MenaceIle maintenant={MAINTENANT} langue="fr" ile={martinique} flux={ok([])} positions={{}} />);
 
     expect(screen.getByText("Aucun système ne menace Martinique pour le moment.")).toBeInTheDocument();
     expect(screen.queryByRole("list")).not.toBeInTheDocument();
   });
 
   it("date la lecture du flux NHC quand aucun système ne menace l'île (US-12)", () => {
-    render(<MenaceIle langue="fr" ile={martinique} flux={ok([])} positions={{}} />);
+    render(<MenaceIle maintenant={MAINTENANT} langue="fr" ile={martinique} flux={ok([])} positions={{}} />);
 
     expect(screen.getByText(/Source : positions prévues du NHC/)).toHaveTextContent(
       "Flux NHC lu le 10 septembre à 12 h 00 (heure des Antilles françaises).",
@@ -114,7 +117,7 @@ describe("MenaceIle", () => {
   });
 
   it("date aussi le flux quand une prévision manque, sans rien menacer d'autre (US-12)", () => {
-    render(<MenaceIle langue="en" ile={martinique} flux={ok([systeme(), leah])} positions={positionsKyle} />);
+    render(<MenaceIle maintenant={MAINTENANT} langue="en" ile={martinique} flux={ok([systeme(), leah])} positions={positionsKyle} />);
 
     expect(screen.getByText(/Source: NHC forecast positions/)).toHaveTextContent(
       /NHC feed read 10 September at .+\(Atlantic Standard Time, UTC−4\)\./,
@@ -122,19 +125,19 @@ describe("MenaceIle", () => {
   });
 
   it("ne répète pas l'heure du flux quand une menace affiche déjà l'heure de son avis", () => {
-    render(<MenaceIle langue="fr" ile={guadeloupe} flux={ok([systeme()])} positions={positionsKyle} />);
+    render(<MenaceIle maintenant={MAINTENANT} langue="fr" ile={guadeloupe} flux={ok([systeme()])} positions={positionsKyle} />);
 
     expect(screen.queryByText(/Flux NHC lu le/)).not.toBeInTheDocument();
   });
 
   it("indique qu'aucun système ne menace l'île quand les trajectoires prévues restent hors du rayon", () => {
-    render(<MenaceIle langue="fr" ile={martinique} flux={ok([systeme()])} positions={positionsKyle} />);
+    render(<MenaceIle maintenant={MAINTENANT} langue="fr" ile={martinique} flux={ok([systeme()])} positions={positionsKyle} />);
 
     expect(screen.getByText("Aucun système ne menace Martinique pour le moment.")).toBeInTheDocument();
   });
 
   it("ne conclut pas à l'absence de menace quand des prévisions manquent, et nomme les systèmes concernés", () => {
-    render(<MenaceIle langue="fr" ile={martinique} flux={ok([systeme(), leah])} positions={positionsKyle} />);
+    render(<MenaceIle maintenant={MAINTENANT} langue="fr" ile={martinique} flux={ok([systeme(), leah])} positions={positionsKyle} />);
 
     expect(
       screen.getByText("Aucun système dont la prévision est disponible ne menace Martinique."),
@@ -146,7 +149,7 @@ describe("MenaceIle", () => {
   });
 
   it("présente les prévisions manquantes sur un fond neutre, pas celui des échéances proches (DESIGN.md)", () => {
-    render(<MenaceIle langue="fr" ile={martinique} flux={ok([systeme(), leah])} positions={positionsKyle} />);
+    render(<MenaceIle maintenant={MAINTENANT} langue="fr" ile={martinique} flux={ok([systeme(), leah])} positions={positionsKyle} />);
 
     const encadre = screen.getByRole("alert");
     expect(encadre).toHaveClass("bg-soft");
@@ -154,14 +157,14 @@ describe("MenaceIle", () => {
   });
 
   it("signale les systèmes écartés du flux NHC", () => {
-    render(<MenaceIle langue="fr" ile={martinique} flux={ok([], 2)} positions={{}} />);
+    render(<MenaceIle maintenant={MAINTENANT} langue="fr" ile={martinique} flux={ok([], 2)} positions={{}} />);
 
     expect(screen.getByRole("alert")).toHaveTextContent("2 systèmes n'ont pas pu être lus");
     expect(screen.queryByText(/pour le moment/)).not.toBeInTheDocument();
   });
 
   it("signale un flux NHC indisponible sans dire qu'aucun système ne menace l'île", () => {
-    render(<MenaceIle langue="fr" ile={guadeloupe} flux={{ etat: "indisponible", luLe }} positions={{}} />);
+    render(<MenaceIle maintenant={MAINTENANT} langue="fr" ile={guadeloupe} flux={{ etat: "indisponible", luLe }} positions={{}} />);
 
     expect(screen.getByRole("alert")).toHaveTextContent(
       "Les données du NHC sont momentanément indisponibles : la menace ne peut pas être évaluée.",
@@ -176,15 +179,15 @@ describe("MenaceIle en anglais (US-10)", () => {
 
   const thirteen = systeme({ id: "al132026", emplacement: "AT3", nom: "Thirteen", classification: "TD", ventKt: 30 });
 
-  function rendreEnAnglais(...[props]: Parameters<typeof MenaceIle>) {
+  function rendreEnAnglais(props: Omit<Parameters<typeof MenaceIle>[0], "maintenant">) {
     render(
       <FournisseurLangue langue="en">
-        <MenaceIle {...props} />
+        <MenaceIle {...props} maintenant={MAINTENANT} />
       </FournisseurLangue>,
     );
   }
 
-  it("présente la menace, le délai, le plus proche passage et l'avis NHC en anglais", () => {
+  it("présente la menace, sa chronologie en mots et l'avis NHC en anglais", () => {
     rendreEnAnglais({ langue: "en", ile: guadeloupe, flux: ok([systeme()]), positions: positionsKyle });
 
     expect(
@@ -192,17 +195,20 @@ describe("MenaceIle en anglais (US-10)", () => {
         `Systems whose forecast track passes within ${RADIUS_WATCH_KM} km of Pointe-à-Pitre in the next 5 days.`,
       ),
     ).toBeInTheDocument();
-    const menace = within(screen.getByRole("list", { name: "Systems threatening Guadeloupe" })).getByRole("listitem");
+    const menace = screen.getByRole("list", { name: "Systems threatening Guadeloupe" });
     expect(menace).toHaveTextContent("Category 4 hurricane");
-    expect(within(menace).getByText("In about 12 hours")).toBeInTheDocument();
-    expect(menace).toHaveTextContent(
-      "Closest estimated approach: 11 September around 3 am, about 180 km from Pointe-à-Pitre.",
-    );
-    expect(menace).toHaveTextContent(
-      "Siklon estimate based on the forecast positions in NHC advisory 14 issued 10 September at 11:00 am (local time).",
-    );
+    expect(
+      within(menace).getByRole("heading", {
+        level: 3,
+        name: "Kyle will pass closest tonight, about 200 km to the north of Pointe-à-Pitre.",
+      }),
+    ).toBeInTheDocument();
+    expect(within(menace).getByRole("list", { name: "Timeline of Kyle's passage" })).toBeInTheDocument();
+    expect(menace).toHaveTextContent("Closest: Friday 11 Sept around 3 am · about 180 km from Pointe-à-Pitre");
+    expect(menace).toHaveTextContent("Based on NHC advisory 14 issued 10 September at 11:00 am (local time).");
+    expect(menace).not.toHaveTextContent(/In about|In less than an hour|Closest estimated approach/);
     expect(screen.getByText(/^Source: NHC forecast positions/)).toHaveTextContent(
-      "Source: NHC forecast positions (nhc.noaa.gov). The time and distance are estimates, not official forecasts.",
+      "Source: NHC forecast positions (nhc.noaa.gov). The times and distances are estimates, not official forecasts.",
     );
   });
 
@@ -248,6 +254,7 @@ describe("MenaceIle quand le NHC ne répond plus (US-11)", () => {
   it("évalue la menace sur la dernière donnée connue et avertit que la mise à jour a échoué (US-11)", () => {
     render(
       <MenaceIle
+        maintenant={MAINTENANT}
         langue="fr"
         ile={guadeloupe}
         flux={{ etat: "ok", systemes: [systeme()], rejetes: 0, luLe, echecLe: "2026-09-10T17:00:00.000Z" }}
@@ -267,16 +274,16 @@ describe("MenaceIle quand les positions prévues d'un système ne répondent plu
   const anciennes = { al112026: { ...positionsKyle.al112026, echecLe: "2026-09-10T18:00:00.000Z" } };
 
   it("garde l'estimation calculée sur les dernières positions connues et nomme le système concerné", () => {
-    render(<MenaceIle langue="fr" ile={guadeloupe} flux={ok([systeme()])} positions={anciennes} />);
+    render(<MenaceIle maintenant={MAINTENANT} langue="fr" ile={guadeloupe} flux={ok([systeme()])} positions={anciennes} />);
 
     expect(screen.getByRole("alert")).toHaveTextContent(
       "La mise à jour des positions prévues du NHC a échoué pour Kyle : son estimation est calculée sur la dernière donnée connue.",
     );
-    expect(screen.getByRole("list", { name: "Systèmes qui menacent Guadeloupe" })).toHaveTextContent("Dans environ 12 h");
+    expect(screen.getByRole("list", { name: "Chronologie du passage de Kyle" })).toBeInTheDocument();
   });
 
   it("existe en anglais", () => {
-    render(<MenaceIle langue="en" ile={guadeloupe} flux={ok([systeme()])} positions={anciennes} />);
+    render(<MenaceIle maintenant={MAINTENANT} langue="en" ile={guadeloupe} flux={ok([systeme()])} positions={anciennes} />);
 
     expect(screen.getByRole("alert")).toHaveTextContent(
       "The NHC forecast positions update failed for Kyle: its estimate uses the last known data.",
@@ -284,7 +291,7 @@ describe("MenaceIle quand les positions prévues d'un système ne répondent plu
   });
 
   it("n'avertit pas quand les positions sont à jour", () => {
-    render(<MenaceIle langue="fr" ile={guadeloupe} flux={ok([systeme()])} positions={positionsKyle} />);
+    render(<MenaceIle maintenant={MAINTENANT} langue="fr" ile={guadeloupe} flux={ok([systeme()])} positions={positionsKyle} />);
 
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
