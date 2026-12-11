@@ -188,6 +188,23 @@ serait trompeur. L'US-29 (#202) l'ajoutera avec sa page. Depuis l'US-24
 systèmes), Compte à `/compte`. Sans compte, l'île choisie est mémorisée
 un an sur le téléphone (cookie `siklon-ile`).
 
+## En-tête
+En haut de chaque page (`EnTete`, US-32, #223), dans le flux (pas fixe),
+aligné à droite dans la colonne de 448 px : le lien **Confidentialité**
+(bouclier en trait + mot, `--accent` souligné ; `--text` gras et
+`aria-current` sur la page elle-même), puis, à l'extrême droite, le choix
+de langue : drapeau de la langue d'arrivée suivi de son nom écrit dans
+cette langue (« English », « Français »), en `--accent` souligné. Cibles
+de 44 px au moins, texte 14 px. Le lien d'évitement passe avant l'en-tête.
+Il n'y a plus de pied de page.
+
+Drapeaux : France pour le français, Royaume-Uni pour l'anglais, SVG
+simplifiés de 24 × 16 px, coins de 3 px, liseré `--soft`. Ce sont les
+**seules couleurs hors jetons** de l'app (décision du 2026-12-11) : un
+drapeau ne se reconnaît qu'à ses vraies couleurs. Ils restent décoratifs
+(`aria-hidden`) et toujours accompagnés du nom de la langue, jamais
+seuls ; jamais d'emoji drapeau.
+
 ## Carte
 - Carte réelle et interactive (zoom, déplacement), centrée par défaut sur
   l'île suivie et le système le plus proche, stylée avec les jetons
