@@ -4,6 +4,7 @@
 // dépression jamais nommée n'est ni comptée ni listée, et une phase extratropicale ne fixe pas l'intensité.
 import type { TempeteHurdat2 } from "../hurdat2/parseur";
 import { type Categorie, calculerPassage, categorieVent } from "../hurdat2/passages";
+import type { Position } from "../distance";
 import { ILES, type Ile } from "../iles";
 import { STATUTS_CYCLONE } from "./bdeck";
 
@@ -21,6 +22,10 @@ export interface SystemeBilan {
   categorie: Categorie | null;
   /** Îles du référentiel approchées à moins de RADIUS_IMPACT_KM, dans l'ordre du référentiel. */
   iles: string[];
+  /** Toute la trajectoire, pour la carte de la saison. */
+  trace: Position[];
+  /** Premier point où le vent tropical ou subtropical atteint son maximum : là s'écrit le nom sur la carte. */
+  pointMax: Position;
 }
 
 export interface Bilan {
@@ -39,6 +44,7 @@ function systeme(tempete: Tempete, iles: readonly Ile[]): SystemeBilan | null {
   if (!phases.some((p) => p.statut === "TS" || p.statut === "SS" || p.statut === "HU")) return null;
   const vents = phases.flatMap((p) => (p.ventKt === null ? [] : [p.ventKt]));
   const ventMaxKt = vents.length > 0 ? Math.max(...vents) : null;
+  const plusFort = phases.find((p) => p.ventKt === ventMaxKt) ?? phases[0];
   // Un ouragan l'est par son statut, et sa catégorie suit le vent de ses phases d'ouragan ;
   // sinon, le système nommé reste une tempête (catégorie 0).
   const ventsOuragan = phases.flatMap((p) => (p.statut === "HU" && p.ventKt !== null ? [p.ventKt] : []));
@@ -52,6 +58,8 @@ function systeme(tempete: Tempete, iles: readonly Ile[]): SystemeBilan | null {
     ventMaxKt,
     categorie,
     iles: iles.filter((ile) => calculerPassage(tempete, ile) !== null).map((ile) => ile.slug),
+    trace: tempete.points.map(({ lat, lon }) => ({ lat, lon })),
+    pointMax: { lat: plusFort.lat, lon: plusFort.lon },
   };
 }
 
