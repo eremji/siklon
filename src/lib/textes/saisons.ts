@@ -48,6 +48,16 @@ export const SAISONS = traductions(
       iles: (noms: string[]) => `Près de ${LISTES.fr.format(noms)}`,
       actif: "Actif",
     },
+    carte: {
+      description: (annee: number, n: number) =>
+        `Carte des trajectoires de la saison ${annee}, ${n} ${pluriel(n, "système nommé", "systèmes nommés")}`,
+      etiquette: (nom: string, categorie: number | null) =>
+        `${nom} · ${categorie === null || categorie < 1 ? "tempête" : `cat. ${categorie}`}`,
+      tempete: "Tempête",
+      ouragan: "Ouragan",
+      majeur: "Ouragan majeur (catégorie 3 et plus)",
+      omis: (n: number) => `${n} ${pluriel(n, "nom omis", "noms omis")} faute de place : voir la liste ci-dessous.`,
+    },
     source: {
       hurdat2: (version: string | null) =>
         `Source : base HURDAT2 du National Hurricane Center (NHC)${version ? `, version du ${version}` : ""}.`,
@@ -89,6 +99,16 @@ export const SAISONS = traductions(
       periode: (debut: Date, fin: Date) => PERIODES.en.formatRange(debut, fin),
       iles: (noms: string[]) => `Near ${LISTES.en.format(noms)}`,
       actif: "Active",
+    },
+    carte: {
+      description: (annee: number, n: number) =>
+        `Map of the ${annee} season tracks, ${n} named ${pluriel(n, "system", "systems")}`,
+      etiquette: (nom: string, categorie: number | null) =>
+        `${nom} · ${categorie === null || categorie < 1 ? "storm" : `cat. ${categorie}`}`,
+      tempete: "Storm",
+      ouragan: "Hurricane",
+      majeur: "Major hurricane (category 3 and above)",
+      omis: (n: number) => `${n} ${pluriel(n, "name", "names")} left out for lack of room: see the list below.`,
     },
     source: {
       hurdat2: (version: string | null) =>
