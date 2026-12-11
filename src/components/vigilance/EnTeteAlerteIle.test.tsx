@@ -71,19 +71,17 @@ describe("EnTeteAlerteIle", () => {
     expect(entete()).toHaveTextContent(/Source : NHC, données lues le 10 septembre à 12 h 00/);
   });
 
-  it("donne le délai avant le plus proche passage, comme une estimation fondée sur l'avis NHC", () => {
+  it("dit en mots quand le cyclone passera au plus près, comme une estimation fondée sur l'avis NHC", () => {
     render(<EnTeteAlerteIle ile={dominique} alerte={avertissementOuragan} menaces={[menace]} langue="fr" />);
 
-    expect(entete()).toHaveTextContent(
-      "Passage estimé de Kyle dans environ 12 h (estimation Siklon, avis NHC n° 14).",
-    );
+    expect(entete()).toHaveTextContent("Kyle passera au plus près cette nuit (estimation Siklon, avis NHC n° 14).");
   });
 
-  it("n'annonce pas de délai quand l'heure estimée du passage est atteinte", () => {
+  it("n'annonce pas de passage quand l'heure estimée du passage est atteinte", () => {
     vi.setSystemTime(new Date("2026-09-11T08:00:00.000Z"));
     render(<EnTeteAlerteIle ile={dominique} alerte={avertissementOuragan} menaces={[menace]} langue="fr" />);
 
-    expect(entete()).not.toHaveTextContent("Passage estimé");
+    expect(entete()).not.toHaveTextContent("passera au plus près");
   });
 
   it("mène en un geste à la page d'alerte, avec ses consignes, et à la checklist", () => {
@@ -118,7 +116,7 @@ describe("EnTeteAlerteIle", () => {
 
     expect(within(entete()).getByText("Orange vigilance")).toBeInTheDocument();
     expect(within(entete()).getByText("(Vigilance orange · Préparez-vous)")).toBeInTheDocument();
-    expect(entete()).toHaveTextContent("Kyle estimated to pass in about 12 hours (Siklon estimate, NHC advisory 14).");
+    expect(entete()).toHaveTextContent("Kyle will pass closest tonight (Siklon estimate, NHC advisory 14).");
     expect(within(entete()).getByRole("link", { name: "See the alert and what to do" })).toHaveAttribute(
       "href",
       "/en/iles/guadeloupe/alerte",
