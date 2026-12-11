@@ -69,5 +69,19 @@ describe("calculerBilan", () => {
     expect(systemes[0].iles).toEqual(["saint-martin", "saint-barthelemy", "porto-rico"]);
     expect(systemes[1].iles).toEqual([]);
   });
+
+  it("garde la trajectoire de chaque système et le point de son intensité maximale, pour la carte", () => {
+    const etapes: [StatutHurdat2, number][] = [["TS", 40], ["HU", 80], ["EX", 90]];
+    const t = tempete("AL162026", "TONY", etapes);
+    t.points.forEach((p, i) => Object.assign(p, { lat: 20 + i, lon: -50 - i }));
+    const [systeme] = calculerBilan(2026, [t]).systemes;
+    expect(systeme.trace).toEqual([
+      { lat: 20, lon: -50 },
+      { lat: 21, lon: -51 },
+      { lat: 22, lon: -52 },
+    ]);
+    // La phase extratropicale, plus venteuse, ne fixe pas l'intensité : le point retenu est l'ouragan.
+    expect(systeme.pointMax).toEqual({ lat: 21, lon: -51 });
+  });
 });
 

@@ -46,6 +46,18 @@ test("chaque système ouvre sa fiche, même avant sa publication dans HURDAT2", 
   await expect(page.getByRole("img", { name: /^Carte de la trajectoire/ })).toBeVisible();
 });
 
+test("une carte montre les trajectoires de la saison, chacune nommée avec sa catégorie", async ({ page }) => {
+  await page.goto("/saisons");
+  const carte = bilan(page, 2026).getByRole("img", { name: "Carte des trajectoires de la saison 2026, 3 systèmes nommés" });
+  await expect(carte).toBeVisible();
+  await expect(carte.locator("polyline[data-trace]")).toHaveCount(3);
+  await expect(carte.locator('[data-intensite="majeur"]')).toHaveCount(1);
+  await expect(carte.locator("text[data-nom]")).toHaveText(["Dolly · tempête", "Isaias · cat. 3", "Josephine · tempête"]);
+  await expect(bilan(page, 2026).getByText("Ouragan majeur (catégorie 3 et plus)")).toBeVisible();
+  // 2025 n'a aucun système nommé dans les données e2e : pas de carte.
+  await expect(bilan(page, 2025).getByRole("img")).toHaveCount(0);
+});
+
 test("la page des saisons existe en anglais", async ({ page }) => {
   await page.goto("/en/saisons");
   await expect(page.getByRole("heading", { level: 1, name: "Hurricane seasons" })).toBeVisible();
