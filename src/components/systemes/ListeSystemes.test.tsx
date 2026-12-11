@@ -2,6 +2,10 @@ import { render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { EtatFlux } from "@/lib/nhc/client";
 import type { SystemeActif } from "@/lib/nhc/systemes";
+import userEvent from "@testing-library/user-event";
+import { FournisseurIleCarte } from "@/components/carte/ContexteIleCarte";
+import { SelecteurIle } from "@/components/carte/SelecteurIle";
+import { FournisseurLangue } from "@/components/langue/ContexteLangue";
 import { ListeSystemes } from "./ListeSystemes";
 
 const luLe = "2026-09-10T16:00:00.000Z";
@@ -199,5 +203,68 @@ describe("ListeSystemes quand le NHC ne répond plus (US-11)", () => {
 
     expect(screen.getByRole("alert")).toHaveTextContent("La mise à jour des données du NHC a échoué.");
     expect(screen.getByRole("link", { name: "Kyle" })).toBeInTheDocument();
+  });
+
+  describe("distances à l'île choisie (US-28)", () => {
+    const flux = ok([systeme({}), systeme({ id: "al122026", nom: "Leah", latitude: 12.4, longitude: -41 })]);
+    const lignes = () => within(screen.getByRole("list", { name: "Systèmes actifs" })).getAllByRole("listitem");
+    afterEach(() => window.history.replaceState(null, "", "/"));
+
+    it("donne la distance de chaque système à la ville de l'île, arrondie à 10 km, comme une estimation Siklon", () => {
+      render(
+        <FournisseurIleCarte slugs={["saint-martin"]} depart="saint-martin">
+          <ListeSystemes langue="fr" flux={flux} />
+        </FournisseurIleCarte>,
+      );
+
+      expect(screen.getByText("Distance à Marigot · estimation Siklon")).toBeInTheDocument();
+      // Orthodromie depuis Marigot : 540 km vers Kyle, 2 450 km vers Leah.
+      expect(lignes()[0]).toHaveTextContent("540 km de Marigot");
+      expect(lignes()[1]).toHaveTextContent(/2\s450 km de Marigot/);
+    });
+
+    it("recalcule les distances quand on choisit une autre île", async () => {
+      render(
+        <FournisseurIleCarte slugs={["saint-martin", "guadeloupe"]} depart="saint-martin">
+          <SelecteurIle />
+          <ListeSystemes langue="fr" flux={flux} />
+        </FournisseurIleCarte>,
+      );
+
+      await userEvent.click(screen.getByRole("button", { name: "Guadeloupe" }));
+
+      expect(screen.getByText("Distance à Pointe-à-Pitre · estimation Siklon")).toBeInTheDocument();
+      expect(lignes()[0]).toHaveTextContent("360 km de Pointe-à-Pitre");
+    });
+
+    it("n'affiche aucune distance sans île", () => {
+      render(<ListeSystemes langue="fr" flux={flux} />);
+
+      expect(screen.queryByText(/Distance à/)).not.toBeInTheDocument();
+      expect(lignes()[0]).not.toHaveTextContent(/km de/);
+    });
+
+    it("n'annonce pas de distance sans système actif", () => {
+      render(
+        <FournisseurIleCarte slugs={["saint-martin"]} depart="saint-martin">
+          <ListeSystemes langue="fr" flux={ok([])} />
+        </FournisseurIleCarte>,
+      );
+
+      expect(screen.queryByText(/Distance à/)).not.toBeInTheDocument();
+    });
+
+    it("en anglais, écrit les distances en anglais (US-10)", () => {
+      render(
+        <FournisseurLangue langue="en">
+          <FournisseurIleCarte slugs={["saint-martin"]} depart="saint-martin">
+            <ListeSystemes langue="en" flux={flux} />
+          </FournisseurIleCarte>
+        </FournisseurLangue>,
+      );
+
+      expect(screen.getByText("Distance to Marigot · Siklon estimate")).toBeInTheDocument();
+      expect(screen.getAllByRole("listitem")[1]).toHaveTextContent("2,450 km from Marigot");
+    });
   });
 });

@@ -61,6 +61,8 @@ export interface Etiquette {
   y: number;
   /** Largeur estimée du nom. */
   largeur: number;
+  /** Écart entre le point et son nom, plus grand quand un anneau entoure le point (US-28). */
+  ecart?: number;
 }
 
 export interface Zone {
@@ -82,31 +84,31 @@ export interface EtiquettePlacee {
 
 const COTES: Cote[] = ["droite", "gauche", "dessus", "dessous"];
 
-function zone({ x, y, largeur }: Etiquette, cote: Cote): Zone {
+function zone({ x, y, largeur, ecart = ECART }: Etiquette, cote: Cote): Zone {
   const h = HAUTEUR_ETIQUETTE;
   switch (cote) {
     case "droite":
-      return { x: x + ECART, y: y - h / 2, largeur, hauteur: h };
+      return { x: x + ecart, y: y - h / 2, largeur, hauteur: h };
     case "gauche":
-      return { x: x - ECART - largeur, y: y - h / 2, largeur, hauteur: h };
+      return { x: x - ecart - largeur, y: y - h / 2, largeur, hauteur: h };
     case "dessus":
-      return { x: x - largeur / 2, y: y - ECART - h, largeur, hauteur: h };
+      return { x: x - largeur / 2, y: y - ecart - h, largeur, hauteur: h };
     case "dessous":
-      return { x: x - largeur / 2, y: y + ECART, largeur, hauteur: h };
+      return { x: x - largeur / 2, y: y + ecart, largeur, hauteur: h };
   }
 }
 
-function ancre({ x, y }: Etiquette, cote: Cote): { x: number; y: number } {
+function ancre({ x, y, ecart = ECART }: Etiquette, cote: Cote): { x: number; y: number } {
   const h = HAUTEUR_ETIQUETTE;
   switch (cote) {
     case "droite":
-      return { x: x + ECART, y };
+      return { x: x + ecart, y };
     case "gauche":
-      return { x: x - ECART, y };
+      return { x: x - ecart, y };
     case "dessus":
-      return { x, y: y - ECART - h / 2 };
+      return { x, y: y - ecart - h / 2 };
     case "dessous":
-      return { x, y: y + ECART + h / 2 };
+      return { x, y: y + ecart + h / 2 };
   }
 }
 
