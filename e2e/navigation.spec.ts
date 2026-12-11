@@ -52,8 +52,8 @@ test("la barre de navigation offre des zones tactiles d'au moins 44 px", async (
 test("la barre de navigation ne masque pas le bas de la page", async ({ page }) => {
   await page.goto("/iles");
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  // Le pied de page (lien Confidentialité) est le dernier élément : il doit rester au-dessus de la barre.
-  const pied = await page.getByRole("contentinfo").getByRole("link", { name: "Confidentialité" }).boundingBox();
+  // Le bas du contenu (mention officielle comprise) doit rester au-dessus de la barre.
+  const pied = await page.locator("#contenu").boundingBox();
   const barre = await page.getByRole("navigation", { name: "Navigation principale" }).boundingBox();
   expect(pied!.y + pied!.height).toBeLessThanOrEqual(barre!.y);
 });

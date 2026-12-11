@@ -1,4 +1,4 @@
-// Textes communs à toutes les pages : navigation, pied de page, mention officielle, métadonnées, 404.
+// Textes communs à toutes les pages : navigation, en-tête, mention officielle, métadonnées, 404.
 import { traductions } from "./traductions";
 
 export const COMMUN = traductions(
@@ -7,7 +7,7 @@ export const COMMUN = traductions(
     mention: "Siklon ne remplace pas les consignes officielles. Suivez les autorités locales.",
     evitement: "Aller au contenu",
     navigation: { nom: "Navigation principale", accueil: "Accueil", carte: "Carte", alertes: "Alertes", compte: "Compte" },
-    pied: { confidentialite: "Confidentialité" },
+    entete: { confidentialite: "Confidentialité" },
     theme: {
       titre: "Thème",
       explication: "Veilleuse : noir pur, ménage les yeux et la batterie.",
@@ -25,7 +25,7 @@ export const COMMUN = traductions(
     mention: "Siklon does not replace official instructions. Follow local authorities.",
     evitement: "Skip to content",
     navigation: { nom: "Main navigation", accueil: "Home", carte: "Map", alertes: "Alerts", compte: "Account" },
-    pied: { confidentialite: "Privacy" },
+    entete: { confidentialite: "Privacy" },
     theme: {
       titre: "Theme",
       explication: "Night: pure black, easy on the eyes and the battery.",

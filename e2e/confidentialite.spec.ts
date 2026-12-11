@@ -7,9 +7,9 @@ test.beforeEach(async ({ page }) => {
 });
 
 for (const chemin of ["/", "/historique", "/iles/guadeloupe/alerte"]) {
-  test(`le pied de la page ${chemin} mène à la page de confidentialité`, async ({ page }) => {
+  test(`l'en-tête de la page ${chemin} mène à la page de confidentialité`, async ({ page }) => {
     await page.goto(chemin);
-    await page.getByRole("contentinfo").getByRole("link", { name: "Confidentialité" }).click();
+    await page.getByRole("banner").getByRole("link", { name: "Confidentialité" }).click();
 
     await expect(page).toHaveURL(/\/confidentialite$/);
     await expect(page.getByRole("heading", { level: 1, name: "Confidentialité" })).toBeVisible();
@@ -36,9 +36,9 @@ for (const colorScheme of ["light", "dark"] as const) {
 }
 
 test.describe("en anglais (US-10)", () => {
-  test("le pied de page anglais mène à la page Privacy, en anglais et conforme WCAG AA", async ({ page }) => {
+  test("l'en-tête anglais mène à la page Privacy, en anglais et conforme WCAG AA", async ({ page }) => {
     await page.goto("/en");
-    await page.getByRole("contentinfo").getByRole("link", { name: "Privacy" }).click();
+    await page.getByRole("banner").getByRole("link", { name: "Privacy" }).click();
 
     await expect(page).toHaveURL("/en/confidentialite");
     await expect(page).toHaveTitle("Privacy · Siklon");
