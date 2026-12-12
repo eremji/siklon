@@ -76,6 +76,10 @@ export const HISTORIQUE = traductions(
         vent: "le vent a pu être plus fort.",
         pression: "la pression a pu être plus basse.",
       },
+      comparaison: (ventCentre: string, rafale: string) =>
+        `Au plus près, le vent moyen atteignait ${ventCentre} autour du centre, selon le NHC ; la station a mesuré une rafale de ${rafale}.`,
+      rafalePlusForte:
+        "Une rafale ne dure que quelques secondes : elle peut dépasser le vent moyen, calculé sur une minute.",
       sansReleve: "Aucune mesure : les stations de l'île n'ont rien relevé pendant ce cyclone.",
       horsPeriode: (debut: number, fin: number) => `Aucune mesure : nos données couvrent les saisons ${debut} à ${fin}.`,
       sansStation: "Aucune mesure : Météo-France n'a pas de station sur cette île.",
@@ -210,6 +214,9 @@ export const HISTORIQUE = traductions(
         vent: "the wind may have been stronger.",
         pression: "the pressure may have been lower.",
       },
+      comparaison: (ventCentre: string, rafale: string) =>
+        `At its closest, the mean wind reached ${ventCentre} around the centre, according to the NHC; the station measured a gust of ${rafale}.`,
+      rafalePlusForte: "A gust lasts only a few seconds: it can exceed the mean wind, which is taken over one minute.",
       sansReleve: "No measurements: the island's stations recorded nothing during this storm.",
       horsPeriode: (debut: number, fin: number) => `No measurements: our data covers the ${debut} to ${fin} seasons.`,
       sansStation: "No measurements: Météo-France has no station on this island.",

@@ -23,17 +23,20 @@ const formaterMesure = ({ grandeur, valeur }: MesureIle, langue: Langue) =>
 /**
  * Bloc « Mesuré sur l'île » (US-19) : ce que les stations de Météo-France ont relevé pendant le cyclone.
  * Sans mesure, une phrase dit pourquoi ; rien n'est jamais estimé.
+ * `ventAuPlusPresKt` : vent autour du centre au plus près de l'île (NHC), comparé à la rafale mesurée.
  * `mesures` : null si aucun import n'a encore eu lieu.
  */
 export function BlocMesures({
   langue,
   ile,
   annee,
+  ventAuPlusPresKt,
   mesures,
 }: {
   langue: Langue;
   ile: Ile;
   annee: number;
+  ventAuPlusPresKt: number | null;
   mesures: MesuresLues | null | "indisponible";
 }) {
   const t = HISTORIQUE[langue].mesures;
@@ -48,6 +51,7 @@ export function BlocMesures({
   };
   const phrase = phraseSansMesure();
   const lues = mesures === "indisponible" ? null : mesures;
+  const rafale = lues?.mesures.find((m) => m.grandeur === "rafale");
 
   return (
     <section aria-label={t.titre} className="flex flex-col gap-3 rounded-2xl bg-surface p-4">
@@ -86,6 +90,12 @@ export function BlocMesures({
               );
             })}
           </dl>
+          {rafale && ventAuPlusPresKt !== null && (
+            <p className="text-base">
+              {t.comparaison(formaterVent(ventAuPlusPresKt, langue), formaterMesure(rafale, langue))}
+              {rafale.valeur * NOEUDS_PAR_MS > ventAuPlusPresKt && ` ${t.rafalePlusForte}`}
+            </p>
+          )}
         </>
       )}
       {lues && ile.slug in STATIONS_MESURES && (

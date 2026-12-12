@@ -10,6 +10,7 @@ import { CarteTrajectoire } from "@/components/historique/CarteTrajectoire";
 import { SourceHurdat2 } from "@/components/historique/SourceHurdat2";
 import { TableauTrajectoire } from "@/components/historique/TableauTrajectoire";
 import { SourceSaison } from "@/components/saisons/SourceSaison";
+import { RADIUS_WATCH_KM } from "@/lib/constantes";
 import type { DernierImport, TempeteHistorique } from "@/lib/db/historique";
 import { chargerDernierImport, chargerMesures, chargerTempete } from "@/lib/historique/chargement";
 import {
@@ -20,7 +21,7 @@ import {
   libelleCategorie,
   nomTempete,
 } from "@/lib/historique/formatage";
-import { calculerPassage, categorieVent } from "@/lib/hurdat2/passages";
+import { calculerPassage, categorieVent, ventAuPlusPres } from "@/lib/hurdat2/passages";
 import { nomIle, nomVille, trouverIle } from "@/lib/iles";
 import { langueDeLaPage } from "@/lib/langueDeLaPage";
 import { STATIONS_MESURES } from "@/lib/mesures/stations";
@@ -147,7 +148,15 @@ async function Fiche({ params, searchParams }: PageProps<"/[langue]/historique/[
           </>
         )}
       </dl>
-      {ile && <BlocMesures langue={langue} ile={ile} annee={tempete.annee} mesures={await lectureMesures} />}
+      {ile && (
+        <BlocMesures
+          langue={langue}
+          ile={ile}
+          annee={tempete.annee}
+          ventAuPlusPresKt={ventAuPlusPres(tempete, ile, RADIUS_WATCH_KM)}
+          mesures={await lectureMesures}
+        />
+      )}
       <CarteTrajectoire langue={langue} titre={titre} points={tempete.points} ile={ile} />
       <details className="flex flex-col gap-2">
         <summary className="flex min-h-11 cursor-pointer items-center text-base font-bold text-accent">

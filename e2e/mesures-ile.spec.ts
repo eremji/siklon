@@ -24,6 +24,11 @@ test("la fiche ouverte depuis une île affiche ce que ses stations ont mesuré",
   await expect(valeurs.nth(1)).toContainText("148 km/h (80 nœuds)");
   await expect(valeurs.nth(2)).toContainText("931,4 hPa");
   await expect(valeurs.nth(2)).not.toContainText("incomplets");
+  await expect(
+    bloc(page).getByText(
+      "Au plus près, le vent moyen atteignait 269 km/h (145 nœuds) autour du centre, selon le NHC ; la station a mesuré une rafale de 260 km/h (140 nœuds).",
+    ),
+  ).toBeVisible();
   await expect(bloc(page).getByText(/^Source : Météo-France, données climatologiques .+ Import du \d{1,2} \S+ \d{4}\.$/)).toBeVisible();
 });
 
@@ -31,6 +36,7 @@ test("une grandeur jamais relevée est dite « non mesurée »", async ({ page }
   await page.goto(`/historique/${CHARLIE_1989}?ile=guadeloupe`);
   await expect(bloc(page).getByRole("definition").nth(0)).toHaveText("Non mesurée");
   await expect(bloc(page).getByRole("definition").nth(2)).toContainText("978,0 hPa");
+  await expect(bloc(page).getByText(/Au plus près/)).toHaveCount(0);
 });
 
 test("sans mesure, une phrase dit pourquoi", async ({ page }) => {

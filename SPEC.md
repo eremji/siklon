@@ -347,7 +347,11 @@ subi.
 - Si la station n'a pas relevé toutes les heures de la période (panne,
   relevés toutes les 3 h), le bloc donne le nombre d'heures relevées et
   prévient que la vraie valeur a pu être plus forte (ou plus basse).
-- Une phrase compare avec HURDAT2 (vent au centre et rafale mesurée).
+- Une phrase compare la rafale mesurée au vent HURDAT2 autour du centre
+  quand il était au plus près de l'île (vent interpolé entre deux points).
+  Elle est absente si l'une des deux valeurs manque. Si la rafale est la
+  plus forte, la phrase explique qu'elle ne dure que quelques secondes,
+  alors que le vent du NHC est une moyenne sur une minute.
 - Sans mesure (saison non couverte, station en panne, île non française),
   le bloc l'écrit ; aucune valeur n'est estimée.
 - Un script calcule ces extrêmes et les importe dans Postgres

@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { RADIUS_WATCH_KM } from "@/lib/constantes";
 import type { MesuresLues } from "@/lib/db/mesures";
@@ -25,9 +25,17 @@ const lues = (...mesures: MesureIle[]): MesuresLues => ({
   importeLe: new Date("2026-12-12T15:00:00Z"),
   mesures,
 });
-const afficher = (mesures: MesuresLues | null | "indisponible", options: { ile?: string; annee?: number; langue?: "fr" | "en" } = {}) => {
+const afficher = (mesures: MesuresLues | null | "indisponible", options: { ile?: string; annee?: number; langue?: "fr" | "en"; vent?: number | null } = {}) => {
   const langue = options.langue ?? "fr";
-  render(<BlocMesures langue={langue} ile={trouverIle(options.ile ?? "saint-barthelemy")!} annee={options.annee ?? 2017} mesures={mesures} />);
+  render(
+    <BlocMesures
+      langue={langue}
+      ile={trouverIle(options.ile ?? "saint-barthelemy")!}
+      annee={options.annee ?? 2017}
+      ventAuPlusPresKt={options.vent === undefined ? 155 : options.vent}
+      mesures={mesures}
+    />,
+  );
   return within(screen.getByRole("region", { name: langue === "fr" ? "Mesuré sur l'île" : "Measured on the island" }));
 };
 const valeurs = (bloc: ReturnType<typeof afficher>) => bloc.getAllByRole("definition").map((d) => d.textContent);
@@ -64,6 +72,29 @@ describe("BlocMesures", () => {
     expect(valeurs(afficher(lues(pression)))).toEqual(["Non mesurée", "Non mesuré", expect.stringContaining("917,4 hPa")]);
   });
 
+  it("compare le vent autour du centre, donné par le NHC, à la rafale mesurée", () => {
+    expect(
+      afficher(lues(rafale, vent, pression)).getByText(
+        "Au plus près, le vent moyen atteignait 287 km/h (155 nœuds) autour du centre, selon le NHC ; la station a mesuré une rafale de 182 km/h (98 nœuds).",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("explique pourquoi une rafale peut dépasser le vent du centre, seulement si c'est le cas", () => {
+    const explication = /Une rafale ne dure que quelques secondes : elle peut dépasser le vent moyen, calculé sur une minute\./;
+    expect(afficher(lues(rafale), { vent: 73 }).getByText(explication)).toBeInTheDocument();
+    cleanup();
+    expect(afficher(lues(rafale), { vent: 155 }).queryByText(explication)).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ["sans rafale mesurée", lues(vent, pression), 155],
+    ["sans vent connu au plus près", lues(rafale), null],
+    ["sans aucune mesure", lues(), 155],
+  ])("ne compare rien %s", (_, mesures, ventKt) => {
+    expect(afficher(mesures, { vent: ventKt }).queryByText(/Au plus près/)).not.toBeInTheDocument();
+  });
+
   it("cite sa source, sa licence et la date de l'import", () => {
     const bloc = afficher(lues(rafale));
     expect(
@@ -96,5 +127,10 @@ describe("BlocMesures", () => {
     expect(r).toContain("Incomplete readings (30 of 36 hours): the gust may have been stronger.");
     expect(v).toBe("Not measured");
     expect(p).toContain("917.4 hPa");
+    expect(
+      bloc.getByText(
+        "At its closest, the mean wind reached 287 km/h (155 knots) around the centre, according to the NHC; the station measured a gust of 182 km/h (98 knots).",
+      ),
+    ).toBeInTheDocument();
   });
 });

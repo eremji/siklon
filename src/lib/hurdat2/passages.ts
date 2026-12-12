@@ -125,6 +125,17 @@ export function calculerPassage(
   };
 }
 
+/** Vent (kt) quand le centre était au plus près de l'île, ou null s'il est inconnu ou hors de `rayonKm`. */
+export function ventAuPlusPres(tempete: Pick<TempeteHurdat2, "points">, ile: Ile, rayonKm: number): number | null {
+  let meilleur: { distance: number; ventKt: number | null } | null = null;
+  for (const [a, b] of segmentsDe(tempete.points)) {
+    const portion = portionDansRayon(a, b, ile, rayonKm);
+    if (!portion || (meilleur && portion.distance >= meilleur.distance)) continue;
+    meilleur = { distance: portion.distance, ventKt: ventA(a, b, portion.plusProche) };
+  }
+  return meilleur === null || meilleur.ventKt === null ? null : Math.round(meilleur.ventKt);
+}
+
 /** Périodes où le centre de la tempête était à moins de `rayonKm` de l'île, dans l'ordre. */
 export function intervallesDansRayon(
   tempete: Pick<TempeteHurdat2, "points">,
