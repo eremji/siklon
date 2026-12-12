@@ -279,6 +279,14 @@ comprendre la menace sans interpréter des chiffres trop précis.
   de chaque île suivie (US-14). Les moments sont dits par rapport à
   l'heure du serveur à la requête. Le partage et les notifications gardent
   les heures absolues.
+- En-tête d'alerte de la page de l'île (US-33, #228) : en alerte, avec un
+  passage à venir, il dit « Kyle passera au plus près cette nuit
+  (estimation Siklon, avis NHC n° 14). » (en anglais « Kyle will pass
+  closest tonight (Siklon estimate, NHC advisory 14). ») à la place du
+  délai en heures. Même calcul (`momentEnMots`), même heure du serveur à la
+  requête et même heure locale de l'île que la carte du système ; la phrase
+  disparaît quand l'heure estimée du passage est atteinte. Le partage et
+  les notifications gardent les heures absolues.
 
 ### US-28 : Centrer la carte sur une de mes îles (#201)
 En tant qu'utilisateur qui suit plusieurs îles, je veux centrer la carte

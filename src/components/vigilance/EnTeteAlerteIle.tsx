@@ -2,10 +2,11 @@ import { Lien } from "@/components/langue/Lien";
 import { vigilanceEnCours, alertesNhcEnCours } from "@/lib/ecranAccueil/alerteEnCours";
 import { type Ile, nomIle } from "@/lib/iles";
 import type { Langue } from "@/lib/langues";
+import { momentEnMots } from "@/lib/menace/enMots";
 import { formaterHeureAntilles } from "@/lib/nhc/fraicheur";
 import type { Menace } from "@/lib/nhc/menace";
 import type { SystemeActif } from "@/lib/nhc/systemes";
-import { type AlerteIle, delaiPassage } from "@/lib/partage/ile";
+import type { AlerteIle } from "@/lib/partage/ile";
 import { ALERTE } from "@/lib/textes/alerte";
 import { ILES_TEXTES } from "@/lib/textes/iles";
 import { infoNiveau } from "@/lib/vigilance/niveaux";
@@ -63,7 +64,7 @@ function niveauEnCours(alerte: AlerteIle, langue: Langue): Niveau | null {
 /**
  * #191 : titre de la page d'une île. En alerte (vigilance Météo-France jaune ou plus, veille ou
  * avertissement NHC), l'en-tête prend la couleur de la vigilance, donne le niveau, sa source, son
- * heure et le délai avant passage, et mène à la page d'alerte et à la checklist. Sinon, le titre seul.
+ * heure et le moment du plus proche passage en mots (US-33), et mène à la page d'alerte et à la checklist. Sinon, le titre seul.
  */
 export function EnTeteAlerteIle({ ile, alerte, menaces, langue }: {
   ile: Ile;
@@ -77,7 +78,13 @@ export function EnTeteAlerteIle({ ile, alerte, menaces, langue }: {
 
   const textes = ILES_TEXTES[langue].ile;
   const [prochaine] = menaces;
-  const delai = prochaine ? delaiPassage(prochaine.passage.heure, new Date(), langue) : null;
+  // Même moment en mots que la carte du système : heure du serveur, heure locale de l'île. La
+  // phrase disparaît quand l'heure estimée du passage est atteinte.
+  const maintenant = new Date();
+  const moment =
+    prochaine && maintenant.getTime() < Date.parse(prochaine.passage.heure)
+      ? momentEnMots(prochaine.passage.heure, maintenant, ile.fuseau, langue)
+      : null;
   return (
     <EnTeteIle nomIle={nom} className={niveau.couleur}>
       <p className="text-3xl font-bold">{niveau.libelle}</p>
@@ -87,8 +94,8 @@ export function EnTeteAlerteIle({ ile, alerte, menaces, langue }: {
           {niveau.origine}
         </p>
       )}
-      {prochaine && delai && (
-        <p className="text-base">{textes.passage(prochaine.systeme.nom, delai, prochaine.avis.numero)}</p>
+      {prochaine && moment && (
+        <p className="text-base">{textes.passage(prochaine.systeme.nom, moment, prochaine.avis.numero)}</p>
       )}
       {niveau.echec && <p className="text-base font-bold">{niveau.echec}</p>}
       <p className="text-sm">{niveau.source}</p>
