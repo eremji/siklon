@@ -3,7 +3,9 @@ import { describe, expect, it, vi } from "vitest";
 import type { SystemeActif } from "@/lib/nhc/systemes";
 import { emprise, pointsAMontrer } from "./emprise";
 import { HAUTEUR_SVG, LARGEUR_SVG, cadreSvg } from "./simplifiee";
-import { terresCarteSimplifiee } from "./terres";
+import { ILES } from "@/lib/iles";
+import { cadrageIle } from "./surveillance";
+import { terresAutourDesIles, terresCarteSimplifiee } from "./terres";
 
 vi.mock("server-only", () => ({}));
 
@@ -106,5 +108,24 @@ describe("terresCarteSimplifiee (US-23)", () => {
 
   it("ne dessine rien hors du cadre", () => {
     expect(terresCarteSimplifiee([systeme(-58.2, 16.8)], [], [[[10, 50], [11, 50], [11, 51]]])).toBe("");
+  });
+});
+
+describe("terresAutourDesIles (US-28)", () => {
+  const systemes = [systeme(-58.2, 16.8)];
+  const martinique = ILES.find((ile) => ile.slug === "martinique")!;
+
+  it("projette les côtes dans le cadre de chaque île, comme le dessin centré sur elle", () => {
+    const { projeter } = cadreSvg(cadrageIle(martinique, systemes, {}));
+    const { x, y } = projeter(...CENTRES.Martinique);
+    const dessin = polygones(terresAutourDesIles([martinique], systemes, {}).martinique!);
+
+    expect(dessin.some((polygone) => dans([x, y], polygone))).toBe(true);
+  });
+
+  it(`pèse moins de ${POIDS_MAX / 1000} ko par île`, () => {
+    for (const [slug, terres] of Object.entries(terresAutourDesIles(ILES, systemes, {}))) {
+      expect(new TextEncoder().encode(terres).length, slug).toBeLessThan(POIDS_MAX);
+    }
   });
 });

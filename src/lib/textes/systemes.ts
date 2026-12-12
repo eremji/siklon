@@ -1,6 +1,11 @@
 // Textes de l'accueil (carte et liste des systèmes actifs) et de la fiche d'un système (US-01, US-02).
 import { traductions } from "./traductions";
 
+// Distances de la liste (US-28) : à 10 km près, la position d'un système n'est pas plus précise.
+const entierFr = new Intl.NumberFormat("fr-FR");
+const entierEn = new Intl.NumberFormat("en-GB");
+const aDixKm = (km: number) => Math.round(km / 10) * 10;
+
 export const SYSTEMES = traductions(
   {
     accueil: {
@@ -16,6 +21,9 @@ export const SYSTEMES = traductions(
       avis: (numero: string, heure: string) => `Avis n° ${numero} du ${heure}`,
       prevision: (numero: string) => `Trajectoire et cône prévus : avis n° ${numero}`,
       sansPrevision: "Trajectoire et cône non disponibles pour le moment",
+      distances: (ville: string) => `Distance à ${ville} · estimation Siklon`,
+      distance: (km: number) => (km < 10 ? "moins de 10 km" : `${entierFr.format(aDixKm(km))} km`),
+      depuis: (ville: string) => `de ${ville}`,
     },
     source: {
       dernierAvis: (heure: string, fuseau: string) => `Source : NHC, dernier avis le ${heure} (${fuseau}).`,
@@ -34,6 +42,9 @@ export const SYSTEMES = traductions(
       echec: "La carte interactive n'a pas pu s'afficher : voici une carte simplifiée. La liste des systèmes reste à jour ci-dessous.",
       econome: "Connexion lente ou économiseur de données : voici une carte simplifiée, plus légère.",
       simplifiee: "Carte simplifiée des systèmes actifs",
+      choixIle: "Centrer la carte sur une île",
+      cercle: (ville: string, km: number) => `Cercle de ${km} km autour de ${ville}`,
+      repereIle: (ile: string, ville: string, km: number) => `${ile}, cercle de ${km} km autour de ${ville}`,
     },
     fiche: {
       titreOnglet: "Fiche d'un système actif · Siklon",
@@ -75,6 +86,9 @@ export const SYSTEMES = traductions(
       avis: (numero: string, heure: string) => `Advisory ${numero} issued ${heure}`,
       prevision: (numero: string) => `Forecast track and cone: advisory ${numero}`,
       sansPrevision: "Forecast track and cone not available yet",
+      distances: (ville: string) => `Distance to ${ville} · Siklon estimate`,
+      distance: (km: number) => (km < 10 ? "less than 10 km" : `${entierEn.format(aDixKm(km))} km`),
+      depuis: (ville: string) => `from ${ville}`,
     },
     source: {
       dernierAvis: (heure: string, fuseau: string) => `Source: NHC, latest advisory ${heure} (${fuseau}).`,
@@ -92,6 +106,9 @@ export const SYSTEMES = traductions(
       echec: "The interactive map could not be displayed, so here is a simplified map. The list of systems below is still up to date.",
       econome: "Slow connection or data saver: here is a lighter, simplified map.",
       simplifiee: "Simplified map of active systems",
+      choixIle: "Center the map on an island",
+      cercle: (ville: string, km: number) => `${km} km circle around ${ville}`,
+      repereIle: (ile: string, ville: string, km: number) => `${ile}, ${km} km circle around ${ville}`,
     },
     fiche: {
       titreOnglet: "Active system · Siklon",
