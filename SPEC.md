@@ -279,6 +279,37 @@ comprendre la menace sans interpréter des chiffres trop précis.
   de chaque île suivie (US-14). Les moments sont dits par rapport à
   l'heure du serveur à la requête. Le partage et les notifications gardent
   les heures absolues.
+- En-tête d'alerte de la page de l'île (US-33, #228) : en alerte, avec un
+  passage à venir, il dit « Kyle passera au plus près cette nuit
+  (estimation Siklon, avis NHC n° 14). » (en anglais « Kyle will pass
+  closest tonight (Siklon estimate, NHC advisory 14). ») à la place du
+  délai en heures. Même calcul (`momentEnMots`), même heure du serveur à la
+  requête et même heure locale de l'île que la carte du système ; la phrase
+  disparaît quand l'heure estimée du passage est atteinte. Le partage et
+  les notifications gardent les heures absolues.
+
+### US-28 : Centrer la carte sur une de mes îles (#201)
+En tant qu'utilisateur qui suit plusieurs îles, je veux centrer la carte
+sur l'une de mes îles avec son cercle de surveillance, afin de voir où
+passe le système par rapport à elle.
+- Au-dessus de la carte, un bouton par île suivie à partir de deux îles ;
+  celui de l'île choisie est marqué. Une seule île suivie, ou l'île
+  mémorisée d'un visiteur (`siklon-ile`), a son cercle sans bouton. Sans
+  île, la carte reste celle des systèmes (décisions du 2026-12-11).
+- L'île choisie a un cercle de `RADIUS_WATCH_KM` et son nom ; les autres
+  îles suivies, un simple repère. Choisir une île recadre la carte sur son
+  cercle, le système le plus proche d'elle et sa prévision.
+- Au départ : l'île de l'adresse (`/carte?ile=<identifiant>`, suivie ou
+  non, pour venir de sa page), sinon la plus grave des îles suivies ; à
+  gravité égale, la plus proche d'un système, puis la première de la liste.
+- Échelle de gravité commune à Météo-France et au NHC : violet, rouge,
+  avertissement d'ouragan, orange, avertissement de tempête, veille
+  d'ouragan, jaune, veille de tempête, puis sans alerte.
+- La liste des systèmes donne la distance de chacun à la ville de
+  référence de l'île choisie (position actuelle, arrondie à 10 km,
+  « estimation Siklon ») : c'est l'équivalent texte de la carte.
+- La carte de secours (US-14) montre le même cercle et les mêmes repères.
+- Hors périmètre : plusieurs cercles en même temps.
 
 ### US-17 : Connaître la saison à risque de mon île
 En tant que visiteur, je veux voir à quels mois les cyclones passent près

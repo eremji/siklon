@@ -6,7 +6,7 @@ import { MentionOfficielle } from "@/components/MentionOfficielle";
 import { langueDeLaPage } from "@/lib/langueDeLaPage";
 import { SYSTEMES } from "@/lib/textes/systemes";
 
-export default async function Home() {
+export default async function Home({ searchParams }: PageProps<"/[langue]/carte">) {
   const { accueil } = SYSTEMES[await langueDeLaPage()];
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-8">
@@ -22,7 +22,8 @@ export default async function Home() {
           {accueil.titre}
         </h2>
         <Suspense fallback={<p className="text-base text-muted">{accueil.chargement}</p>}>
-          <SystemesActifs />
+          {/* US-28 : « ?ile= » est lu sous Suspense, la coquille de la page reste prérendue. */}
+          <SystemesActifs searchParams={searchParams} />
         </Suspense>
       </section>
       <MentionOfficielle />

@@ -4,6 +4,7 @@ import type { Prevision } from "@/lib/nhc/previsions";
 import type { SystemeActif } from "@/lib/nhc/systemes";
 import { FournisseurLangue } from "@/components/langue/ContexteLangue";
 import { CarteSimplifiee } from "./CarteSimplifiee";
+import { FournisseurIleCarte } from "./ContexteIleCarte";
 
 const kyle: SystemeActif = {
   id: "al112026",
@@ -107,5 +108,50 @@ describe("CarteSimplifiee", () => {
 
     expect(screen.getByRole("img", { name: "Simplified map of active systems" })).toBeInTheDocument();
     expect(screen.getByText("Jamaica")).toBeInTheDocument();
+  });
+
+  describe("centrée sur une île (US-28)", () => {
+    const afficher = (depart: string) =>
+      render(
+        <FournisseurIleCarte slugs={["guadeloupe", "saint-martin"]} depart={depart}>
+          <CarteSimplifiee systemes={[kyle]} terres="M1 1l5 0 0 5z" terresParIle={{ "saint-martin": "M2 2l5 0 0 5z" }} />
+        </FournisseurIleCarte>,
+      ).container;
+
+    it("dessine le cercle de surveillance de l'île choisie en pointillé, entier dans le cadre", () => {
+      const cercle = afficher("saint-martin").querySelector("polygon[data-cercle]")!;
+
+      expect(cercle).toHaveAttribute("stroke-dasharray");
+      const points = cercle.getAttribute("points")!.split(" ").map((p) => p.split(",").map(Number));
+      expect(points.length).toBeGreaterThan(32);
+      for (const [x, y] of points) {
+        expect(x).toBeGreaterThanOrEqual(0);
+        expect(x).toBeLessThanOrEqual(400);
+        expect(y).toBeGreaterThanOrEqual(0);
+        expect(y).toBeLessThanOrEqual(300);
+      }
+    });
+
+    it("met l'île choisie en surbrillance, nommée, et donne un simple repère aux autres îles suivies", () => {
+      const carte = afficher("saint-martin");
+
+      expect(carte.querySelectorAll('[data-repere="choisie"]')).toHaveLength(1);
+      expect(carte.querySelectorAll('[data-repere="suivie"]')).toHaveLength(1);
+      expect(screen.getByText("Saint-Martin")).toBeInTheDocument();
+    });
+
+    it("dessine les côtes calculées pour le cadre de l'île choisie", () => {
+      expect(afficher("saint-martin").querySelector("path[data-terres]")).toHaveAttribute("d", "M2 2l5 0 0 5z");
+    });
+
+    it("ne dessine pas les côtes d'un autre cadre quand celles de l'île manquent", () => {
+      expect(afficher("guadeloupe").querySelector("path[data-terres]")).toBeNull();
+    });
+
+    it("ne dessine ni cercle ni repère sans île", () => {
+      const { container } = render(<CarteSimplifiee systemes={[kyle]} />);
+
+      expect(container.querySelector("[data-cercle], [data-repere]")).toBeNull();
+    });
   });
 });

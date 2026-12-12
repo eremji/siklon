@@ -1,10 +1,16 @@
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import userEvent from "@testing-library/user-event";
 import { emprise } from "@/lib/carte/emprise";
+import { cadrageIle, cercleSurveillance } from "@/lib/carte/surveillance";
+import { RADIUS_WATCH_KM } from "@/lib/constantes";
+import { trouverIle } from "@/lib/iles";
 import type { styleCarte } from "@/lib/carte/style";
 import type { Prevision } from "@/lib/nhc/previsions";
 import type { SystemeActif } from "@/lib/nhc/systemes";
 import { CarteSystemes } from "./CarteSystemes";
+import { FournisseurIleCarte } from "./ContexteIleCarte";
+import { SelecteurIle } from "./SelecteurIle";
 import { FournisseurLangue } from "@/components/langue/ContexteLangue";
 
 // jsdom n'a pas WebGL : MapLibre est remplacé par un double qui enregistre les appels.
@@ -17,6 +23,8 @@ const espion = vi.hoisted(() => ({
   surChargement: [] as (() => void)[],
   surDonnees: [] as ((e: Record<string, unknown>) => void)[],
   peintures: [] as [string, string, unknown][],
+  donnees: [] as [string, { features: { geometry: { coordinates: unknown } }[] }][],
+  cadrages: [] as unknown[],
 }));
 
 vi.mock("maplibre-gl", () => {
@@ -32,6 +40,12 @@ vi.mock("maplibre-gl", () => {
     }
     setPaintProperty(couche: string, propriete: string, valeur: unknown) {
       espion.peintures.push([couche, propriete, valeur]);
+    }
+    getSource(id: string) {
+      return { setData: (donnees: (typeof espion.donnees)[number][1]) => espion.donnees.push([id, donnees]) };
+    }
+    fitBounds(bounds: unknown) {
+      espion.cadrages.push(bounds);
     }
     on(evenement: string, rappel: (e: Record<string, unknown>) => void) {
       if (evenement === "sourcedata") espion.surDonnees.push(rappel);
@@ -55,6 +69,11 @@ vi.mock("maplibre-gl", () => {
     addTo(carte: Map) {
       carte.container.appendChild(this.element);
       espion.marqueurs.push(this);
+      return this;
+    }
+    remove() {
+      this.element.remove();
+      espion.marqueurs = espion.marqueurs.filter((marqueur) => marqueur !== this);
       return this;
     }
   }
@@ -99,6 +118,9 @@ describe("CarteSystemes", () => {
     espion.surChargement = [];
     espion.surDonnees = [];
     espion.peintures = [];
+    espion.donnees = [];
+    espion.cadrages = [];
+    window.history.replaceState(null, "", "/");
     document.documentElement.style.removeProperty("--map-land");
     document.documentElement.style.removeProperty("--map-sea");
   });
@@ -303,5 +325,79 @@ describe("CarteSystemes", () => {
       "The interactive map could not be displayed, so here is a simplified map. The list of systems below is still up to date.",
     );
     expect(screen.getByRole("img", { name: "Simplified map of active systems" })).toBeInTheDocument();
+  });
+
+  describe("centrée sur une île (US-28)", () => {
+    const saintMartin = trouverIle("saint-martin")!;
+    const guadeloupe = trouverIle("guadeloupe")!;
+    const slugs = ["guadeloupe", "saint-martin"];
+    const marqueur = (nom: RegExp) =>
+      espion.marqueurs.find(({ element }) => nom.test(element.getAttribute("aria-label") ?? ""));
+
+    function afficher() {
+      return render(
+        <FournisseurIleCarte slugs={slugs} depart="saint-martin">
+          <SelecteurIle />
+          <CarteSystemes systemes={systemes} />
+        </FournisseurIleCarte>,
+      );
+    }
+
+    it("s'ouvre sur le cercle de l'île de départ", async () => {
+      afficher();
+
+      await waitFor(() => expect(espion.options).toHaveLength(1));
+      const { style, bounds } = espion.options[0] as { style: ReturnType<typeof styleCarte>; bounds: unknown };
+      expect(bounds).toEqual(cadrageIle(saintMartin, systemes, {}));
+      expect(style.sources.surveillance.data.features[0]?.geometry.coordinates).toEqual(
+        cercleSurveillance(saintMartin.pointReference, RADIUS_WATCH_KM),
+      );
+    });
+
+    it("nomme l'île choisie et donne un simple repère aux autres îles suivies", async () => {
+      afficher();
+
+      await waitFor(() => expect(espion.marqueurs).toHaveLength(4));
+      const choisie = marqueur(/^Saint-Martin, cercle de 300 km autour de Marigot$/)!;
+      expect(choisie.lngLat).toEqual([-63.08, 18.07]);
+      expect(choisie.element).toHaveTextContent("Saint-Martin");
+      const autre = marqueur(/^Guadeloupe$/)!;
+      expect(autre.lngLat).toEqual([-61.53, 16.24]);
+      expect(autre.element).toBeEmptyDOMElement();
+    });
+
+    it("déplace le cercle et recadre la carte sur l'île touchée, sans recréer la carte", async () => {
+      afficher();
+      await waitFor(() => expect(espion.surChargement).toHaveLength(1));
+      act(() => espion.surChargement[0]());
+      // La carte s'ouvre déjà sur l'île de départ : rien à recadrer.
+      expect(espion.cadrages).toEqual([]);
+      const retraits = espion.retraits;
+
+      await userEvent.click(screen.getByRole("button", { name: "Guadeloupe" }));
+
+      expect(espion.cadrages).toEqual([cadrageIle(guadeloupe, systemes, {})]);
+      const [source, donnees] = espion.donnees.at(-1)!;
+      expect(source).toBe("surveillance");
+      expect(donnees.features[0].geometry.coordinates).toEqual(
+        cercleSurveillance(guadeloupe.pointReference, RADIUS_WATCH_KM),
+      );
+      expect(marqueur(/^Guadeloupe, cercle/)?.element).toHaveTextContent("Guadeloupe");
+      expect(marqueur(/^Saint-Martin$/)).toBeDefined();
+      expect(espion.marqueurs).toHaveLength(4);
+      expect(espion.options).toHaveLength(1);
+      expect(espion.retraits).toBe(retraits);
+    });
+
+    it("recadre à la fin du chargement si l'île a changé entre-temps", async () => {
+      afficher();
+      await waitFor(() => expect(espion.surChargement).toHaveLength(1));
+      await userEvent.click(screen.getByRole("button", { name: "Guadeloupe" }));
+      expect(espion.cadrages).toEqual([]);
+
+      act(() => espion.surChargement[0]());
+
+      expect(espion.cadrages).toEqual([cadrageIle(guadeloupe, systemes, {})]);
+    });
   });
 });

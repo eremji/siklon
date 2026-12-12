@@ -20,12 +20,13 @@ export const ILES_TEXTES = traductions(
       alerte: "Alerte en cours",
       checklist: "Checklist de préparation",
       historique: "Historique des cyclones",
+      carte: "Voir sur la carte",
       menaces: "Systèmes qui menacent l'île",
       chargementPrevisions: "Chargement des prévisions du NHC…",
       voirPage: (ile: string) => `Voir la page de ${ile}`,
       voirAlerte: "Voir l'alerte et les consignes",
-      passage: (systeme: string, delai: string, numero: string) =>
-        `Passage estimé de ${systeme} ${delai} (estimation Siklon, avis NHC n° ${numero}).`,
+      passage: (systeme: string, moment: string, numero: string) =>
+        `${systeme} passera au plus près ${moment} (estimation Siklon, avis NHC n° ${numero}).`,
     },
     menace: {
       rayon: (km: number, ville: string, jours: number) =>
@@ -69,12 +70,13 @@ export const ILES_TEXTES = traductions(
       alerte: "Current alert",
       checklist: "Preparedness checklist",
       historique: "Hurricane history",
+      carte: "See on the map",
       menaces: "Systems threatening the island",
       chargementPrevisions: "Loading NHC forecasts…",
       voirPage: (ile: string) => `Open the ${ile} page`,
       voirAlerte: "See the alert and what to do",
-      passage: (systeme: string, delai: string, numero: string) =>
-        `${systeme} estimated to pass ${delai} (Siklon estimate, NHC advisory ${numero}).`,
+      passage: (systeme: string, moment: string, numero: string) =>
+        `${systeme} will pass closest ${moment} (Siklon estimate, NHC advisory ${numero}).`,
     },
     menace: {
       rayon: (km: number, ville: string, jours: number) =>
