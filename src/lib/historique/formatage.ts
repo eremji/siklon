@@ -61,7 +61,7 @@ export function libelleCategorie(categorie: Categorie | null, langue: Langue): s
 export function formaterVent(ventKt: number | null, langue: Langue): string {
   const fr = langue === "fr";
   if (ventKt === null) return fr ? "vent inconnu" : "unknown wind";
-  return `${Math.round(ventKt * KM_H_PAR_NOEUD)} km/h (${ventKt} ${fr ? "nœuds" : "knots"})`;
+  return `${Math.round(ventKt * KM_H_PAR_NOEUD)} km/h (${Math.round(ventKt)} ${fr ? "nœuds" : "knots"})`;
 }
 
 const ENTIER_ANGLAIS = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 0 });

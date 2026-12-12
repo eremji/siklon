@@ -60,7 +60,7 @@ Application web de suivi des cyclones tropicaux pour les Antilles.
 
 ## Vérification locale
 - Tests e2e : base Postgres locale jetable `siklon_e2e` (Postgres 17 Homebrew,
-  migrations + fixture HURDAT2 importée), jamais la base de `.env.local` :
+  migrations + fixtures HURDAT2 et `e2e/fixtures/mesures` importées), jamais la base de `.env.local` :
   `DATABASE_URL=postgresql://localhost:5432/siklon_e2e npm run test:e2e`.
   Après une nouvelle migration, l'appliquer aussi à `siklon_e2e`
   (`/opt/homebrew/opt/postgresql@17/bin/psql -h localhost siklon_e2e -f <fichier>`).

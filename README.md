@@ -26,6 +26,7 @@ story par user story.
 - [National Hurricane Center](https://www.nhc.noaa.gov/) (NOAA) : systèmes
   actifs (`CurrentStorms.json`), avis et prévisions de trajectoire.
 - [HURDAT2](https://www.nhc.noaa.gov/data/#hurdat) : historique des cyclones
+- [Données horaires de Météo-France](https://www.data.gouv.fr/datasets/donnees-climatologiques-de-base-horaires) : vent et pression mesurés sur les îles françaises
   de l'Atlantique depuis 1851.
 - [Météo-France](https://portail-api.meteofrance.fr/) : vigilance cyclonique
   de la Guadeloupe, de la Martinique, de Saint-Martin et de Saint-Barthélemy.
