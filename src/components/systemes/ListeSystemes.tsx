@@ -1,3 +1,4 @@
+import { DistanceSysteme, TitreDistances } from "@/components/carte/Distances";
 import { Lien } from "@/components/langue/Lien";
 import { LienNhc } from "@/components/LienNhc";
 import type { EtatFlux } from "@/lib/nhc/client";
@@ -54,18 +55,22 @@ export function ListeSystemes({
       {systemes.length === 0 && rejetes === 0 && (
         <p className="rounded-2xl bg-surface p-4 text-base font-bold">{liste.aucun}</p>
       )}
+      {systemes.length > 0 && <TitreDistances />}
       {systemes.length > 0 && (
         <ul aria-label={liste.nom} className="flex flex-col gap-2">
           {systemes.map((systeme) => (
             <li key={systeme.id} className="flex min-h-11 items-start gap-3 rounded-2xl bg-surface p-3">
               <Pastille systeme={systeme} />
-              <div className="flex flex-col">
-                <Lien
-                  href={`/systemes/${systeme.id}`}
-                  className="flex min-h-11 items-center text-lg font-bold text-accent underline underline-offset-4"
-                >
-                  {systeme.nom}
-                </Lien>
+              <div className="flex min-w-0 flex-1 flex-col">
+                <div className="flex items-center justify-between gap-3">
+                  <Lien
+                    href={`/systemes/${systeme.id}`}
+                    className="flex min-h-11 items-center text-lg font-bold text-accent underline underline-offset-4"
+                  >
+                    {systeme.nom}
+                  </Lien>
+                  <DistanceSysteme latitude={systeme.latitude} longitude={systeme.longitude} />
+                </div>
                 <span className="text-base text-muted">{descriptionSysteme(systeme, langue)}</span>
                 <span className="text-sm text-muted">
                   {liste.avis(systeme.avis.numero, formaterHeureAntilles(systeme.avis.emisLe, langue))}

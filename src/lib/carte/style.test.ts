@@ -9,6 +9,7 @@ const couleurs = {
   cone: "#B91C1C",
   trajectoire: "#10292E",
   halo: "#FFFFFF",
+  surveillance: "#4F5559",
 };
 
 const prevision: Prevision = {
@@ -36,6 +37,30 @@ function peinture(style: ReturnType<typeof styleCarte>) {
 }
 
 describe("styleCarte", () => {
+  it("trace en pointillé le cercle de surveillance de l'île choisie (US-28)", () => {
+    const cercle: [number, number][] = [
+      [-61.5, 16.2],
+      [-61.6, 16.3],
+      [-61.5, 16.2],
+    ];
+    const style = styleCarte(couleurs, [], false, cercle);
+
+    expect(style.sources.surveillance.data.features).toEqual([
+      { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: cercle } },
+    ]);
+    // Liseré clair dessous : le cercle passe aussi sur les grandes îles.
+    expect(peinture(style)["surveillance-halo"]).toEqual({ "line-color": "#FFFFFF", "line-width": 4 });
+    expect(peinture(style).surveillance).toEqual({
+      "line-color": "#4F5559",
+      "line-width": 2,
+      "line-dasharray": [2, 1.5],
+    });
+  });
+
+  it("garde une source de surveillance vide sans île choisie", () => {
+    expect(styleCarte(couleurs).sources.surveillance.data.features).toEqual([]);
+  });
+
   it("lit ses couleurs dans les jetons de DESIGN.md", () => {
     expect(JETONS_CARTE).toEqual({
       mer: "--map-sea",
@@ -44,6 +69,7 @@ describe("styleCarte", () => {
       cone: "--danger",
       trajectoire: "--text",
       halo: "--surface",
+      surveillance: "--text-2",
     });
   });
 

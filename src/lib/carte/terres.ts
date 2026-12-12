@@ -3,8 +3,10 @@
 import "server-only";
 import { type Anneau, cotesDansCadre } from "@/lib/historique/cotes";
 import type { Prevision } from "@/lib/nhc/previsions";
-import { emprise, pointsAMontrer } from "./emprise";
+import type { Ile } from "@/lib/iles";
+import { type Emprise, emprise, pointsAMontrer } from "./emprise";
 import { cadreSvg, cadreVisible } from "./simplifiee";
+import { type SystemePlace, cadrageIle } from "./surveillance";
 
 // Écart minimal entre deux points gardés, en unités SVG (environ un pixel et demi sur un téléphone).
 const ECART_MIN = 1.5;
@@ -34,7 +36,19 @@ export function terresCarteSimplifiee(
   previsions: Prevision[],
   anneaux?: readonly Anneau[],
 ): string {
-  const empriseCarte = emprise(pointsAMontrer(systemes, previsions));
+  return terresDansCadre(emprise(pointsAMontrer(systemes, previsions)), anneaux);
+}
+
+/** US-28 : mêmes terres, pour la carte de secours centrée sur chacune des îles, par identifiant d'île. */
+export function terresAutourDesIles(
+  iles: readonly Ile[],
+  systemes: SystemePlace[],
+  previsions: Record<string, Prevision>,
+): Record<string, string> {
+  return Object.fromEntries(iles.map((ile) => [ile.slug, terresDansCadre(cadrageIle(ile, systemes, previsions))]));
+}
+
+function terresDansCadre(empriseCarte: Emprise, anneaux?: readonly Anneau[]): string {
   const { projeter } = cadreSvg(empriseCarte);
   return cotesDansCadre(cadreVisible(empriseCarte), anneaux)
     .map((anneau) => tracer(anneau.map(([longitude, latitude]) => projeter(longitude, latitude))))

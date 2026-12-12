@@ -92,6 +92,12 @@ async function ContenuIle({ params }: Pick<Props, "params">) {
         >
           {textes.historique}
         </Lien>
+        <Lien
+          href={`/carte?ile=${ile.slug}`}
+          className="flex min-h-11 items-center text-base text-accent underline underline-offset-4"
+        >
+          {textes.carte}
+        </Lien>
       </nav>
       <section aria-labelledby="titre-menaces" className="flex flex-col gap-3">
         <h2 id="titre-menaces" className="text-xl font-bold">

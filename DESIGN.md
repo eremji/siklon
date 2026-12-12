@@ -212,7 +212,13 @@ seuls ; jamais d'emoji drapeau.
   ou Protomaps (dépendance à valider avant ajout).
 - Cône et trajectoire tracés à partir des fichiers officiels du NHC.
 - Zone de surveillance (`RADIUS_WATCH_KM`) en cercle pointillé autour de
-  l'île suivie.
+  l'île choisie (US-28) : trait `--text-2` sur halo `--surface`. Île
+  choisie : anneau épais `--accent` et son nom ; autres îles suivies :
+  petit anneau `--accent`. Une phrase sous les boutons dit ce qu'est le
+  cercle.
+- Boutons des îles, au-dessus de la carte : rangée qui défile, pastilles de
+  44 px ; île choisie en `--text` sur `--bg` inversés, les autres au
+  contour `--text-2`.
 - Carte simplifiée en SVG en secours quand la connexion est trop faible
   (US-14) : MapLibre en échec, pas prête après `DELAI_CARTE_INTERACTIVE_S`,
   ou économiseur de données et 2G signalés par le téléphone (MapLibre n'est

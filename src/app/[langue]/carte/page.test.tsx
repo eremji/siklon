@@ -15,34 +15,36 @@ vi.mock("@/components/accueil/ResumesIlesSuivies", () => ({
   ResumesIlesSuivies: () => <section aria-label="Guadeloupe">Vigilance et délai simulés</section>,
 }));
 
+const proprietes = { params: Promise.resolve({ langue: "fr" }), searchParams: Promise.resolve({}) };
+
 describe("Accueil", () => {
   it("affiche le nom de l'application, en logo (US-07c)", async () => {
-    render(await Home());
+    render(await Home(proprietes));
     const titre = screen.getByRole("heading", { level: 1, name: "Siklon" });
     expect(within(titre).getByRole("img", { name: "Siklon" })).toBeInTheDocument();
   });
 
   it("présente les systèmes actifs de l'Atlantique", async () => {
-    render(await Home());
+    render(await Home(proprietes));
     expect(
       screen.getByRole("region", { name: "Systèmes actifs dans l'Atlantique" }),
     ).toHaveTextContent("Systèmes simulés");
   });
 
   it("affiche l'essentiel des îles suivies avant les systèmes actifs et leur carte (US-14)", async () => {
-    render(await Home());
+    render(await Home(proprietes));
     const resume = screen.getByRole("region", { name: "Guadeloupe" });
     const systemes = screen.getByRole("region", { name: "Systèmes actifs dans l'Atlantique" });
     expect(resume.compareDocumentPosition(systemes) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("ne double pas l'entrée « Mon île » de la barre de navigation", async () => {
-    render(await Home());
+    render(await Home(proprietes));
     expect(screen.queryByRole("link", { name: /Mon île/ })).not.toBeInTheDocument();
   });
 
   it("rappelle de suivre les consignes officielles", async () => {
-    render(await Home());
+    render(await Home(proprietes));
     expect(
       screen.getByText("Siklon ne remplace pas les consignes officielles. Suivez les autorités locales."),
     ).toBeInTheDocument();
@@ -50,7 +52,7 @@ describe("Accueil", () => {
 
   it("en anglais, présente les systèmes actifs en anglais (US-10)", async () => {
     racine.langue = "en";
-    render(<FournisseurLangue langue="en">{await Home()}</FournisseurLangue>);
+    render(<FournisseurLangue langue="en">{await Home(proprietes)}</FournisseurLangue>);
     racine.langue = "fr";
     expect(screen.getByRole("region", { name: "Active systems in the Atlantic" })).toBeInTheDocument();
     expect(screen.getByText("Siklon does not replace official instructions. Follow local authorities.")).toBeInTheDocument();
