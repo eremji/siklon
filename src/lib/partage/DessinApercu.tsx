@@ -7,8 +7,9 @@ import { COULEURS_APERCU as C } from "./couleurs";
 
 export const TAILLE_APERCU = { width: 1200, height: 630 } as const;
 
-/** Police de DESIGN.md ; ses fichiers sont fournis à next/og par polices.ts. */
-export const POLICE_APERCU = "Atkinson Hyperlegible";
+/** Polices G de DESIGN.md (titres, puis texte) ; leurs fichiers sont fournis à next/og par polices.ts. */
+export const POLICE_TITRE = "Bricolage Grotesque";
+export const POLICE_TEXTE = "Atkinson Hyperlegible Next";
 
 /**
  * next/og sert ses images « immutable » pour un an : un aperçu doit au contraire suivre le dernier
@@ -56,13 +57,24 @@ export function DessinApercu({ apercu }: { apercu: Apercu }) {
         padding: "40px 60px 32px",
         background: C.fond,
         color: C.texte,
-        fontFamily: POLICE_APERCU,
+        fontFamily: POLICE_TEXTE,
       }}
     >
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
           <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 32 }}>
-            <div style={{ display: "flex", fontSize: 76, fontWeight: 700, lineHeight: 1 }}>{titre}</div>
+            <div
+              style={{
+                display: "flex",
+                fontFamily: POLICE_TITRE,
+                fontSize: 76,
+                fontWeight: 800,
+                letterSpacing: "-0.03em",
+                lineHeight: 1,
+              }}
+            >
+              {titre}
+            </div>
             <Logo hauteur={48} />
           </div>
           {/* Heure de la situation : un aperçu revu plus tard ne doit pas passer pour actuel. */}

@@ -38,9 +38,12 @@ describe("DessinApercu (US-21)", () => {
     }
   });
 
-  it("écrit tout le dessin en Atkinson Hyperlegible, la police de DESIGN.md", () => {
+  it("écrit le texte en Atkinson Hyperlegible Next et le titre en Bricolage Grotesque 800 (polices G)", () => {
     const { container } = render(<DessinApercu apercu={APERCU} />);
-    expect((container.firstElementChild as HTMLElement).style.fontFamily).toBe("Atkinson Hyperlegible");
+    expect((container.firstElementChild as HTMLElement).style.fontFamily).toBe("Atkinson Hyperlegible Next");
+    const titre = screen.getByText("Guadeloupe");
+    expect(titre.style.fontFamily).toBe("Bricolage Grotesque");
+    expect(titre.style.fontWeight).toBe("800");
   });
 
   it("met le niveau sur la couleur de la vigilance pour une alerte réelle", () => {
