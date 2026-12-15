@@ -49,5 +49,11 @@ export const PHENOMENES_VIGILANCE = { 1: "vent", 2: "pluie-orages", 9: "vagues-s
 /** Âge maximal du journal des lectures (#164) ; au-delà, la vérification planifiée est tenue pour arrêtée. */
 export const RETARD_MAX_JOURNAL_MIN = 30;
 
+/**
+ * Délai de déclaration d'un sinistre à l'assureur après la publication d'un arrêté de catastrophe naturelle au
+ * Journal officiel (US-20), fixé par service-public.gouv.fr, fiche F3076 (vérifiée le 10 avril 2026).
+ */
+export const DELAI_DECLARATION_CATNAT_JOURS = 30;
+
 /** Délai laissé à la carte interactive pour se charger ; au-delà, la carte simplifiée la remplace (US-14). */
 export const DELAI_CARTE_INTERACTIVE_S = 8;

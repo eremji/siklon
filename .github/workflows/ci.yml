@@ -142,6 +142,8 @@ jobs:
         run: npm run import:hurdat2 -- e2e/fixtures/hurdat2-1851-2005-010126.txt
       - name: Import de la fixture des mesures Météo-France
         run: npm run import:mesures -- e2e/fixtures/mesures
+      - name: Import de la fixture des arrêtés de catastrophe naturelle
+        run: npm run import:catnat -- e2e/fixtures/catnat/catnat_gaspar_2006-01-15.csv
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - run: npm run test:e2e -- --shard=${{ matrix.partie }}/2

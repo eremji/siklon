@@ -5,14 +5,17 @@ import { Lien } from "@/components/langue/Lien";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { MentionOfficielle } from "@/components/MentionOfficielle";
+import { BlocCatnat } from "@/components/historique/BlocCatnat";
 import { BlocMesures } from "@/components/historique/BlocMesures";
 import { CarteTrajectoire } from "@/components/historique/CarteTrajectoire";
 import { SourceHurdat2 } from "@/components/historique/SourceHurdat2";
 import { TableauTrajectoire } from "@/components/historique/TableauTrajectoire";
 import { SourceSaison } from "@/components/saisons/SourceSaison";
+import { type PeriodeLocale, periodeLocale } from "@/lib/catnat/rapprochement";
+import { ileCatnat } from "@/lib/catnat/referentiel";
 import { RADIUS_WATCH_KM } from "@/lib/constantes";
 import type { DernierImport, TempeteHistorique } from "@/lib/db/historique";
-import { chargerDernierImport, chargerMesures, chargerTempete } from "@/lib/historique/chargement";
+import { chargerArretes, chargerDernierImport, chargerMesures, chargerTempete } from "@/lib/historique/chargement";
 import {
   formaterDate,
   formaterDateHeureUtc,
@@ -21,7 +24,7 @@ import {
   libelleCategorie,
   nomTempete,
 } from "@/lib/historique/formatage";
-import { calculerPassage, categorieVent, ventAuPlusPres } from "@/lib/hurdat2/passages";
+import { calculerPassage, categorieVent, intervallesDansRayon, ventAuPlusPres } from "@/lib/hurdat2/passages";
 import { nomIle, nomVille, trouverIle } from "@/lib/iles";
 import { langueDeLaPage } from "@/lib/langueDeLaPage";
 import { STATIONS_MESURES } from "@/lib/mesures/stations";
@@ -104,6 +107,18 @@ async function Fiche({ params, searchParams }: PageProps<"/[langue]/historique/[
   const vents = tempete.points.flatMap((p) => (p.ventKt === null ? [] : [p.ventKt]));
   const ventMax = vents.length > 0 ? Math.max(...vents) : null;
   const passage = ile ? calculerPassage(tempete, ile) : null;
+  // Arrêtés de catastrophe naturelle (US-20) : jours où le centre était à moins de RADIUS_WATCH_KM de l'île.
+  let periodeCatnat: PeriodeLocale | null = null;
+  let arretes: Awaited<ReturnType<typeof chargerArretes>> | "indisponible" = null;
+  if (ile && ileCatnat(ile)) {
+    periodeCatnat = periodeLocale(intervallesDansRayon(tempete, ile, RADIUS_WATCH_KM), ile.fuseau);
+    if (periodeCatnat) {
+      arretes = await chargerArretes(ile.slug, periodeCatnat).catch((erreur: unknown) => {
+        console.error("Arrêtés indisponibles :", erreur instanceof Error ? erreur.message : "erreur inconnue");
+        return "indisponible" as const;
+      });
+    }
+  }
 
   return (
     <>
@@ -157,6 +172,7 @@ async function Fiche({ params, searchParams }: PageProps<"/[langue]/historique/[
           mesures={await lectureMesures}
         />
       )}
+      {ile && <BlocCatnat langue={langue} ile={ile} periode={periodeCatnat} arretes={arretes} />}
       <CarteTrajectoire langue={langue} titre={titre} points={tempete.points} ile={ile} />
       <details className="flex flex-col gap-2">
         <summary className="flex min-h-11 cursor-pointer items-center text-base font-bold text-accent">
