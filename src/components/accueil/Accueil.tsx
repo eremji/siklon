@@ -27,7 +27,8 @@ export type EtatGestes = Pick<NonNullable<CompteChecklist>, "coches" | "masques"
  * US-26 (#199) : en vigilance rouge ou violette, l'île la plus grave passe en tête en écran d'action,
  * avec ses premiers gestes ; viennent ensuite les autres îles, puis les systèmes.
  * US-24, livraison 2 (décisions du 2026-12-15) : sous chaque île, le passage en mots de son système
- * le plus proche (US-25), puis ses deux derniers changements d'alerte (US-29). Sans système actif,
+ * le plus proche (US-25), puis ses deux derniers changements d'alerte (US-29) ; après les îles, un
+ * seul lien « Tout le fil » vers l'onglet Alertes (US-29, livraison 2). Sans système actif,
  * « Rien à signaler » vient une seule fois, après les îles.
  */
 export function Accueil({ iles, compte, gestes, flux, positions, changements, maintenant, langue }: {
@@ -50,6 +51,8 @@ export function Accueil({ iles, compte, gestes, flux, positions, changements, ma
   const enTete = action && iles[action.rang];
   // L'île en action d'abord (US-26), puis les autres dans l'ordre de la liste.
   const ordre = enTete ? [enTete, ...iles.filter((entree) => entree !== enTete)] : iles;
+  // US-29, livraison 2 : un seul lien vers l'onglet Alertes, après la dernière île, s'il y a un fil.
+  const filAffiche = iles.some(({ ile }) => changements?.some((changement) => changement.ile === ile.slug));
   return (
     <>
       {ordre.map(({ ile, alerte }) => {
@@ -75,6 +78,11 @@ export function Accueil({ iles, compte, gestes, flux, positions, changements, ma
           </Fragment>
         );
       })}
+      {filAffiche && (
+        <Lien href="/alertes" className="flex min-h-11 items-center self-start text-base font-bold text-accent underline underline-offset-4">
+          {FIL[langue].toutLeFil}
+        </Lien>
+      )}
       {!premiere && (
         <section aria-labelledby="titre-choix" className="flex flex-col gap-3 rounded-3xl bg-surface p-6">
           <h2 id="titre-choix" className="text-2xl font-bold">

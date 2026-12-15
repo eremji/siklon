@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { ChronologieDuSysteme } from "@/components/systemes/ChronologieDuSysteme";
 import { FicheSystemeActif } from "@/components/systemes/FicheSystemeActif";
 import { langueDeLaPage } from "@/lib/langueDeLaPage";
+import { estIdSysteme } from "@/lib/nhc/identifiant";
 import { fluxNhc } from "@/lib/nhc/lecture";
 import { COOKIE_FIXTURE, fixtureDemandee } from "@/lib/nhc/source";
 import { MentionOfficielle } from "@/components/MentionOfficielle";
@@ -16,9 +17,6 @@ import { SYSTEMES } from "@/lib/textes/systemes";
 export async function generateMetadata(): Promise<Metadata> {
   return { title: SYSTEMES[await langueDeLaPage()].fiche.titreOnglet };
 }
-
-// Identifiant NHC d'un système de l'Atlantique, par exemple « al112026 ».
-const ID_SYSTEME = /^al\d{6}$/;
 
 export default async function Page({ params }: PageProps<"/[langue]/systemes/[id]">) {
   const { fiche } = SYSTEMES[await langueDeLaPage()];
@@ -38,7 +36,7 @@ export default async function Page({ params }: PageProps<"/[langue]/systemes/[id
 // Lit le flux NHC à chaque requête, à travers le cache partagé, jamais pendant le build.
 async function Fiche({ params }: Pick<PageProps<"/[langue]/systemes/[id]">, "params">) {
   const { id } = await params;
-  if (!ID_SYSTEME.test(id)) notFound();
+  if (!estIdSysteme(id)) notFound();
   await connection();
   const fixture = fixtureDemandee(process.env, (await cookies()).get(COOKIE_FIXTURE)?.value);
   const flux = await fluxNhc(fixture);
