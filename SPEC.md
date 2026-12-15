@@ -189,7 +189,9 @@ quand j'en ai besoin.
 - Si la carte interactive ne se charge pas, une carte simplifiée s'affiche
   à la place (voir DESIGN.md).
 - Les informations essentielles (niveau de vigilance, passage au plus
-  près dit en mots, voir US-25) s'affichent avant la carte.
+  près dit en mots, voir US-25) s'affichent avant la carte : sur l'accueil
+  `/`, rendu par le serveur (US-24) ; `/carte` commence par la liste des
+  systèmes (décision du 2026-12-15).
 
 ### US-15 : Utiliser l'app quelles que soient mes capacités
 En tant que visiteur malvoyant, daltonien ou utilisant un lecteur d'écran,
@@ -251,6 +253,12 @@ une seconde si je dois agir.
   violet et sous avertissement NHC).
 - Livraison 2 : sous le bloc, le système le plus proche (`MenaceIle`) et
   les deux derniers changements d'alerte de l'île (US-09) (décision D).
+  Décisions du 2026-12-15 : un groupe par île (bloc ou écran d'action,
+  passage en mots de son système le plus proche, ses deux derniers
+  changements), sans section commune aux îles ; sans système actif, les
+  changements restent sous leur île et « Rien à signaler » vient une seule
+  fois, après les îles. Le résumé des îles suivies quitte `/carte` :
+  l'accueil le montre déjà.
 
 ### US-25 : Savoir en mots quand le cyclone passera au plus près (#198)
 En tant qu'habitant d'une île menacée, je veux lire en mots quand le
@@ -275,8 +283,7 @@ comprendre la menace sans interpréter des chiffres trop précis.
   le dit ; le lien vers la carte reste dessous (décisions du 2026-12-11).
 - Page de l'île (livraison 2) : chaque système menaçant garde sa carte
   (pastille, nom, catégorie), dont la chronologie remplace l'affichage de
-  l'US-03 (délai en heures et phrase de passage) ; de même dans le résumé
-  de chaque île suivie (US-14). Les moments sont dits par rapport à
+  l'US-03 (délai en heures et phrase de passage). Les moments sont dits par rapport à
   l'heure du serveur à la requête. Le partage et les notifications gardent
   les heures absolues.
 - En-tête d'alerte de la page de l'île (US-33, #228) : en alerte, avec un

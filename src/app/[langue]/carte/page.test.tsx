@@ -11,9 +11,6 @@ import Home from "./page";
 vi.mock("@/components/systemes/SystemesActifs", () => ({
   SystemesActifs: () => <p>Systèmes simulés</p>,
 }));
-vi.mock("@/components/accueil/ResumesIlesSuivies", () => ({
-  ResumesIlesSuivies: () => <section aria-label="Guadeloupe">Vigilance et délai simulés</section>,
-}));
 
 const proprietes = { params: Promise.resolve({ langue: "fr" }), searchParams: Promise.resolve({}) };
 
@@ -31,11 +28,10 @@ describe("Accueil", () => {
     ).toHaveTextContent("Systèmes simulés");
   });
 
-  it("affiche l'essentiel des îles suivies avant les systèmes actifs et leur carte (US-14)", async () => {
+  it("ne répète pas l'essentiel des îles suivies : il est sur l'accueil (US-24, décision du 2026-12-15)", async () => {
     render(await Home(proprietes));
-    const resume = screen.getByRole("region", { name: "Guadeloupe" });
-    const systemes = screen.getByRole("region", { name: "Systèmes actifs dans l'Atlantique" });
-    expect(resume.compareDocumentPosition(systemes) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getAllByRole("region").map((region) => region.getAttribute("aria-label") ?? region.id)).not.toContain("Guadeloupe");
+    expect(screen.queryByText(/Vigilance/)).toBeNull();
   });
 
   it("ne double pas l'entrée « Mon île » de la barre de navigation", async () => {

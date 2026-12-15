@@ -1,9 +1,10 @@
+import { Fragment } from "react";
 import type { CompteChecklist } from "@/components/checklist/Checklist";
 import { ListeChangements } from "@/components/fil/ListeChangements";
 import { Lien } from "@/components/langue/Lien";
 import { ileEnAction } from "@/lib/accueil/ecranAction";
 import type { Changement } from "@/lib/fil/changements";
-import type { Ile } from "@/lib/iles";
+import { type Ile, nomIle } from "@/lib/iles";
 import type { Langue } from "@/lib/langues";
 import type { EtatFlux } from "@/lib/nhc/client";
 import { libelleHeureAntilles } from "@/lib/nhc/fraicheur";
@@ -25,8 +26,9 @@ export type EtatGestes = Pick<NonNullable<CompteChecklist>, "coches" | "masques"
  * sur le téléphone sans compte) ; sans île, le choix de l'île. Dessous, l'état de l'Atlantique.
  * US-26 (#199) : en vigilance rouge ou violette, l'île la plus grave passe en tête en écran d'action,
  * avec ses premiers gestes ; viennent ensuite les autres îles, puis les systèmes.
- * US-25 (#198) : les systèmes, c'est le passage dit en mots du plus proche de l'île en tête.
- * US-29 (#202) : sous les systèmes, les deux derniers changements d'alerte des îles affichées.
+ * US-24, livraison 2 (décisions du 2026-12-15) : sous chaque île, le passage en mots de son système
+ * le plus proche (US-25), puis ses deux derniers changements d'alerte (US-29). Sans système actif,
+ * « Rien à signaler » vient une seule fois, après les îles.
  */
 export function Accueil({ iles, compte, gestes, flux, positions, changements, maintenant, langue }: {
   iles: { ile: Ile; alerte: AlerteIle }[];
@@ -46,16 +48,33 @@ export function Accueil({ iles, compte, gestes, flux, positions, changements, ma
   const calme = flux.etat === "ok" && flux.systemes.length === 0;
   const action = ileEnAction(iles.map(({ alerte }) => alerte));
   const enTete = action && iles[action.rang];
-  const ileSystemes = enTete ? enTete.ile : premiere?.ile;
-  const fil = changements && changements.length > 0 && <FilAccueil changements={changements} langue={langue} />;
+  // L'île en action d'abord (US-26), puis les autres dans l'ordre de la liste.
+  const ordre = enTete ? [enTete, ...iles.filter((entree) => entree !== enTete)] : iles;
   return (
     <>
-      {action && enTete && (
-        <EcranAction ile={enTete.ile} alerte={enTete.alerte} etape={action.etape} gestes={gestes} langue={langue} />
-      )}
-      {iles.map(({ ile, alerte }) =>
-        ile === enTete?.ile ? null : <BlocConsigneIle key={ile.slug} ile={ile} alerte={alerte} langue={langue} />,
-      )}
+      {ordre.map(({ ile, alerte }) => {
+        const siens = changements?.filter((changement) => changement.ile === ile.slug) ?? [];
+        return (
+          <Fragment key={ile.slug}>
+            {ile === enTete?.ile && action ? (
+              <EcranAction ile={ile} alerte={alerte} etape={action.etape} gestes={gestes} langue={langue} />
+            ) : (
+              <BlocConsigneIle ile={ile} alerte={alerte} langue={langue} />
+            )}
+            {flux.etat === "ok" && !calme && (
+              <SystemesProches
+                ile={ile}
+                systemes={flux.systemes}
+                rejetes={flux.rejetes}
+                positions={positions}
+                maintenant={maintenant}
+                langue={langue}
+              />
+            )}
+            {siens.length > 0 && <FilAccueil ile={ile} changements={siens} langue={langue} />}
+          </Fragment>
+        );
+      })}
       {!premiere && (
         <section aria-labelledby="titre-choix" className="flex flex-col gap-3 rounded-3xl bg-surface p-6">
           <h2 id="titre-choix" className="text-2xl font-bold">
@@ -76,40 +95,29 @@ export function Accueil({ iles, compte, gestes, flux, positions, changements, ma
         </details>
       )}
       {calme ? (
-        <>
-          <RienASignaler luLe={flux.luLe} maintenant={maintenant} ile={premiere?.ile} langue={langue} />
-          {fil}
-        </>
+        <RienASignaler luLe={flux.luLe} maintenant={maintenant} ile={premiere?.ile} langue={langue} />
       ) : (
-        <>
-          {flux.etat === "ok" && ileSystemes && (
-            <SystemesProches
-              ile={ileSystemes}
-              systemes={flux.systemes}
-              rejetes={flux.rejetes}
-              positions={positions}
-              maintenant={maintenant}
-              langue={langue}
-            />
-          )}
-          {fil}
-          {/* Systèmes actifs, ou flux NHC indisponible : la carte dit ce qu'on sait. */}
-          <Lien href="/carte" className="flex min-h-11 items-center text-base font-bold text-accent underline underline-offset-4">
-            {textes.carte}
-          </Lien>
-        </>
+        /* Systèmes actifs, ou flux NHC indisponible : la carte dit ce qu'on sait. */
+        <Lien href="/carte" className="flex min-h-11 items-center text-base font-bold text-accent underline underline-offset-4">
+          {textes.carte}
+        </Lien>
       )}
     </>
   );
 }
 
-/** US-29 (#202) : les deux derniers changements, sous leur titre, avec le fuseau de leurs heures. */
-function FilAccueil({ changements, langue }: { changements: Changement[]; langue: Langue }) {
+/**
+ * US-29 (#202) : les deux derniers changements d'une île, sous leur titre, avec le fuseau de leurs
+ * heures. Le nom de l'île complète le titre pour les lecteurs d'écran : une section par île.
+ */
+function FilAccueil({ ile, changements, langue }: { ile: Ile; changements: Changement[]; langue: Langue }) {
   const textes = FIL[langue];
+  const titre = `titre-fil-${ile.slug}`;
   return (
-    <section aria-labelledby="titre-fil-accueil" className="flex flex-col gap-1">
-      <h2 id="titre-fil-accueil" className="text-xl font-bold">
+    <section aria-labelledby={titre} className="flex flex-col gap-1">
+      <h2 id={titre} className="text-xl font-bold">
         {textes.titre}
+        {" "}<span className="sr-only">· {nomIle(ile, langue)}</span>
       </h2>
       <ListeChangements changements={changements} limite={2} langue={langue} />
       <p className="text-sm text-muted">{textes.heures(libelleHeureAntilles(langue))}</p>
