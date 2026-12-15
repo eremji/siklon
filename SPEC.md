@@ -333,8 +333,14 @@ d'œil ce que j'ai manqué.
   actif, sinon son identifiant NHC), gardés dans l'adresse
   (`?ile=…`, `?systeme=…`). Une ligne NHC ouvre la fiche du système, une
   ligne Météo-France la page de l'île.
-- À venir (livraison 3) : changements de catégorie du NHC et estimations
-  Siklon, marquées comme telles.
+- Livraison 3 : pour chaque île menacée (trajectoire prévue dans
+  `RADIUS_WATCH_KM`), le fil montre aussi l'entrée et la sortie du système
+  dans ce rayon, marquées « Estimation Siklon » avec l'avis NHC d'origine,
+  et ses changements de catégorie (stade NHC, catégorie Saffir-Simpson)
+  annoncés par un avis du NHC, à l'heure de l'avis. Enregistrés par la
+  vérification planifiée (table `evenements_systemes`), seulement d'après
+  le flux et les positions lus en direct ; un système disparu du flux n'est
+  pas déclaré sorti. Ces lignes ouvrent la fiche du système.
 
 ### US-17 : Connaître la saison à risque de mon île
 En tant que visiteur, je veux voir à quels mois les cyclones passent près

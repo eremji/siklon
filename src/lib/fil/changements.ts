@@ -1,17 +1,23 @@
-// US-29 (#202) : le fil de ce qui a changé, tiré de l'historique des alertes (US-09). Chaque début ou fin
-// de période enregistrée est un changement, à l'heure enregistrée ; rien n'est déduit ni inventé.
+// US-29 (#202) : le fil de ce qui a changé, tiré de l'historique des alertes (US-09) et des événements des
+// systèmes (livraison 3 : changement de catégorie annoncé par le NHC, estimation Siklon d'entrée ou de
+// sortie du rayon). Chaque changement est à l'heure enregistrée ; rien n'est déduit ni inventé.
+import type { EvenementSysteme } from "../db/evenementsSystemes";
 import type { PeriodeAlerte } from "../db/historiqueAlertes";
 
 export interface Changement {
   /** Clé stable, pour les listes. */
   id: string;
   ile: string;
-  source: PeriodeAlerte["source"];
-  /** Début ou fin de la période. */
-  sorte: "debut" | "fin";
-  /** Niveau de vigilance Météo-France ou code NHC de la période. */
+  /** siklon : estimation Siklon, distincte des sources officielles. */
+  source: PeriodeAlerte["source"] | "siklon";
+  /** Début ou fin d'une période d'alerte, ou événement d'un système (livraison 3). */
+  sorte: "debut" | "fin" | EvenementSysteme["sorte"];
+  /** Niveau de vigilance Météo-France, code NHC de la période, ou stade du système (TS, HU2…). */
   niveau: string;
   systemeId: string | null;
+  /** Nom du système et numéro de l'avis NHC, pour un événement de système. */
+  nom?: string;
+  avis?: string;
   /** ISO 8601 : heure du bulletin Météo-France, de l'avis NHC, ou de la lecture qui a vu la fin d'une alerte NHC. */
   heure: string;
 }
@@ -37,6 +43,27 @@ export function changementsDepuisPeriodes(periodes: PeriodeAlerte[]): Changement
   ]);
   // Tri stable : à heure égale, l'ordre des périodes reçues est gardé.
   return changements.sort((a, b) => instant(b.heure) - instant(a.heure));
+}
+
+function depuisEvenement({ ile, systemeId, nom, sorte, stade, avisNumero, heure }: EvenementSysteme): Changement {
+  return {
+    id: `${ile} ${systemeId} ${sorte} ${avisNumero}`,
+    ile,
+    source: sorte === "categorie" ? "nhc" : "siklon",
+    sorte,
+    niveau: stade,
+    systemeId,
+    nom,
+    avis: avisNumero,
+    heure,
+  };
+}
+
+/** Tout le fil : périodes d'alerte et événements des systèmes, du plus récent au plus ancien. */
+export function changementsDuFil(periodes: PeriodeAlerte[], evenements: EvenementSysteme[]): Changement[] {
+  return [...changementsDepuisPeriodes(periodes), ...evenements.map(depuisEvenement)].sort(
+    (a, b) => instant(b.heure) - instant(a.heure),
+  );
 }
 
 /** Filtres de l'onglet Alertes : tout le fil, une île suivie, ou un système. */

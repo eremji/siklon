@@ -8,6 +8,7 @@ import { generateVAPIDKeys } from "web-push";
 import { enregistrerAbonnement } from "../db/abonnementsPush";
 import { lireDerniereLecture } from "../db/dernieresLectures";
 import { enregistrerIlesSuivies } from "../db/ilesSuivies";
+import { lireEvenementsDesIles } from "../db/evenementsSystemes";
 import { lirePeriodes } from "../db/historiqueAlertes";
 import { lireNiveauxIles } from "../db/notifications";
 import { type FichierVigilance, trouverIle } from "../iles";
@@ -517,5 +518,42 @@ describe("historique des alertes (US-09)", () => {
 
     expect(push.recus).toEqual([guadeloupe.endpoint]);
     expect(console.error).toHaveBeenCalledWith(expect.stringContaining("historique"));
+  });
+});
+
+describe("événements des systèmes (US-29)", () => {
+  const KYLE = { flux: etatFixture("actifs", LU_LE), positions: positionsFixture("actifs") };
+  const service = () => servicePush().envoyer;
+
+  it("enregistre une seule fois l'entrée d'un système dans le rayon d'une île, à l'heure de l'avis des positions", async () => {
+    const flux = KYLE.flux;
+    if (flux.etat !== "ok") throw new Error("fixture « actifs » illisible");
+    const [{ systeme, avis }] = evaluerMenaces(trouverIle("guadeloupe")!, flux.systemes, KYLE.positions).menaces;
+
+    await verifier(KYLE, service());
+    await verifier(KYLE, service());
+
+    expect(await lireEvenementsDesIles(db, ["guadeloupe"])).toEqual([
+      expect.objectContaining({ systemeId: systeme.id, sorte: "entree-rayon", avisNumero: avis.numero, heure: avis.emisLe }),
+    ]);
+  });
+
+  it("ne déduit rien d'un flux NHC de secours ou indisponible", async () => {
+    await verifier({ ...KYLE, flux: { ...KYLE.flux, echecLe: "2026-09-10T16:00:00.000Z" } as EtatFlux }, service());
+    await verifier({ ...KYLE, flux: { etat: "indisponible", luLe: LU_LE } }, service());
+
+    expect(await lireEvenementsDesIles(db, ["guadeloupe"])).toEqual([]);
+  });
+
+  it("des événements impossibles à écrire n'empêchent pas de prévenir", async () => {
+    const guadeloupe = await abonne(["guadeloupe"]);
+    const push = servicePush();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    await db.exec("reset role; revoke insert on public.evenements_systemes from siklon_comptes; set role siklon_comptes");
+
+    await verifier(KYLE, push.envoyer);
+
+    expect(push.recus).toEqual([guadeloupe.endpoint]);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining("événements"));
   });
 });

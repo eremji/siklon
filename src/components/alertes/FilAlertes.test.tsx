@@ -86,7 +86,7 @@ describe("FilAlertes", () => {
 
   it("aucun changement enregistré : le dit, sans filtre ni liste", () => {
     rendre({ changements: [] });
-    expect(screen.getByText("Aucun changement d'alerte enregistré pour vos îles.")).toBeInTheDocument();
+    expect(screen.getByText("Aucun changement enregistré pour vos îles.")).toBeInTheDocument();
     expect(screen.queryByRole("navigation", { name: "Filtrer le fil" })).toBeNull();
     expect(screen.queryByRole("list")).toBeNull();
   });

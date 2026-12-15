@@ -2,14 +2,16 @@
 // (entrée d'un système dans le rayon, changement de niveau d'alerte) et prévient ceux qui la suivent.
 // Appelée chaque minute (route /api/alertes/verifier) ; mémorise aussi le flux NHC, les niveaux de
 // vigilance, les alertes NHC et les positions prévues lus en direct (US-11), et garde chaque changement
-// d'alerte dans l'historique (US-09).
+// d'alerte dans l'historique (US-09) et chaque événement des systèmes pour le fil (US-29).
 // Deux vérifications simultanées ne préviennent qu'une fois : le niveau est enregistré par
 // compare-and-set, chaque envoi réservé par canal.
 import { INTERVALLE_MAX_LECTURE_NHC_MIN } from "../constantes";
 import { enregistrerLecture, lireDerniereLecture, type SourceLue } from "../db/dernieresLectures";
+import { ajouterEvenements, lireDerniersEvenements } from "../db/evenementsSystemes";
 import type { Executeur } from "../db/historique";
 import { changerNiveauVigilance, synchroniserAlertesNhc } from "../db/historiqueAlertes";
 import { destinataires, enregistrerNiveau, lireNiveauxIles } from "../db/notifications";
+import { evenementsAEcrire } from "../fil/evenementsSystemes";
 import { type Emprise, type FichierVigilance, ILES, type Ile } from "../iles";
 import type { Langue } from "../langues";
 import type { EtatAlertesNhc } from "../nhc/alertes";
@@ -182,6 +184,26 @@ async function historiserAlertesNhc(db: Executeur, ile: Ile, etat: EtatAlertesNh
 }
 
 /**
+ * Garde les événements des systèmes pour l'île (US-29) : entrée et sortie du rayon (estimation Siklon),
+ * changement de catégorie annoncé par le NHC. Seulement d'après le flux et les positions lus en direct ;
+ * une panne d'écriture est signalée au journal sans empêcher de prévenir.
+ */
+async function historiserEvenements(
+  db: Executeur,
+  ile: Ile,
+  flux: EtatFlux,
+  positions: Record<string, PositionsPrevues>,
+): Promise<void> {
+  if (flux.etat !== "ok" || flux.echecLe) return;
+  try {
+    const derniers = await lireDerniersEvenements(db, ile.slug);
+    await ajouterEvenements(db, evenementsAEcrire(ile, derniers, flux.systemes, positions));
+  } catch (erreur) {
+    console.error(`[alertes] événements des systèmes de ${ile.slug} non enregistrés (${typeErreur(erreur)})`);
+  }
+}
+
+/**
  * Enregistre le niveau observé s'il diffère du dernier connu, et rend l'événement à notifier.
  * Le premier niveau connu d'une île est enregistré ; il n'est notifié que s'il y a une alerte.
  */
@@ -242,6 +264,7 @@ export async function verifierAlertes(
     const evenements: Evenement[] = entreesRayon(ile, menaces);
     const observation = await observerNiveau(ile, flux, sources, vigilances, alertesNhcLues);
     await historiserAlertesNhc(db, ile, alertesNhcLues.get(ile.slug));
+    await historiserEvenements(db, ile, flux, positions);
     const niveau = await evenementNiveau(db, ile, niveaux.get(ile.slug), observation, menaces);
     if (niveau) evenements.push(niveau);
     if (evenements.length === 0) continue;
