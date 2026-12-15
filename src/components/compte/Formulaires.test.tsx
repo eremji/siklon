@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { FournisseurLangue } from "@/components/langue/ContexteLangue";
@@ -209,7 +209,7 @@ describe("FormulaireIles", () => {
     await userEvent.click(screen.getByRole("checkbox", { name: "Martinique" }));
     await userEvent.click(screen.getByRole("button", { name: "Enregistrer mes îles" }));
 
-    expect(await screen.findByRole("status")).toHaveTextContent("Vos îles sont enregistrées.");
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Vos îles sont enregistrées."));
     expect(action.mock.calls[0][1].getAll("ile")).toEqual(["guadeloupe"]);
     expect(screen.getByRole("checkbox", { name: "Guadeloupe" })).toBeChecked();
     expect(screen.getByRole("checkbox", { name: "Martinique" })).not.toBeChecked();
@@ -249,7 +249,7 @@ describe("FormulaireAlertesEmail", () => {
     await userEvent.click(screen.getByRole("checkbox", { name: "Recevoir les alertes par e-mail" }));
     await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
 
-    expect(await screen.findByRole("status")).toHaveTextContent("Vous recevrez les alertes par e-mail.");
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Vous recevrez les alertes par e-mail."));
     expect(action.mock.calls[0][1].get("email")).toBe("oui");
     expect(screen.getByRole("checkbox", { name: "Recevoir les alertes par e-mail" })).toBeChecked();
   });
@@ -269,7 +269,7 @@ describe("FormulaireConfirmationAdresse", () => {
     await userEvent.click(screen.getByRole("button", { name: "Confirmer mon adresse" }));
 
     expect(action.mock.calls[0][1].get("jeton")).toBe("jeton-1");
-    expect(await screen.findByRole("status")).toHaveTextContent("Votre adresse est confirmée.");
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Votre adresse est confirmée."));
     expect(screen.getByRole("link", { name: "Aller à mon compte" })).toHaveAttribute("href", "/fr/compte");
     expect(screen.queryByRole("button", { name: "Confirmer mon adresse" })).not.toBeInTheDocument();
   });
@@ -285,7 +285,7 @@ describe("FormulaireRenvoiConfirmation", () => {
   it("renvoie le lien et confirme l'envoi", async () => {
     render(<FormulaireRenvoiConfirmation action={actionQuiRepond({ confirmation: "Un nouveau lien vient d'être envoyé à a@b.fr." })} />);
     await userEvent.click(screen.getByRole("button", { name: "Renvoyer le lien de confirmation" }));
-    expect(await screen.findByRole("status")).toHaveTextContent("Un nouveau lien vient d'être envoyé à a@b.fr.");
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Un nouveau lien vient d'être envoyé à a@b.fr."));
   });
 });
 
@@ -297,7 +297,7 @@ describe("FormulaireMotDePasseOublie", () => {
     await userEvent.click(screen.getByRole("button", { name: "Recevoir un lien" }));
 
     expect(action.mock.calls[0][1].get("email")).toBe("a@b.fr");
-    expect(await screen.findByRole("status")).toHaveTextContent("Si un compte existe");
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Si un compte existe"));
     expect(screen.queryByLabelText("Adresse email")).not.toBeInTheDocument();
   });
 });
@@ -316,7 +316,7 @@ describe("FormulaireNouveauMotDePasse", () => {
     const donnees = action.mock.calls[0][1];
     expect(donnees.get("jeton")).toBe("jeton-1");
     expect(donnees.get("motDePasse")).toBe("un tout nouveau mot de passe");
-    expect(await screen.findByRole("status")).toHaveTextContent("Votre mot de passe est changé.");
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Votre mot de passe est changé."));
     expect(screen.getByRole("link", { name: "Se connecter" })).toHaveAttribute("href", "/fr/compte/connexion");
   });
 
