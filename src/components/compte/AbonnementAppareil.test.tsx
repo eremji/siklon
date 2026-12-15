@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FournisseurLangue } from "@/components/langue/ContexteLangue";
@@ -162,7 +162,7 @@ describe("AbonnementAppareil", () => {
 
     expect(abonnement.unsubscribe).toHaveBeenCalled();
     expect(desabonner).toHaveBeenCalledWith(ENDPOINT, "fr");
-    expect(await screen.findByRole("status")).toHaveTextContent("Cet appareil ne recevra plus les alertes.");
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Cet appareil ne recevra plus les alertes."));
     expect(screen.getByRole("button", { name: "Recevoir les alertes sur cet appareil" })).toBeInTheDocument();
   });
 });
@@ -271,7 +271,7 @@ describe("AbonnementAppareil en anglais (US-10)", () => {
     expect(await screen.findByText("This device receives alerts.")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Unsubscribe" }));
     expect(props.desabonner).toHaveBeenCalledWith(abonnement.endpoint, "en");
-    expect(await screen.findByRole("status")).toHaveTextContent("This device will no longer receive alerts.");
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("This device will no longer receive alerts."));
   });
 
   it("notifications bloquées, en anglais", async () => {
