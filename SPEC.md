@@ -189,7 +189,9 @@ quand j'en ai besoin.
 - Si la carte interactive ne se charge pas, une carte simplifiée s'affiche
   à la place (voir DESIGN.md).
 - Les informations essentielles (niveau de vigilance, passage au plus
-  près dit en mots, voir US-25) s'affichent avant la carte.
+  près dit en mots, voir US-25) s'affichent avant la carte : sur l'accueil
+  `/`, rendu par le serveur (US-24) ; `/carte` commence par la liste des
+  systèmes (décision du 2026-12-15).
 
 ### US-15 : Utiliser l'app quelles que soient mes capacités
 En tant que visiteur malvoyant, daltonien ou utilisant un lecteur d'écran,
@@ -251,6 +253,12 @@ une seconde si je dois agir.
   violet et sous avertissement NHC).
 - Livraison 2 : sous le bloc, le système le plus proche (`MenaceIle`) et
   les deux derniers changements d'alerte de l'île (US-09) (décision D).
+  Décisions du 2026-12-15 : un groupe par île (bloc ou écran d'action,
+  passage en mots de son système le plus proche, ses deux derniers
+  changements), sans section commune aux îles ; sans système actif, les
+  changements restent sous leur île et « Rien à signaler » vient une seule
+  fois, après les îles. Le résumé des îles suivies quitte `/carte` :
+  l'accueil le montre déjà.
 
 ### US-25 : Savoir en mots quand le cyclone passera au plus près (#198)
 En tant qu'habitant d'une île menacée, je veux lire en mots quand le
@@ -275,8 +283,7 @@ comprendre la menace sans interpréter des chiffres trop précis.
   le dit ; le lien vers la carte reste dessous (décisions du 2026-12-11).
 - Page de l'île (livraison 2) : chaque système menaçant garde sa carte
   (pastille, nom, catégorie), dont la chronologie remplace l'affichage de
-  l'US-03 (délai en heures et phrase de passage) ; de même dans le résumé
-  de chaque île suivie (US-14). Les moments sont dits par rapport à
+  l'US-03 (délai en heures et phrase de passage). Les moments sont dits par rapport à
   l'heure du serveur à la requête. Le partage et les notifications gardent
   les heures absolues.
 - En-tête d'alerte de la page de l'île (US-33, #228) : en alerte, avec un
@@ -476,6 +483,7 @@ Les tests et le code utilisent ces noms ; aucune valeur en dur ailleurs.
 | `DUREE_APRES_PASSAGE_JOURS` | 7 (à confirmer) | Durée du mode « Après le passage » (US-22). Proposition, à valider avant de coder. |
 | `DELAI_DECLARATION_CATNAT_JOURS` | 30 | Délai de déclaration d'un sinistre à l'assureur après la publication d'un arrêté de catastrophe naturelle au Journal officiel (US-20). Fixé par service-public.gouv.fr, fiche F3076 (vérifiée le 10 avril 2026). |
 | `DELAI_CARTE_INTERACTIVE_S` | 8 | Délai laissé à la carte interactive pour se charger (US-14). Au-delà, ou dès que le téléphone signale l'économiseur de données ou une connexion 2G, la carte simplifiée en SVG la remplace. Choix produit du 2 décembre 2026. |
+| `PHENOMENES_VIGILANCE` | 1 vent · 2 pluie et orages · 9 vagues et submersion · 10 cyclone | Identifiants `phenomenon_id` des phénomènes de la vigilance Météo-France aux Antilles (US-30), d'après le descriptif « Vigilance Outre-Mer et Alertes cycloniques », version 5 du 10/04/2025. |
 
 Toutes les distances sont des distances orthodromiques (sur la sphère)
 entre le centre du système et le point de référence de l'île.
@@ -489,6 +497,14 @@ entre le centre du système et le point de référence de l'île.
   `CDPV85TFFJ` (Saint-Martin et Saint-Barthélemy).
 - Polling : lire le fichier de contrôle chaque minute ; télécharger le
   flux uniquement quand son checksum change.
+- Phénomènes (US-30) : seul le domaine de l'île entière est lu (`VIGI971`,
+  `VIGI972`, `VIGI978-977`), pas ses zones. Pour chaque phénomène de
+  `phenomenon_items` : `phenomenon_id` (voir `PHENOMENES_VIGILANCE`),
+  `phenomenon_max_color_id` et la chronologie `timelaps_items`
+  (`color_id`, `begin_time`). Codes de couleur : 1 à 6 comme le niveau de
+  l'île ; 0 et -1 (sans objet, pas de prévision) valent « pas de
+  vigilance » ; tout autre code, un phénomène inconnu ou une heure
+  invalide écartent ce phénomène seul (décision du 2026-12-15).
 
 ### Îles et points de référence
 Un point par île : sa ville principale. Coordonnées à 0,01° près

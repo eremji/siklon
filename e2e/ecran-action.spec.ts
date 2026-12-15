@@ -17,7 +17,7 @@ const gestes = (page: Page) => visible(page.getByRole("list", { name: "Gestes à
 async function choisir(page: Page, ile: string) {
   await visible(page.getByRole("combobox", { name: "Île" })).selectOption({ label: ile });
   await visible(page.getByRole("button", { name: "Afficher cette île" })).click();
-  await expect(visible(page.getByRole("region", { name: ile }))).toBeVisible();
+  await expect(visible(page.getByRole("region", { name: ile, exact: true }))).toBeVisible();
 }
 
 test.beforeEach(async ({ page }) => {
@@ -33,7 +33,7 @@ test("en vigilance violette, le visiteur voit la consigne, le délai et les 3 pr
   await page.goto("/");
   await choisir(page, "Guadeloupe");
 
-  const bloc = visible(page.getByRole("region", { name: "Guadeloupe" }));
+  const bloc = visible(page.getByRole("region", { name: "Guadeloupe", exact: true }));
   await expect(bloc.getByText("Menace imminente, dans 3 à 6 heures. (Préfecture de Guadeloupe)")).toBeVisible();
   await expect(bloc.locator("[data-isobares]")).toHaveCount(0);
 

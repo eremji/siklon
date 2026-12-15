@@ -78,6 +78,26 @@ Inchangées par la refonte G. Ce sont les seules couleurs vives de l'app.
 Les îles sans vigilance Météo-France affichent les watches/warnings NHC
 avec les mêmes règles de contraste.
 
+## Phénomènes en vigilance (US-30)
+Sur la page d'une île suivie par Météo-France, sous l'en-tête de
+vigilance (donc sous ses actions « Voir l'alerte » et checklist, même en
+rouge) et avant le reste de la page : la section « Phénomènes en
+vigilance », absente quand tous les phénomènes sont verts.
+- **Une ligne par phénomène au moins jaune**, séparée par un filet
+  `--soft`, pas de carte : icône en trait de 24 px (`--text`), nom en
+  gras, pastille de niveau à droite, puis la chronologie en mots en
+  `--text-2` (« Jaune depuis ce matin 9 h, orange à partir de demain
+  6 h »). Source et heure Météo-France sous la liste.
+- **Pastille** : pilule aux couleurs de vigilance ci-dessus, qui écrit
+  toujours le niveau (« Orange ») ; la couleur ne reste que dans la
+  pastille, l'en-tête garde le signal principal.
+- **Icônes** (`IconesPhenomenes.tsx`, trait de 1,8 px) : vent (filets
+  d'air), pluie et orages (nuage et éclair), vagues et submersion (deux
+  vagues sur une ligne), cyclone (œil et deux bras).
+- **Tri** : violet, rouge, orange, jaune, puis gris (phase qui suit le
+  passage) ; à niveau égal, cyclone, vent, pluie et orages, vagues et
+  submersion.
+
 ## Couleurs des watches/warnings (NHC)
 
 Échelle bleu → magenta, reprise des cartes du NHC (bleu pour
