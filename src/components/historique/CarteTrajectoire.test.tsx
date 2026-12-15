@@ -60,6 +60,19 @@ describe("CarteTrajectoire", () => {
     expect(container.querySelectorAll("polyline")).toHaveLength(2);
   });
 
+  it("trace la trajectoire à l'encre : le Lagon est réservé aux actions (refonte G, #206)", () => {
+    const { container } = render(<CarteTrajectoire langue="fr" titre="Hugo (1989)" points={points} ile={guadeloupe} />);
+    expect(container.querySelector("polyline[data-trace]")).toHaveAttribute("stroke", "var(--text)");
+  });
+
+  it("borde chaque point d'un liseré couleur mer, pour garder 3:1 sur les terres (US-15)", () => {
+    const { container } = render(<CarteTrajectoire langue="fr" titre="Hugo (1989)" points={points} ile={guadeloupe} />);
+    for (const point of container.querySelectorAll("[data-point]")) {
+      expect(point).toHaveAttribute("stroke", "var(--map-sea)");
+      expect(Number(point.getAttribute("stroke-width"))).toBeGreaterThanOrEqual(2);
+    }
+  });
+
   it("s'affiche sans île choisie", () => {
     const { container } = render(<CarteTrajectoire langue="fr" titre="Hugo (1989)" points={points} />);
     expect(screen.getByRole("img", { name: "Carte de la trajectoire de Hugo (1989), 4 points" })).toBeInTheDocument();

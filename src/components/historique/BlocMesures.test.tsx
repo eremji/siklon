@@ -41,6 +41,11 @@ const afficher = (mesures: MesuresLues | null | "indisponible", options: { ile?:
 const valeurs = (bloc: ReturnType<typeof afficher>) => bloc.getAllByRole("definition").map((d) => d.textContent);
 
 describe("BlocMesures", () => {
+  it("est une section de la page, sans carte encadrée (refonte G, #206)", () => {
+    afficher(lues(pression, vent, rafale));
+    expect(screen.getByRole("region")).not.toHaveClass("bg-surface");
+  });
+
   it("donne les trois valeurs avec leur station et leur heure locale", () => {
     const bloc = afficher(lues(pression, vent, rafale));
     expect(bloc.getAllByRole("term").map((t) => t.textContent)).toEqual([

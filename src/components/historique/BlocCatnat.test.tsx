@@ -60,6 +60,11 @@ const afficher = (
 };
 
 describe("BlocCatnat", () => {
+  it("est une section de la page, sans carte encadrée (refonte G, #206)", () => {
+    afficher(lus(inondations));
+    expect(screen.getByRole("region")).not.toHaveClass("bg-surface");
+  });
+
   it("liste les communes reconnues, par arrêté et par type, avec la date de publication au JO", () => {
     const { bloc } = afficher(lus(inondations, vagues, inondationsAbymes, vents));
     expect(

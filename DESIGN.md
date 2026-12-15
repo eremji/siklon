@@ -256,6 +256,21 @@ seuls ; jamais d'emoji drapeau.
   place est omis, et la légende renvoie alors à la liste des systèmes.
   La légende montre les trois traits avec leur nom.
 
+## Historique (#206)
+Le prototype G n'a pas d'écran d'historique : ces pages reprennent son vocabulaire.
+- **Retour** (`LienRetour`) en tête : chevron en trait et texte `--accent` gras, 44 px.
+- **Titres** : 32 px pour la liste des îles et l'historique d'une île, 40 px pour la fiche d'une
+  tempête ; sections en 22 px. Pas de cartes encadrées : sections sur `--bg`, listes et chiffres
+  en lignes séparées par un filet `--soft` (îles en lignes de 56 px avec chevron).
+- **Fiche d'une tempête** : retour, titre, carte de la trajectoire, chiffres (intensité,
+  période, passage près de l'île), « Mesuré sur l'île », « Catastrophe naturelle », points de
+  la trajectoire derrière un bouton pilule, source.
+- **Carte de la trajectoire** (SVG) : tracé à l'encre `--text` sur un liseré `--map-sea`, points
+  d'ouragan en carrés `--danger`, autres points en ronds `--text-2`, chacun bordé de `--map-sea`
+  (2 px) : 3:1 au moins sur la mer comme sur les terres, en clair et en Veilleuse.
+- **Saison à risque** : barres à l'encre `--text` ; la saison officielle a un fond `--soft` et,
+  pour le 3:1, un filet `--text-2` de 4 px sous ses mois, repris dans la légende.
+
 ## Accessibilité
 - Vrais éléments interactifs (`button`, `a`, `input` avec `label`),
   `aria-label` sur les boutons à icône seule, `aria-pressed` sur les

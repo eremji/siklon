@@ -54,13 +54,13 @@ export function BlocMesures({
   const rafale = lues?.mesures.find((m) => m.grandeur === "rafale");
 
   return (
-    <section aria-label={t.titre} className="flex flex-col gap-3 rounded-2xl bg-surface p-4">
-      <h2 className="text-xl font-bold">{t.titre}</h2>
+    <section aria-label={t.titre} className="flex flex-col gap-3">
+      <h2 className="text-[22px] font-bold tracking-[-0.02em]">{t.titre}</h2>
       {phrase !== null && <p className="text-base">{phrase}</p>}
       {phrase === null && lues && (
         <>
           <p className="text-base text-muted">{t.intro(RADIUS_WATCH_KM, nomVille(ile, langue))}</p>
-          <dl className="flex flex-col text-base">
+          <dl className="flex flex-col border-b border-soft text-base">
             {GRANDEURS.map((grandeur) => {
               const mesure = lues.mesures.find((m) => m.grandeur === grandeur);
               return (
@@ -68,7 +68,7 @@ export function BlocMesures({
                   <dt className="text-muted">{t.grandeurs[grandeur]}</dt>
                   {mesure ? (
                     <dd className="flex flex-col gap-1">
-                      <span className="text-xl font-bold">{formaterMesure(mesure, langue)}</span>
+                      <span className="text-xl font-bold tabular-nums">{formaterMesure(mesure, langue)}</span>
                       <span>
                         {t.stationEtHeure(
                           nomStation(mesure.poste),

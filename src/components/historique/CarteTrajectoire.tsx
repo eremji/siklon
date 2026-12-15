@@ -18,7 +18,10 @@ const multiples = (min: number, max: number) => {
   return valeurs;
 };
 
-/** Carte schématique en SVG, rendue côté serveur : légère en 3G, sans bibliothèque de carte. */
+/**
+ * Carte schématique en SVG, rendue côté serveur : légère en 3G, sans bibliothèque de carte.
+ * Contraste (US-15) : tracé à l'encre sur un liseré couleur mer, points bordés de mer, pour garder 3:1 sur les terres.
+ */
 export function CarteTrajectoire({
   titre,
   points,
@@ -52,7 +55,7 @@ export function CarteTrajectoire({
         role="img"
         aria-label={description}
         viewBox={`0 0 ${LARGEUR} ${hauteur.toFixed(1)}`}
-        className="h-auto w-full rounded-2xl"
+        className="h-auto w-full rounded-2xl border border-soft"
       >
         <rect width={LARGEUR} height={hauteur} fill="var(--map-sea)" />
         {terres.map((d, i) => (
@@ -88,16 +91,35 @@ export function CarteTrajectoire({
           data-trace
           points={trace.join(" ")}
           fill="none"
-          stroke="var(--accent)"
+          stroke="var(--text)"
           strokeWidth={2.5}
           strokeLinejoin="round"
         />
         {points.map((point) => {
           const { x, y } = projeter(point);
           return point.statut === "HU" ? (
-            <rect key={point.horodatage.getTime()} data-point="ouragan" x={x - 4} y={y - 4} width={8} height={8} fill="var(--danger)" />
+            <rect
+              key={point.horodatage.getTime()}
+              data-point="ouragan"
+              x={x - 5}
+              y={y - 5}
+              width={10}
+              height={10}
+              fill="var(--danger)"
+              stroke="var(--map-sea)"
+              strokeWidth={2}
+            />
           ) : (
-            <circle key={point.horodatage.getTime()} data-point="autre" cx={x} cy={y} r={3.5} fill="var(--text-2)" />
+            <circle
+              key={point.horodatage.getTime()}
+              data-point="autre"
+              cx={x}
+              cy={y}
+              r={4.5}
+              fill="var(--text-2)"
+              stroke="var(--map-sea)"
+              strokeWidth={2}
+            />
           );
         })}
         {reference && ileSurCarte && (
@@ -129,13 +151,13 @@ export function CarteTrajectoire({
       <figcaption className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
         <span className="flex items-center gap-1">
           <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12">
-            <rect x="2" y="2" width="8" height="8" fill="var(--danger)" />
+            <rect x="1" y="1" width="10" height="10" fill="var(--danger)" />
           </svg>
           {textes.carre}
         </span>
         <span className="flex items-center gap-1">
           <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12">
-            <circle cx="6" cy="6" r="3.5" fill="var(--text-2)" />
+            <circle cx="6" cy="6" r="4.5" fill="var(--text-2)" />
           </svg>
           {textes.rond}
         </span>

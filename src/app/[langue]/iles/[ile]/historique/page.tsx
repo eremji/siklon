@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Lien } from "@/components/langue/Lien";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -8,6 +7,7 @@ import { FormulaireFiltres } from "@/components/historique/FormulaireFiltres";
 import { ListeHistorique } from "@/components/historique/ListeHistorique";
 import { SaisonRisque } from "@/components/historique/SaisonRisque";
 import { SourceHurdat2 } from "@/components/historique/SourceHurdat2";
+import { LienRetour } from "@/components/navigation/LienRetour";
 import { debutBilan } from "@/lib/catnat/rapprochement";
 import { ileCatnat } from "@/lib/catnat/referentiel";
 import { ANNEE_DEBUT_SAISON_RISQUE, RADIUS_IMPACT_KM } from "@/lib/constantes";
@@ -36,15 +36,13 @@ export async function generateMetadata({ params }: PageProps<"/[langue]/iles/[il
 export default async function Page({ params, searchParams }: PageProps<"/[langue]/iles/[ile]/historique">) {
   const { accueil, ile } = HISTORIQUE[await langueDeLaPage()];
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-8">
-      <Lien href="/historique" className="flex min-h-11 items-center text-base text-accent underline underline-offset-4">
-        {ile.toutes}
-      </Lien>
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-4 py-8">
+      <LienRetour href="/historique">{ile.toutes}</LienRetour>
       <Suspense
         fallback={
           <>
-            <h1 className="text-3xl font-bold">{accueil.titre}</h1>
-            <p className="text-base">{ile.chargement}</p>
+            <h1 className="text-[32px] leading-tight font-extrabold tracking-[-0.03em]">{accueil.titre}</h1>
+            <p className="text-base text-muted">{ile.chargement}</p>
           </>
         }
       >
@@ -62,8 +60,10 @@ async function Contenu({ params, searchParams }: PageProps<"/[langue]/iles/[ile]
 
   return (
     <>
-      <h1 className="text-3xl font-bold">{textes.titre(nomIle(ile, langue))}</h1>
-      <p className="text-base">{textes.intro(RADIUS_IMPACT_KM, nomVille(ile, langue))}</p>
+      <div className="-mt-3 flex flex-col gap-2">
+        <h1 className="text-[32px] leading-tight font-extrabold tracking-[-0.03em]">{textes.titre(nomIle(ile, langue))}</h1>
+        <p className="text-base">{textes.intro(RADIUS_IMPACT_KM, nomVille(ile, langue))}</p>
+      </div>
       <Suspense fallback={null}>
         <BlocSaison ile={ile} langue={langue} />
       </Suspense>
@@ -72,7 +72,7 @@ async function Contenu({ params, searchParams }: PageProps<"/[langue]/iles/[ile]
           <BlocBilanCatnat ile={ile} langue={langue} />
         </Suspense>
       )}
-      <Suspense fallback={<p className="text-base">{textes.chargement}</p>}>
+      <Suspense fallback={<p className="text-base text-muted">{textes.chargement}</p>}>
         <Resultats ile={ile} langue={langue} searchParams={searchParams} />
       </Suspense>
     </>
@@ -146,9 +146,7 @@ async function Resultats({
   return (
     <>
       <FormulaireFiltres langue={langue} ile={ile} filtres={filtres} />
-      <h2 className="text-xl font-bold">
-        {textes.nombre(entrees.length)}
-      </h2>
+      <h2 className="text-[22px] font-bold tracking-[-0.02em] tabular-nums">{textes.nombre(entrees.length)}</h2>
       <ListeHistorique langue={langue} entrees={entrees} ile={ile} />
       <SourceHurdat2 langue={langue} dernierImport={dernierImport} />
     </>
