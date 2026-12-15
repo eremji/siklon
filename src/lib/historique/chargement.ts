@@ -4,6 +4,8 @@ import "server-only";
 // pas d'une requête à l'autre, et chaque visite interrogerait Postgres (fonctions en iad1, base à Paris).
 import { cacheLife, cacheTag } from "next/cache";
 import { type FiltresHistorique, lireDernierImport, lirePassages, lireTempete } from "../db/historique";
+import type { PeriodeLocale } from "../catnat/rapprochement";
+import { lireArretesPassage } from "../db/catnat";
 import { lireMesures } from "../db/mesures";
 import { connexion } from "../db/pool";
 
@@ -33,4 +35,11 @@ export async function chargerMesures(ileSlug: string, tempeteId: string) {
   cacheLife("days");
   cacheTag("historique");
   return lireMesures(connexion(), ileSlug, tempeteId);
+}
+
+export async function chargerArretes(ileSlug: string, periode: PeriodeLocale) {
+  "use cache: remote";
+  cacheLife("days");
+  cacheTag("historique");
+  return lireArretesPassage(connexion(), ileSlug, periode);
 }

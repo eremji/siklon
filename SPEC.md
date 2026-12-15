@@ -395,16 +395,24 @@ En tant qu'habitant d'une île française, je veux savoir si ma commune a
 faire valoir mes droits auprès de mon assureur.
 - La fiche d'un cyclone historique ouverte depuis une île française liste
   les communes reconnues pour un événement qui recoupe le passage du
-  cyclone, avec le type et la date de l'arrêté au Journal officiel.
+  cyclone, avec le type et les dates de l'arrêté (signature et
+  publication au Journal officiel). Le passage, ce sont les jours locaux
+  où le centre était à moins de `RADIUS_WATCH_KM` de l'île (comme US-19).
 - La page historique de l'île affiche le nombre d'arrêtés liés aux
   cyclones sur 20 ans et la date du dernier.
 - Données, types retenus et codes des îles : voir « Arrêtés de
-  catastrophe naturelle ». Le millésime du fichier est affiché avec la
+  catastrophe naturelle ». La date du fichier est affichée avec la
   source.
-- Une phrase rappelle de déclarer le sinistre à son assureur, avec le
-  lien vers la page officielle qui fixe le délai.
+- Une phrase rappelle de déclarer le sinistre à son assureur au plus tard
+  `DELAI_DECLARATION_CATNAT_JOURS` jours après la publication de l'arrêté,
+  avec le lien vers la page officielle qui fixe ce délai.
 - Sans arrêté connu, le bloc l'écrit et précise que la reconnaissance
-  peut prendre plusieurs semaines. Rien pour les îles non françaises.
+  peut prendre plusieurs semaines. Avant le plus ancien arrêté de la base,
+  ou pour une île que la base ne couvre pas, il le dit aussi. Rien pour
+  les îles non françaises.
+- Un script importe les arrêtés dans Postgres
+  (`npm run import:catnat -- <chemin>/catnat_gaspar_AAAA-MM-JJ.csv`), à
+  relancer à chaque nouvelle version de la base.
 
 ### US-21 : Partager une alerte
 En tant que visiteur, je veux partager en un geste la menace qui pèse sur
@@ -466,6 +474,7 @@ Les tests et le code utilisent ces noms ; aucune valeur en dur ailleurs.
 | `INTERVALLE_CONTROLE_VIGILANCE_S` | 60 | Le fichier de contrôle de la vigilance Météo-France est relu chaque minute (US-11). |
 | `RETARD_MAX_JOURNAL_MIN` | 30 | Âge maximal du journal des lectures `dernieres_lectures`, toutes sources confondues (#164). Au-delà, la route publique `/api/sante` répond « en retard » (503, sans autre détail) et le surveillant GitHub Actions (`.github/workflows/surveillance.yml`, toutes les 15 minutes, indépendant de pg_cron) ouvre une issue, fermée au retour à la normale. Deux fois `INTERVALLE_MAX_LECTURE_NHC_MIN`, pour ne pas alerter sur une source lente ou un déploiement. |
 | `DUREE_APRES_PASSAGE_JOURS` | 7 (à confirmer) | Durée du mode « Après le passage » (US-22). Proposition, à valider avant de coder. |
+| `DELAI_DECLARATION_CATNAT_JOURS` | 30 | Délai de déclaration d'un sinistre à l'assureur après la publication d'un arrêté de catastrophe naturelle au Journal officiel (US-20). Fixé par service-public.gouv.fr, fiche F3076 (vérifiée le 10 avril 2026). |
 | `DELAI_CARTE_INTERACTIVE_S` | 8 | Délai laissé à la carte interactive pour se charger (US-14). Au-delà, ou dès que le téléphone signale l'économiseur de données ou une connexion 2G, la carte simplifiée en SVG la remplace. Choix produit du 2 décembre 2026. |
 
 Toutes les distances sont des distances orthodromiques (sur la sphère)
@@ -564,16 +573,27 @@ les avertissements passent donc avant les veilles.
 | Saint-Barthélemy | Saint-Barthélemy Météo (97123001), Aéroport de Saint-Barthélemy (97123005) |
 
 ### Arrêtés de catastrophe naturelle
-- Source : fichier « Arrêtés de catastrophe naturelle par commune »
-  (base GASPAR) sur data.gouv.fr, Licence Ouverte 2.0 (US-20).
+- Source : base GASPAR du ministère de la Transition écologique, archive
+  `gaspar.zip` de Géorisques (jeu « Base nationale de Gestion Assistée des
+  Procédures Administratives relatives aux Risques (GASPAR) » sur
+  data.gouv.fr, Licence Ouverte 2.0), fichier
+  `catnat_gaspar_AAAA-MM-JJ.csv` : CSV `;`, UTF-8, une ligne par arrêté,
+  commune, type et période. La date du nom de fichier est citée.
+- Le fichier « Arrêtés de catastrophe naturelle par commune » (TACCT),
+  prévu au départ, a été écarté le 15 décembre 2026 : plus ancien
+  (septembre 2025), types regroupés et sans date de publication au JO.
 - Communes rattachées par code INSEE : 971 Guadeloupe, 972 Martinique,
-  977 Saint-Barthélemy, 978 Saint-Martin.
-- Types retenus : vents cycloniques, submersion marine et action des
-  vagues, inondations.
-- À vérifier avant de coder : les libellés exacts des types, les codes
-  de Saint-Martin et Saint-Barthélemy dans le fichier (97801 et 97701,
-  ou anciens codes 97127 et 97123) et la présence des arrêtés d'Irma
-  (2017).
+  977 Saint-Barthélemy, 978 Saint-Martin (anciens codes 97123 et 97127).
+- Types retenus (`num_risque_jo`) : `VCY` Vents Cycloniques, `CMV` Chocs
+  Mécaniques liés à l'action des Vagues, `ICB` Inondations et/ou Coulées de
+  Boue. Écartés : mouvements et glissements de terrain, séismes, remontée
+  de nappe.
+- Dates : `date_debut` et `date_fin` (événement), `date_signature_arrete`,
+  `date_publication_jo`. L'export y ajoute une heure (01:00 ou 02:00) :
+  seul le jour compte.
+- Limites constatées sur le fichier du 2 novembre 2026 : ni Saint-Martin
+  ni Saint-Barthélemy (pas d'arrêté d'Irma 2017), et rien avant 1990 en
+  Guadeloupe et en Martinique (Hugo 1989 absent).
 
 ## Hors périmètre V1
 - Dégâts, nombre de blessés et de morts des cyclones historiques (V2).

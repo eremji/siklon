@@ -89,6 +89,34 @@ export const HISTORIQUE = traductions(
         `Source : Météo-France, données climatologiques de base horaires (Licence Ouverte 2.0). Import du ${date}.`,
       lien: "Données de Météo-France sur data.gouv.fr",
     },
+    catnat: {
+      titre: "Catastrophe naturelle",
+      intro: (periode: string) =>
+        `Communes reconnues en état de catastrophe naturelle pour un événement survenu ${periode}, pendant le passage du cyclone :`,
+      leJour: (jour: string) => `le ${jour}`,
+      duAu: (debut: string, fin: string) => `du ${debut} au ${fin}`,
+      arrete: (signature: string, jo: string) => `Arrêté du ${signature}, publié au Journal officiel le ${jo}`,
+      types: {
+        VCY: "Vents cycloniques",
+        CMV: "Chocs mécaniques liés à l'action des vagues",
+        ICB: "Inondations et coulées de boue",
+      },
+      separateur: " : ",
+      aucun:
+        "Aucun arrêté de catastrophe naturelle connu pour les communes de l'île pendant ce passage. La reconnaissance peut arriver plusieurs semaines après l'événement.",
+      horsPeriode: (annee: number) => `La base GASPAR ne recense aucun arrêté avant ${annee}.`,
+      horsBase: (ile: string) => `La base GASPAR ne recense pas les arrêtés de ${ile}.`,
+      horsRayon: (km: number, ville: string) =>
+        `Le centre n'est pas passé à moins de ${km} km de ${ville} : aucun arrêté n'est rapproché de ce cyclone.`,
+      pasEncore: "Les arrêtés de catastrophe naturelle ne sont pas encore disponibles.",
+      indisponible: "Les arrêtés sont momentanément indisponibles. Réessayez plus tard.",
+      assureur: (jours: number) =>
+        `Si votre commune est reconnue, déclarez le sinistre à votre assureur au plus tard ${jours} jours après la publication de l'arrêté au Journal officiel.`,
+      lienAssureur: "Indemnisation d'une catastrophe naturelle (service-public.gouv.fr)",
+      source: (date: string) =>
+        `Source : base GASPAR, ministère de la Transition écologique (Licence Ouverte 2.0). Fichier du ${date}.`,
+      lien: "Base GASPAR sur data.gouv.fr",
+    },
     carte: {
       description: (titre: string, n: number, ile: string | null) =>
         `Carte de la trajectoire de ${titre}, ${n} points${ile ? `, près de ${ile}` : ""}`,
@@ -225,6 +253,34 @@ export const HISTORIQUE = traductions(
       source: (date: string) =>
         `Source: Météo-France, hourly basic climatological data (Licence Ouverte 2.0). Imported on ${date}.`,
       lien: "Météo-France data on data.gouv.fr",
+    },
+    catnat: {
+      titre: "Natural disaster",
+      intro: (periode: string) =>
+        `Municipalities recognised as natural disaster areas for an event ${periode}, while the storm passed:`,
+      leJour: (jour: string) => `on ${jour}`,
+      duAu: (debut: string, fin: string) => `from ${debut} to ${fin}`,
+      arrete: (signature: string, jo: string) => `Order of ${signature}, published in the Journal officiel on ${jo}`,
+      types: {
+        VCY: "Cyclonic winds",
+        CMV: "Wave impact",
+        ICB: "Floods and mudslides",
+      },
+      separateur: ": ",
+      aucun:
+        "No natural disaster order is known for the island's municipalities during this passage. Recognition can come several weeks after the event.",
+      horsPeriode: (annee: number) => `The GASPAR database lists no order before ${annee}.`,
+      horsBase: (ile: string) => `The GASPAR database does not list the orders for ${ile}.`,
+      horsRayon: (km: number, ville: string) =>
+        `The centre did not come within ${km} km of ${ville}: no order is linked to this storm.`,
+      pasEncore: "Natural disaster orders are not available yet.",
+      indisponible: "The orders are temporarily unavailable. Please try again later.",
+      assureur: (jours: number) =>
+        `If your municipality is recognised, report the damage to your insurer no later than ${jours} days after the order is published in the Journal officiel.`,
+      lienAssureur: "Compensation after a natural disaster (service-public.gouv.fr, in French)",
+      source: (date: string) =>
+        `Source: GASPAR database, French Ministry for Ecological Transition (Licence Ouverte 2.0). File of ${date}.`,
+      lien: "GASPAR database on data.gouv.fr",
     },
     carte: {
       description: (titre: string, n: number, ile: string | null) =>

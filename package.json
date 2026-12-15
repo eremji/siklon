@@ -16,6 +16,7 @@
     "test:e2e": "playwright test",
     "import:hurdat2": "node --env-file-if-exists=.env.local --import ./scripts/resoudre-ts.mjs scripts/import-hurdat2.mts",
     "import:mesures": "node --env-file-if-exists=.env.local --import ./scripts/resoudre-ts.mjs scripts/import-mesures.mts",
+    "import:catnat": "node --env-file-if-exists=.env.local --import ./scripts/resoudre-ts.mjs scripts/import-catnat.mts",
     "prepare": "husky"
   },
   "dependencies": {
