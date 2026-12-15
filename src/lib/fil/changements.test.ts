@@ -1,0 +1,101 @@
+// US-29 (#202) : le fil de ce qui a changé, tiré de l'historique des alertes (US-09).
+import { describe, expect, it } from "vitest";
+import type { PeriodeAlerte } from "../db/historiqueAlertes";
+import { changementsDepuisPeriodes } from "./changements";
+
+const mf = (ile: string, niveau: string, debut: string, fin: string | null): PeriodeAlerte => ({
+  ile,
+  source: "meteo-france",
+  niveau,
+  systemeId: "al112026",
+  debut,
+  fin,
+});
+const nhc = (ile: string, niveau: string, debut: string, fin: string | null): PeriodeAlerte => ({
+  ile,
+  source: "nhc",
+  niveau,
+  systemeId: "al112026",
+  debut,
+  fin,
+});
+
+describe("changementsDepuisPeriodes", () => {
+  it("sans période, aucun changement", () => {
+    expect(changementsDepuisPeriodes([])).toEqual([]);
+  });
+
+  it("une vigilance en cours : un seul changement, à son début", () => {
+    expect(changementsDepuisPeriodes([mf("guadeloupe", "orange", "2026-12-04T10:00:00.000Z", null)])).toEqual([
+      {
+        id: "guadeloupe meteo-france orange debut 2026-12-04T10:00:00.000Z",
+        ile: "guadeloupe",
+        source: "meteo-france",
+        sorte: "debut",
+        niveau: "orange",
+        systemeId: "al112026",
+        heure: "2026-12-04T10:00:00.000Z",
+      },
+    ]);
+  });
+
+  it("un changement de niveau Météo-France tient en une ligne : la fin du jaune n'est pas répétée", () => {
+    const changements = changementsDepuisPeriodes([
+      mf("guadeloupe", "jaune", "2026-12-04T04:00:00.000Z", "2026-12-04T10:00:00.000Z"),
+      mf("guadeloupe", "orange", "2026-12-04T10:00:00.000Z", null),
+    ]);
+    expect(changements.map(({ sorte, niveau, heure }) => [sorte, niveau, heure])).toEqual([
+      ["debut", "orange", "2026-12-04T10:00:00.000Z"],
+      ["debut", "jaune", "2026-12-04T04:00:00.000Z"],
+    ]);
+  });
+
+  it("une vigilance close sans niveau suivant (retour au vert) : sa fin est un changement", () => {
+    const changements = changementsDepuisPeriodes([mf("guadeloupe", "orange", "2026-12-04T10:00:00.000Z", "2026-12-05T08:00:00.000Z")]);
+    expect(changements.map(({ sorte, niveau, heure }) => [sorte, niveau, heure])).toEqual([
+      ["fin", "orange", "2026-12-05T08:00:00.000Z"],
+      ["debut", "orange", "2026-12-04T10:00:00.000Z"],
+    ]);
+  });
+
+  it("une alerte close à son début garde ses deux lignes", () => {
+    const changements = changementsDepuisPeriodes([nhc("dominique", "TWA", "2026-12-04T01:00:00.000Z", "2026-12-04T01:00:00.000Z")]);
+    expect(changements.map(({ sorte }) => sorte)).toEqual(["debut", "fin"]);
+  });
+
+  it("alertes NHC : chaque veille ou avertissement a son début et sa fin, même s'ils se recouvrent", () => {
+    const changements = changementsDepuisPeriodes([
+      nhc("dominique", "TWA", "2026-12-04T01:00:00.000Z", "2026-12-04T13:00:00.000Z"),
+      nhc("dominique", "HWA", "2026-12-04T04:00:00.000Z", "2026-12-04T10:00:00.000Z"),
+    ]);
+    expect(changements.map(({ sorte, niveau, heure }) => [sorte, niveau, heure])).toEqual([
+      ["fin", "TWA", "2026-12-04T13:00:00.000Z"],
+      ["fin", "HWA", "2026-12-04T10:00:00.000Z"],
+      ["debut", "HWA", "2026-12-04T04:00:00.000Z"],
+      ["debut", "TWA", "2026-12-04T01:00:00.000Z"],
+    ]);
+  });
+
+  it("la fin d'une période d'une autre île ou d'une autre source n'est pas masquée", () => {
+    const changements = changementsDepuisPeriodes([
+      mf("guadeloupe", "jaune", "2026-12-04T04:00:00.000Z", "2026-12-04T10:00:00.000Z"),
+      mf("martinique", "orange", "2026-12-04T10:00:00.000Z", null),
+      nhc("guadeloupe", "TWA", "2026-12-04T10:00:00.000Z", null),
+    ]);
+    expect(changements.map(({ ile, source, sorte, niveau }) => [ile, source, sorte, niveau])).toEqual([
+      ["guadeloupe", "meteo-france", "fin", "jaune"],
+      ["martinique", "meteo-france", "debut", "orange"],
+      ["guadeloupe", "nhc", "debut", "TWA"],
+      ["guadeloupe", "meteo-france", "debut", "jaune"],
+    ]);
+  });
+
+  it("du plus récent au plus ancien, quel que soit l'ordre des îles", () => {
+    const changements = changementsDepuisPeriodes([
+      mf("guadeloupe", "jaune", "2026-12-01T04:00:00.000Z", null),
+      mf("martinique", "jaune", "2026-12-03T04:00:00.000Z", null),
+      nhc("dominique", "TWA", "2026-12-02T04:00:00.000Z", null),
+    ]);
+    expect(changements.map(({ ile }) => ile)).toEqual(["martinique", "dominique", "guadeloupe"]);
+  });
+});

@@ -3,7 +3,7 @@
 import type { PGlite } from "@electric-sql/pglite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { baseMigree } from "../test/poolPglite";
-import { changerNiveauVigilance, lirePeriodes, lirePeriodesDuSysteme, synchroniserAlertesNhc } from "./historiqueAlertes";
+import { changerNiveauVigilance, lirePeriodes, lirePeriodesDesIles, lirePeriodesDuSysteme, synchroniserAlertesNhc } from "./historiqueAlertes";
 
 const DEMARRAGE_PGLITE_MS = 30_000;
 
@@ -133,5 +133,26 @@ describe("lecture par système", () => {
       { ile: "martinique", source: "meteo-france", niveau: "jaune", systemeId: "al052027", debut: "2027-09-10T12:00:00.000Z", fin: "2027-09-10T18:00:00.000Z" },
       { ile: "martinique", source: "meteo-france", niveau: "orange", systemeId: "al052027", debut: "2027-09-10T18:00:00.000Z", fin: null },
     ]);
+  });
+});
+
+describe("lecture de plusieurs îles (US-29)", () => {
+  it("rend les périodes des îles demandées seulement, de la plus ancienne à la plus récente", async () => {
+    await changerNiveauVigilance(db, "guadeloupe", { niveau: "jaune", systemeId: "al052027", heure: "2027-09-10T12:00:00Z" });
+    await synchroniserAlertesNhc(db, "dominique", [{ code: "TWA", systemeId: "al052027", debut: "2027-09-10T09:00:00Z" }], "2027-09-10T09:05:00Z");
+    await changerNiveauVigilance(db, "martinique", { niveau: "jaune", systemeId: "al052027", heure: "2027-09-10T08:00:00Z" });
+    await db.exec("set role siklon_lecture");
+
+    expect(await lirePeriodesDesIles(db, ["guadeloupe", "dominique"])).toEqual([
+      { ile: "dominique", source: "nhc", niveau: "TWA", systemeId: "al052027", debut: "2027-09-10T09:00:00.000Z", fin: null },
+      { ile: "guadeloupe", source: "meteo-france", niveau: "jaune", systemeId: "al052027", debut: "2027-09-10T12:00:00.000Z", fin: null },
+    ]);
+  });
+
+  it("sans île, ne lit rien", async () => {
+    await changerNiveauVigilance(db, "guadeloupe", { niveau: "jaune", systemeId: "al052027", heure: "2027-09-10T12:00:00Z" });
+    await db.exec("set role siklon_lecture");
+
+    expect(await lirePeriodesDesIles(db, [])).toEqual([]);
   });
 });

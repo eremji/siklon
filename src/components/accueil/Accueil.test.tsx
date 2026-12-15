@@ -10,6 +10,7 @@ import points from "@/lib/nhc/__fixtures__/prevision-at1-points.json";
 import type { EtatFlux } from "@/lib/nhc/client";
 import { lirePositionsPrevues } from "@/lib/nhc/positions";
 import type { SystemeActif } from "@/lib/nhc/systemes";
+import type { Changement } from "@/lib/fil/changements";
 import type { AlerteIle } from "@/lib/partage/ile";
 import { Accueil } from "./Accueil";
 
@@ -203,5 +204,85 @@ describe("Accueil en vigilance rouge ou violette : l'écran d'action (US-26)", (
     );
     expect(screen.getByRole("list", { name: "What to do now" })).toHaveTextContent("Follow instructions");
     expect(screen.getByRole("link", { name: "See all 10 actions" })).toHaveAttribute("href", "/en/iles/guadeloupe/checklist");
+  });
+});
+
+describe("Accueil : ce qui a changé (US-29)", () => {
+  const changement = (niveau: string, heure: string, sorte: "debut" | "fin" = "debut"): Changement => ({
+    id: `guadeloupe meteo-france ${niveau} ${sorte} ${heure}`,
+    ile: "guadeloupe",
+    source: "meteo-france",
+    sorte,
+    niveau,
+    systemeId: "al112026",
+    heure,
+  });
+  const changements = [
+    changement("orange", "2026-09-10T10:00:00.000Z"),
+    changement("jaune", "2026-09-09T22:00:00.000Z"),
+    changement("jaune", "2026-09-08T22:00:00.000Z", "fin"),
+  ];
+  const positions = { al112026: lirePositionsPrevues(points, "AT1")! };
+  const jeudiMidi = new Date("2026-09-10T16:00:00.000Z");
+
+  it("sous le passage du système : les 2 derniers changements, avec leur source, puis le lien vers la carte", () => {
+    render(
+      <Accueil iles={[{ ile: guadeloupe, alerte: orange }]} compte={false} gestes={null} flux={actif} positions={positions} changements={changements} maintenant={jeudiMidi} langue="fr" />,
+    );
+
+    const fil = screen.getByRole("region", { name: "Ce qui a changé" });
+    expect(within(fil).getAllByRole("listitem").map((ligne) => ligne.textContent)).toEqual([
+      "Guadeloupe en vigilance orangeMétéo-France · 10 septembre à 06 h 00",
+      "Guadeloupe en vigilance jauneMétéo-France · 9 septembre à 18 h 00",
+    ]);
+    expect(fil).toHaveTextContent("Heures : heure des Antilles françaises.");
+    const passage = screen.getByRole("region", { name: /^Kyle passera au plus près/ });
+    const carte = screen.getByRole("link", { name: "Voir la carte des systèmes actifs" });
+    expect(passage.compareDocumentPosition(fil) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(fil.compareDocumentPosition(carte) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("dans l'écran d'action aussi, sous le passage du système", () => {
+    render(
+      <Accueil iles={[{ ile: guadeloupe, alerte: rouge }]} compte={false} gestes={null} flux={actif} positions={positions} changements={changements} maintenant={jeudiMidi} langue="fr" />,
+    );
+
+    const fil = screen.getByRole("region", { name: "Ce qui a changé" });
+    const passage = screen.getByRole("region", { name: /^Kyle passera au plus près/ });
+    expect(passage.compareDocumentPosition(fil) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("sans système actif : sous « Rien à signaler »", () => {
+    render(
+      <Accueil iles={[{ ile: guadeloupe, alerte: orange }]} compte={false} gestes={null} flux={calme} positions={{}} changements={changements} maintenant={maintenant} langue="fr" />,
+    );
+
+    const calmeTitre = screen.getByRole("heading", { name: "Rien à signaler" });
+    const fil = screen.getByRole("region", { name: "Ce qui a changé" });
+    expect(calmeTitre.compareDocumentPosition(fil) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("sans changement enregistré, ou historique illisible : pas de section", () => {
+    const { rerender } = render(
+      <Accueil iles={[{ ile: guadeloupe, alerte: orange }]} compte={false} gestes={null} flux={calme} positions={{}} changements={[]} maintenant={maintenant} langue="fr" />,
+    );
+    expect(screen.queryByRole("region", { name: "Ce qui a changé" })).toBeNull();
+
+    rerender(
+      <Accueil iles={[{ ile: guadeloupe, alerte: orange }]} compte={false} gestes={null} flux={calme} positions={{}} changements={null} maintenant={maintenant} langue="fr" />,
+    );
+    expect(screen.queryByRole("region", { name: "Ce qui a changé" })).toBeNull();
+  });
+
+  it("en anglais", () => {
+    render(
+      <FournisseurLangue langue="en">
+        <Accueil iles={[{ ile: guadeloupe, alerte: orange }]} compte={false} gestes={null} flux={calme} positions={{}} changements={changements} maintenant={maintenant} langue="en" />
+      </FournisseurLangue>,
+    );
+
+    const fil = screen.getByRole("region", { name: "What changed" });
+    expect(within(fil).getAllByRole("listitem")[0]).toHaveTextContent("Guadeloupe: orange vigilanceMétéo-France · 10 September at 6:00 am");
+    expect(fil).toHaveTextContent("Times: Atlantic Standard Time, UTC−4.");
   });
 });
