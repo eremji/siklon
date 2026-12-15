@@ -5,8 +5,7 @@ import { ileEnAction } from "@/lib/accueil/ecranAction";
 import { COOKIE_ILE, ileDuCookie } from "@/lib/accueil/ileChoisie";
 import { ilesSuiviesCourantes } from "@/lib/accueil/ilesSuiviesCourantes";
 import { alerteDeLIle, fixturesDeLaRequete } from "@/lib/accueil/lectures";
-import { periodesDesIlesEnCache } from "@/lib/db/filEnCache";
-import { changementsDepuisPeriodes } from "@/lib/fil/changements";
+import { filDesIlesEnCache } from "@/lib/db/filEnCache";
 import type { Langue } from "@/lib/langues";
 import { fluxNhc, positionsNhc } from "@/lib/nhc/lecture";
 import { Accueil } from "./Accueil";
@@ -23,10 +22,10 @@ export async function ContenuAccueil({ langue }: { langue: Langue }) {
   const [suivies, magasin, fixtures] = await Promise.all([ilesSuiviesCourantes(), cookies(), fixturesDeLaRequete()]);
   const choisie = ileDuCookie(magasin.get(COOKIE_ILE)?.value);
   const iles = suivies.length > 0 ? suivies : choisie ? [choisie] : [];
-  const [flux, alertes, periodes] = await Promise.all([
+  const [flux, alertes, changements] = await Promise.all([
     fluxNhc(fixtures.nhc),
     Promise.all(iles.map((ile) => alerteDeLIle(ile, fixtures))),
-    iles.length > 0 ? periodesDesIlesEnCache(iles.map(({ slug }) => slug).sort()).catch(() => null) : [],
+    iles.length > 0 ? filDesIlesEnCache(iles.map(({ slug }) => slug).sort()).catch(() => null) : [],
   ]);
   const systemes = flux.etat === "ok" ? flux.systemes : [];
   // Les gestes cochés ne sont lus que pour l'écran d'action (US-26) : en rouge ou en violet.
@@ -41,7 +40,7 @@ export async function ContenuAccueil({ langue }: { langue: Langue }) {
       gestes={gestes}
       flux={flux}
       positions={positions}
-      changements={periodes && changementsDepuisPeriodes(periodes)}
+      changements={changements}
       maintenant={new Date()}
       langue={langue}
     />

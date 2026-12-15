@@ -1,7 +1,8 @@
 // US-29 (#202) : le fil de ce qui a changé, tiré de l'historique des alertes (US-09).
 import { describe, expect, it } from "vitest";
 import type { PeriodeAlerte } from "../db/historiqueAlertes";
-import { changementsDepuisPeriodes, filtrerChangements, filtreDepuisRecherche, systemesDuFil } from "./changements";
+import type { EvenementSysteme } from "../db/evenementsSystemes";
+import { changementsDepuisPeriodes, changementsDuFil, filtrerChangements, filtreDepuisRecherche, systemesDuFil } from "./changements";
 
 const mf = (ile: string, niveau: string, debut: string, fin: string | null): PeriodeAlerte => ({
   ile,
@@ -150,5 +151,65 @@ describe("filtreDepuisRecherche", () => {
     expect(filtreDepuisRecherche({ ile: "barbade" }, iles, systemes)).toEqual({ sorte: "tout" });
     expect(filtreDepuisRecherche({ systeme: "al012026" }, iles, systemes)).toEqual({ sorte: "tout" });
     expect(filtreDepuisRecherche({ ile: ["guadeloupe", "dominique"] }, iles, systemes)).toEqual({ sorte: "tout" });
+  });
+});
+
+// Livraison 3 : changements de catégorie annoncés par le NHC et estimations Siklon (entrée et sortie du rayon).
+const evenement = (
+  sorte: EvenementSysteme["sorte"],
+  stade: string,
+  avisNumero: string,
+  heure: string,
+): EvenementSysteme => ({ ile: "guadeloupe", systemeId: "al112026", nom: "Kyle", sorte, stade, avisNumero, heure });
+
+describe("changementsDuFil", () => {
+  it("un changement de catégorie produit une ligne de source NHC, à l'heure de l'avis", () => {
+    expect(changementsDuFil([], [evenement("categorie", "HU2", "15", "2026-12-04T15:00:00.000Z")])).toEqual([
+      {
+        id: "guadeloupe al112026 categorie 15",
+        ile: "guadeloupe",
+        source: "nhc",
+        sorte: "categorie",
+        niveau: "HU2",
+        systemeId: "al112026",
+        nom: "Kyle",
+        avis: "15",
+        heure: "2026-12-04T15:00:00.000Z",
+      },
+    ]);
+  });
+
+  it("l'entrée et la sortie du rayon sont des estimations Siklon, distinctes des sources officielles", () => {
+    const changements = changementsDuFil(
+      [],
+      [
+        evenement("entree-rayon", "TS", "12", "2026-12-03T21:00:00.000Z"),
+        evenement("sortie-rayon", "HU1", "18", "2026-12-05T21:00:00.000Z"),
+      ],
+    );
+    expect(changements.map(({ source, sorte, avis }) => [source, sorte, avis])).toEqual([
+      ["siklon", "sortie-rayon", "18"],
+      ["siklon", "entree-rayon", "12"],
+    ]);
+  });
+
+  it("mêle périodes d'alerte et événements des systèmes, du plus récent au plus ancien", () => {
+    const changements = changementsDuFil(
+      [nhc("guadeloupe", "HWA", "2026-12-04T09:00:00.000Z", null)],
+      [
+        evenement("entree-rayon", "TS", "12", "2026-12-03T21:00:00.000Z"),
+        evenement("categorie", "HU1", "14", "2026-12-04T15:00:00.000Z"),
+      ],
+    );
+    expect(changements.map(({ sorte }) => sorte)).toEqual(["categorie", "debut", "entree-rayon"]);
+  });
+
+  it("le filtre d'un système garde ses changements de catégorie et ses estimations", () => {
+    const changements = changementsDuFil(
+      [],
+      [evenement("categorie", "HU1", "14", "2026-12-04T15:00:00.000Z"), { ...evenement("entree-rayon", "TS", "3", "2026-12-04T12:00:00.000Z"), systemeId: "al122026" }],
+    );
+    expect(filtrerChangements(changements, { sorte: "systeme", systemeId: "al112026" }).map(({ sorte }) => sorte)).toEqual(["categorie"]);
+    expect(systemesDuFil(changements)).toEqual(["al112026", "al122026"]);
   });
 });

@@ -69,4 +69,45 @@ describe("ListeChangements", () => {
     rendre([changement({ ile: "atlantide", source: "meteo-france", sorte: "debut", niveau: "orange", heure: orange.heure }), changement({ ...orange, niveau: "fuchsia" })]);
     expect(screen.queryAllByRole("listitem")).toHaveLength(0);
   });
+
+  describe("événements des systèmes (livraison 3)", () => {
+    const systeme = (sorte: Changement["sorte"], niveau: string, avis: string, heure: string) =>
+      changement({ ile: "guadeloupe", source: sorte === "categorie" ? "nhc" : "siklon", sorte, niveau, heure, nom: "Kyle", avis });
+    const categorie = systeme("categorie", "HU2", "15", "2026-12-04T15:00:00.000Z");
+    const tempete = systeme("categorie", "TS", "9", "2026-12-03T15:00:00.000Z");
+    const entree = systeme("entree-rayon", "TS", "12", "2026-12-04T03:00:00.000Z");
+    const sortie = systeme("sortie-rayon", "HU1", "18", "2026-12-05T21:00:00.000Z");
+
+    it("un changement de catégorie cite l'avis du NHC ; une estimation Siklon est marquée comme telle", () => {
+      rendre([sortie, categorie, entree, tempete]);
+      expect(screen.getAllByRole("listitem").map((ligne) => ligne.textContent)).toEqual([
+        "Guadeloupe : Kyle ne devrait plus passer à moins de 300 km (avis NHC n° 18)Estimation Siklon · 5 décembre à 17 h 00",
+        "Guadeloupe : Kyle devient ouragan de catégorie 2 (avis n° 15)NHC · 4 décembre à 11 h 00",
+        "Guadeloupe : Kyle devrait passer à moins de 300 km (avis NHC n° 12)Estimation Siklon · 3 décembre à 23 h 00",
+        "Guadeloupe : Kyle devient tempête tropicale (avis n° 9)NHC · 3 décembre à 11 h 00",
+      ]);
+    });
+
+    it("chaque événement d'un système ouvre sa fiche", () => {
+      rendre([categorie, entree]);
+      expect(screen.getByRole("link", { name: /devient ouragan/ })).toHaveAttribute("href", "/fr/systemes/al112026");
+      expect(screen.getByRole("link", { name: /devrait passer/ })).toHaveAttribute("href", "/fr/systemes/al112026");
+    });
+
+    it("en anglais", () => {
+      rendre([sortie, categorie, entree, tempete], "en");
+      expect(screen.getAllByRole("listitem").map((ligne) => ligne.textContent)).toEqual([
+        "Guadeloupe: Kyle no longer expected within 300 km (NHC advisory 18)Siklon estimate · 5 December at 5:00 pm",
+        "Guadeloupe: Kyle becomes Category 2 hurricane (advisory 15)NHC · 4 December at 11:00 am",
+        "Guadeloupe: Kyle expected within 300 km (NHC advisory 12)Siklon estimate · 3 December at 11:00 pm",
+        "Guadeloupe: Kyle becomes tropical storm (advisory 9)NHC · 3 December at 11:00 am",
+      ]);
+    });
+
+    it("un stade inconnu ou un événement sans nom ni avis : aucune ligne", () => {
+      rendre([{ ...categorie, niveau: "HU7" }, { ...entree, nom: undefined }, { ...tempete, avis: undefined }]);
+      expect(screen.queryAllByRole("listitem")).toHaveLength(0);
+    });
+  });
 });
+
