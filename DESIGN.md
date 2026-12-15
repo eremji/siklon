@@ -159,6 +159,8 @@ Le logo fourni par le porteur (spirale et lettrage « Siklon ») est repris
 tel quel, mais recoloré : son rouge et son orange sont des couleurs de
 vigilance. Tracés : `src/lib/logo/traces.ts`. Maquettes : canevas
 https://claude.ai/artifact/DnRE5t57qgUzCwVyaztsjz (artboards Icone, LogoApp).
+La refonte G le garde tel quel, plutôt que la spirale du prototype G
+(décision du porteur, 2026-12-15, #207).
 
 - **Deux teintes** : les bras et les lettres « rouges » d'origine en
   `--text`, les bras « orange » et le « o » en `--accent`. En clair : encre
@@ -173,8 +175,9 @@ https://claude.ai/artifact/DnRE5t57qgUzCwVyaztsjz (artboards Icone, LogoApp).
   turquoise #5EC4C9 (`--accent` Veilleuse) sur fond Lagon #0E5E6F
   (`--header`). Contraste de chaque teinte sur le fond ≥ 3:1. La spirale
   occupe 74 % de la hauteur, 56 % pour l'icône Android découpée
-  (« maskable »). Fichiers : `src/app/icon.svg` (onglet), PNG 192 et
-  512 px, icône Android et icône Apple 180 px carrée, dessinés au build
+  (« maskable »). Fichiers : `src/app/icon.svg` (onglet), `favicon.ico`
+  (16, 32 et 48 px, rendu de `icon.svg` par `scripts/favicon.mts`), PNG
+  192 et 512 px, icône Android et icône Apple 180 px carrée, dessinés au build
   (`src/lib/pwa/DessinIcone.tsx`). iOS arrondit lui-même les angles.
 - **Écran de démarrage** : aucun pour l'instant. iOS 27 ignore les images
   `apple-touch-startup-image` et affiche un écran blanc (clair) ou noir
