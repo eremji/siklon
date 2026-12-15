@@ -194,18 +194,16 @@ https://claude.ai/artifact/DnRE5t57qgUzCwVyaztsjz (artboards Icone, LogoApp).
 Barre d'onglets fixe en bas de l'écran (`BarreNavigation`), pleine
 largeur, fond `--bg`, filet `--soft` au-dessus, marge basse de la zone
 sûre de l'iPhone. Onglets de largeur égale, icône en trait au-dessus du
-libellé. La cible est de quatre onglets : **Accueil**, **Carte**,
+libellé. Quatre onglets (décision 7) : **Accueil**, **Carte**,
 **Alertes**, **Compte**. L'onglet actif a son icône sur une pastille
 `--accent` (icône `--on-accent`) et son libellé en `--text` gras ; les
 autres sont en `--text-2`. Chaque onglet mesure au moins 52 px de haut.
 
-3 onglets en attendant l'US-29 ; la décision 7 (4 onglets) reste la cible
-(arbitrage provisoire du 2026-12-07) : aucune page ne liste encore les
-alertes, et un onglet Alertes qui ouvrirait la même page que l'Accueil
-serait trompeur. L'US-29 (#202) l'ajoutera avec sa page. Depuis l'US-24
-(#197), Accueil mène à `/` (en cours aussi sur la liste et les pages des
-îles et l'historique), Carte à `/carte` (en cours aussi sur les fiches des
-systèmes), Compte à `/compte`. Sans compte, l'île choisie est mémorisée
+Accueil mène à `/` (en cours aussi sur la liste et les pages des îles et
+l'historique), Carte à `/carte` (en cours aussi sur les fiches des
+systèmes), Alertes à `/alertes` (US-29, #202 : le fil complet de ce qui a
+changé, filtré par l'adresse `?ile=…` ou `?systeme=…`), Compte à
+`/compte`. Sans compte, l'île choisie est mémorisée
 un an sur le téléphone (cookie `siklon-ile`).
 
 ## En-tête

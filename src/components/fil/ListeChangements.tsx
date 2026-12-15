@@ -4,6 +4,7 @@ import { nomIle, trouverIle } from "@/lib/iles";
 import type { Langue } from "@/lib/langues";
 import { TYPES_ALERTE } from "@/lib/nhc/alertes";
 import { formaterHeureAntilles } from "@/lib/nhc/fraicheur";
+import { estIdSysteme } from "@/lib/nhc/identifiant";
 import { estCode } from "@/lib/nhc/watches";
 import { FIL } from "@/lib/textes/fil";
 import { estNiveau, infoNiveau } from "@/lib/vigilance/niveaux";
@@ -25,22 +26,33 @@ function phrase({ ile: slug, source, sorte, niveau }: Changement, langue: Langue
   return null;
 }
 
+/** Une ligne NHC ouvre la fiche de son système ; les autres, la page de l'île. */
+function destination({ ile, source, systemeId }: Changement): string {
+  return source === "nhc" && systemeId !== null && estIdSysteme(systemeId) ? `/systemes/${systemeId}` : `/iles/${ile}`;
+}
+
 /**
  * US-29 (#202) : les lignes du fil de ce qui a changé, dans l'ordre reçu (du plus récent au plus
- * ancien), jusqu'à `limite`. Chaque ligne porte sa source et son heure, et mène à la page de l'île.
+ * ancien), jusqu'à `limite`. Chaque ligne porte sa source et son heure, et mène à la page de l'île ou à la fiche du système.
  * Sans titre ni encadré : l'accueil (et le bloc de chaque île, US-24) l'insère sous son propre titre.
  */
-export function ListeChangements({ changements, limite, langue }: { changements: Changement[]; limite?: number; langue: Langue }) {
+export function ListeChangements({ changements, limite, nom, langue }: {
+  changements: Changement[];
+  limite?: number;
+  /** Nom de la liste pour les lecteurs d'écran, quand aucun titre ne la précède. */
+  nom?: string;
+  langue: Langue;
+}) {
   const textes = FIL[langue];
   const lignes = changements
     .map((changement) => ({ changement, texte: phrase(changement, langue) }))
     .filter((ligne): ligne is { changement: Changement; texte: string } => ligne.texte !== null)
     .slice(0, limite);
   return (
-    <ul className="flex flex-col">
+    <ul aria-label={nom} className="flex flex-col">
       {lignes.map(({ changement, texte }) => (
         <li key={changement.id} className="border-b border-soft last:border-b-0">
-          <Lien href={`/iles/${changement.ile}`} className="flex min-h-11 flex-col justify-center gap-0.5 py-3">
+          <Lien href={destination(changement)} className="flex min-h-11 flex-col justify-center gap-0.5 py-3">
             <span className="text-base font-bold">{texte}</span>
             <span className="text-sm text-muted tabular-nums">
               {textes.ligneSource(textes.sources[changement.source], formaterHeureAntilles(changement.heure, langue))}

@@ -1,7 +1,7 @@
 // US-29 (#202) : le fil de ce qui a changé, tiré de l'historique des alertes (US-09).
 import { describe, expect, it } from "vitest";
 import type { PeriodeAlerte } from "../db/historiqueAlertes";
-import { changementsDepuisPeriodes } from "./changements";
+import { changementsDepuisPeriodes, filtrerChangements, filtreDepuisRecherche, systemesDuFil } from "./changements";
 
 const mf = (ile: string, niveau: string, debut: string, fin: string | null): PeriodeAlerte => ({
   ile,
@@ -97,5 +97,58 @@ describe("changementsDepuisPeriodes", () => {
       nhc("dominique", "TWA", "2026-12-02T04:00:00.000Z", null),
     ]);
     expect(changements.map(({ ile }) => ile)).toEqual(["martinique", "dominique", "guadeloupe"]);
+  });
+});
+
+describe("filtrerChangements", () => {
+  const changements = changementsDepuisPeriodes([
+    mf("guadeloupe", "orange", "2026-12-04T10:00:00.000Z", null),
+    nhc("dominique", "HWA", "2026-12-04T09:00:00.000Z", null),
+    { ...nhc("dominique", "TWA", "2026-12-03T09:00:00.000Z", "2026-12-03T21:00:00.000Z"), systemeId: "al102026" },
+    { ...mf("martinique", "jaune", "2026-12-02T09:00:00.000Z", null), systemeId: null },
+  ]);
+  const ids = (liste: { id: string }[]) => liste.map(({ id }) => id);
+
+  it("filtrer les changements par île ou par système", () => {
+    expect(filtrerChangements(changements, { sorte: "tout" })).toEqual(changements);
+    expect(ids(filtrerChangements(changements, { sorte: "ile", ile: "dominique" }))).toEqual([
+      "dominique nhc HWA debut 2026-12-04T09:00:00.000Z",
+      "dominique nhc TWA fin 2026-12-03T21:00:00.000Z",
+      "dominique nhc TWA debut 2026-12-03T09:00:00.000Z",
+    ]);
+    expect(ids(filtrerChangements(changements, { sorte: "systeme", systemeId: "al112026" }))).toEqual([
+      "guadeloupe meteo-france orange debut 2026-12-04T10:00:00.000Z",
+      "dominique nhc HWA debut 2026-12-04T09:00:00.000Z",
+    ]);
+  });
+
+  it("une île ou un système sans changement : liste vide", () => {
+    expect(filtrerChangements(changements, { sorte: "ile", ile: "barbade" })).toEqual([]);
+    expect(filtrerChangements(changements, { sorte: "systeme", systemeId: "al012026" })).toEqual([]);
+  });
+
+  it("les systèmes du fil, sans doublon, du plus récent au plus ancien ; les changements sans système n'en donnent pas", () => {
+    expect(systemesDuFil(changements)).toEqual(["al112026", "al102026"]);
+    expect(systemesDuFil([])).toEqual([]);
+  });
+});
+
+describe("filtreDepuisRecherche", () => {
+  const iles = ["guadeloupe", "dominique"];
+  const systemes = ["al112026"];
+
+  it("sans paramètre : tout", () => {
+    expect(filtreDepuisRecherche({}, iles, systemes)).toEqual({ sorte: "tout" });
+  });
+
+  it("une île suivie ou un système du fil", () => {
+    expect(filtreDepuisRecherche({ ile: "dominique" }, iles, systemes)).toEqual({ sorte: "ile", ile: "dominique" });
+    expect(filtreDepuisRecherche({ systeme: "al112026" }, iles, systemes)).toEqual({ sorte: "systeme", systemeId: "al112026" });
+  });
+
+  it("une île non suivie, un système absent du fil ou un paramètre répété : tout, jamais une liste vide trompeuse", () => {
+    expect(filtreDepuisRecherche({ ile: "barbade" }, iles, systemes)).toEqual({ sorte: "tout" });
+    expect(filtreDepuisRecherche({ systeme: "al012026" }, iles, systemes)).toEqual({ sorte: "tout" });
+    expect(filtreDepuisRecherche({ ile: ["guadeloupe", "dominique"] }, iles, systemes)).toEqual({ sorte: "tout" });
   });
 });

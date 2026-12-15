@@ -38,3 +38,38 @@ export function changementsDepuisPeriodes(periodes: PeriodeAlerte[]): Changement
   // Tri stable : à heure égale, l'ordre des périodes reçues est gardé.
   return changements.sort((a, b) => instant(b.heure) - instant(a.heure));
 }
+
+/** Filtres de l'onglet Alertes : tout le fil, une île suivie, ou un système. */
+export type FiltreFil = { sorte: "tout" } | { sorte: "ile"; ile: string } | { sorte: "systeme"; systemeId: string };
+
+/** Les changements qui passent le filtre, dans l'ordre reçu. */
+export function filtrerChangements(changements: Changement[], filtre: FiltreFil): Changement[] {
+  switch (filtre.sorte) {
+    case "tout":
+      return changements;
+    case "ile":
+      return changements.filter((changement) => changement.ile === filtre.ile);
+    case "systeme":
+      return changements.filter((changement) => changement.systemeId === filtre.systemeId);
+  }
+}
+
+/** Identifiants des systèmes rattachés aux changements, sans doublon, dans l'ordre reçu. */
+export function systemesDuFil(changements: Changement[]): string[] {
+  return [...new Set(changements.flatMap(({ systemeId }) => (systemeId === null ? [] : [systemeId])))];
+}
+
+/**
+ * Le filtre demandé dans l'adresse (`?ile=…` ou `?systeme=…`), s'il désigne une île affichée ou un
+ * système du fil ; sinon tout le fil, plutôt qu'une liste vide qui laisserait croire au calme.
+ */
+export function filtreDepuisRecherche(
+  recherche: { ile?: string | string[]; systeme?: string | string[] },
+  iles: string[],
+  systemes: string[],
+): FiltreFil {
+  const { ile, systeme } = recherche;
+  if (typeof ile === "string" && iles.includes(ile)) return { sorte: "ile", ile };
+  if (typeof systeme === "string" && systemes.includes(systeme)) return { sorte: "systeme", systemeId: systeme };
+  return { sorte: "tout" };
+}

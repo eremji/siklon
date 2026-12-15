@@ -21,13 +21,13 @@ function actif() {
     .map((lien) => lien.textContent);
 }
 
-// Refonte G (#196, DESIGN.md « Navigation ») : 4 onglets à terme. En attendant l'US-29 (#202), qui
-// ajoutera Alertes avec sa page, 3 onglets. Depuis l'US-24 (#197), Accueil est `/` et la carte `/carte`.
+// Refonte G (#196, DESIGN.md « Navigation ») : 4 onglets (décision 7). Alertes est venu avec sa page
+// (US-29, #202). Depuis l'US-24 (#197), Accueil est `/` et la carte `/carte`.
 describe("BarreNavigation", () => {
-  it("a trois onglets dans l'ordre Accueil, Carte, Compte, sans Alertes avant l'US-29", () => {
+  it("a quatre onglets dans l'ordre Accueil, Carte, Alertes, Compte", () => {
     chemin.actuel = "/fr";
     render(<BarreNavigation langue="fr" />);
-    expect(onglets().map((lien) => lien.textContent)).toEqual(["Accueil", "Carte", "Compte"]);
+    expect(onglets().map((lien) => lien.textContent)).toEqual(["Accueil", "Carte", "Alertes", "Compte"]);
   });
 
   it("mène aux pages existantes, dans la langue de la page", () => {
@@ -35,6 +35,7 @@ describe("BarreNavigation", () => {
     render(<BarreNavigation langue="fr" />);
     expect(onglet("Accueil")).toHaveAttribute("href", "/fr");
     expect(onglet("Carte")).toHaveAttribute("href", "/fr/carte");
+    expect(onglet("Alertes")).toHaveAttribute("href", "/fr/alertes");
     expect(onglet("Compte")).toHaveAttribute("href", "/fr/compte");
   });
 
@@ -58,6 +59,8 @@ describe("BarreNavigation", () => {
     ["/fr/carte", "Carte"],
     ["/en/carte", "Carte"],
     ["/fr/systemes/al112026", "Carte"],
+    ["/fr/alertes", "Alertes"],
+    ["/en/alertes", "Alertes"],
     ["/fr/compte", "Compte"],
     ["/fr/compte/connexion", "Compte"],
     ["/en/compte/inscription", "Compte"],
@@ -75,7 +78,7 @@ describe("BarreNavigation", () => {
 
   it("sans adresse connue (prérendu), n'a aucun onglet en cours", () => {
     render(<BarreNavigationSansSection langue="fr" />);
-    expect(onglets()).toHaveLength(3);
+    expect(onglets()).toHaveLength(4);
     expect(actif()).toEqual([]);
   });
 });
@@ -85,7 +88,7 @@ describe("BarreNavigation en anglais", () => {
     chemin.actuel = "/en/iles";
     render(<BarreNavigation langue="en" />);
     const barre = screen.getByRole("navigation", { name: "Main navigation" });
-    expect(within(barre).getAllByRole("link").map((lien) => lien.textContent)).toEqual(["Home", "Map", "Account"]);
+    expect(within(barre).getAllByRole("link").map((lien) => lien.textContent)).toEqual(["Home", "Map", "Alerts", "Account"]);
     expect(within(barre).getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
     expect(within(barre).getByRole("link", { name: "Account" })).toHaveAttribute("href", "/en/compte");
   });

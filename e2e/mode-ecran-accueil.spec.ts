@@ -25,6 +25,7 @@ const PAGES = [
   "/fr/iles/guadeloupe/historique",
   "/fr/historique",
   "/fr/historique/AL031899",
+  "/fr/alertes",
   "/fr/compte",
   "/fr/compte/connexion",
   "/fr/compte/inscription",
@@ -41,6 +42,6 @@ test("sans bouton Précédent, chaque page garde la barre de navigation pour rev
     await page.goto(chemin);
     const navigation = page.getByRole("navigation", { name: "Navigation principale" }).filter({ visible: true });
     await expect(navigation, chemin).toBeVisible();
-    await expect(navigation.getByRole("link"), chemin).toHaveCount(3);
+    await expect(navigation.getByRole("link"), chemin).toHaveCount(4);
   }
 });

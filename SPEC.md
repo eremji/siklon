@@ -224,8 +224,8 @@ Direction graphique adoptée le 2026-12-07 (DESIGN.md), livrée par étapes,
 sans changer les fonctions des écrans :
 1. #196 : fondations (DESIGN.md, polices Bricolage Grotesque et Atkinson
    Hyperlegible Next, thème Veilleuse et bouton Auto / Clair / Veilleuse,
-   barre d'onglets Accueil / Carte / Compte ; 3 onglets en attendant
-   l'US-29, la décision 7 (4 onglets, avec Alertes) reste la cible) ;
+   barre d'onglets ; l'onglet Alertes, 4e onglet de la décision 7,
+   est venu avec sa page dans l'US-29) ;
 2. puis un écran par US : US-24 (#197), US-26 (#199), US-25 (#198),
    US-27 (#200), US-28 (#201), US-29 (#202) ;
 3. ensuite US-18 à US-22 dans le nouveau style, et la fin de l'US-15.
@@ -317,6 +317,24 @@ passe le système par rapport à elle.
   « estimation Siklon ») : c'est l'équivalent texte de la carte.
 - La carte de secours (US-14) montre le même cercle et les mêmes repères.
 - Hors périmètre : plusieurs cercles en même temps.
+
+### US-29 : Voir ce qui a changé dans un seul fil (#202)
+En tant qu'utilisateur, je veux voir dans un seul fil tout ce qui a
+changé pour mes îles et les systèmes actifs, afin de rattraper en un coup
+d'œil ce que j'ai manqué.
+- Le fil vient de l'historique des alertes (US-09) : chaque début ou fin de
+  vigilance Météo-France, de veille ou d'avertissement du NHC, à l'heure
+  enregistrée, avec sa source ; rien n'est déduit ni inventé.
+- Accueil : sous chaque île, ses 2 derniers changements ; après les îles,
+  un seul lien « Tout le fil » vers l'onglet Alertes.
+- Onglet Alertes (`/alertes`) : tout le fil des îles suivies (sans compte,
+  l'île mémorisée `siklon-ile`), du plus récent au plus ancien. Filtres
+  Tout, une île (à partir de deux), un système (nom du flux NHC s'il est
+  actif, sinon son identifiant NHC), gardés dans l'adresse
+  (`?ile=…`, `?systeme=…`). Une ligne NHC ouvre la fiche du système, une
+  ligne Météo-France la page de l'île.
+- À venir (livraison 3) : changements de catégorie du NHC et estimations
+  Siklon, marquées comme telles.
 
 ### US-17 : Connaître la saison à risque de mon île
 En tant que visiteur, je veux voir à quels mois les cyclones passent près

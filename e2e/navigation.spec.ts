@@ -6,12 +6,12 @@ test.beforeEach(async ({ page }) => {
   await page.route(/^https:\/\/tiles\.openfreemap\.org\//, (route) => route.abort());
 });
 
-// Refonte G (#196) : 3 onglets en attendant l'US-29, qui ajoutera Alertes. Depuis l'US-24 (#197),
-// Accueil est `/` et la carte `/carte`.
+// Refonte G (#196) : 4 onglets (décision 7), dont Alertes depuis l'US-29 (#202). Depuis l'US-24
+// (#197), Accueil est `/` et la carte `/carte`.
 test("la barre d'onglets mène de la carte à l'accueil et retour", async ({ page }) => {
   await page.goto("/carte");
   const barre = page.getByRole("navigation", { name: "Navigation principale" });
-  await expect(barre.getByRole("link")).toHaveText(["Accueil", "Carte", "Compte"]);
+  await expect(barre.getByRole("link")).toHaveText(["Accueil", "Carte", "Alertes", "Compte"]);
   await expect(barre.getByRole("link", { name: "Carte" })).toHaveAttribute("aria-current", "page");
 
   await barre.getByRole("link", { name: "Accueil" }).click();
@@ -41,7 +41,7 @@ test("la barre d'onglets reste en bas de l'écran, sur toute la largeur", async 
 test("la barre de navigation offre des zones tactiles d'au moins 44 px", async ({ page }) => {
   await page.goto("/iles");
   const liens = page.getByRole("navigation", { name: "Navigation principale" }).getByRole("link");
-  await expect(liens).toHaveCount(3);
+  await expect(liens).toHaveCount(4);
   for (const lien of await liens.all()) {
     const boite = await lien.boundingBox();
     expect(boite?.height).toBeGreaterThanOrEqual(44);

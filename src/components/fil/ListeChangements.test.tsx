@@ -36,9 +36,16 @@ describe("ListeChangements", () => {
     ]);
   });
 
-  it("chaque ligne mène à la page de l'île", () => {
+  it("une ligne Météo-France mène à la page de l'île, même rattachée à un système", () => {
     rendre([orange]);
     expect(screen.getByRole("link", { name: /Guadeloupe en vigilance orange/ })).toHaveAttribute("href", "/fr/iles/guadeloupe");
+  });
+
+  it("une ligne NHC ouvre la fiche de son système ; sans système reconnu, la page de l'île", () => {
+    rendre([veille, { ...finAvertissement, systemeId: null }, { ...finJaune, id: "autre", source: "nhc", niveau: "TWA", systemeId: "AL11" }]);
+    expect(screen.getByRole("link", { name: /veille d'ouragan/ })).toHaveAttribute("href", "/fr/systemes/al112026");
+    expect(screen.getByRole("link", { name: /fin de l'avertissement/ })).toHaveAttribute("href", "/fr/iles/dominique");
+    expect(screen.getByRole("link", { name: /Martinique/ })).toHaveAttribute("href", "/fr/iles/martinique");
   });
 
   it("s'arrête à la limite donnée, en gardant les plus récents", () => {

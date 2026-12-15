@@ -373,4 +373,25 @@ describe("Accueil : sous chaque île, son système le plus proche puis ses 2 der
     expect(screen.getAllByRole("region", { name: /^Kyle passera au plus près/ })).toHaveLength(1);
     expect(screen.getAllByRole("region", { name: /^Ce qui a changé/ })).toHaveLength(2);
   });
+
+  it("un seul lien « Tout le fil » vers l'onglet Alertes, après la dernière île, avant la carte", () => {
+    render(<Accueil iles={deuxIles} compte gestes={null} flux={actif} positions={positions} changements={changements} maintenant={jeudiMidi} langue="fr" />);
+
+    const liens = screen.getAllByRole("link", { name: "Tout le fil" });
+    expect(liens).toHaveLength(1);
+    expect(liens[0]).toHaveAttribute("href", "/fr/alertes");
+    const filMartinique = screen.getByRole("region", { name: "Ce qui a changé · Martinique" });
+    const carte = screen.getByRole("link", { name: "Voir la carte des systèmes actifs" });
+    expect(filMartinique.compareDocumentPosition(liens[0]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(liens[0]!.compareDocumentPosition(carte) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("sans changement enregistré pour les îles, ou historique illisible : pas de lien « Tout le fil »", () => {
+    const { rerender } = render(
+      <Accueil iles={deuxIles} compte gestes={null} flux={actif} positions={positions} changements={[]} maintenant={jeudiMidi} langue="fr" />,
+    );
+    expect(screen.queryByRole("link", { name: "Tout le fil" })).toBeNull();
+    rerender(<Accueil iles={deuxIles} compte gestes={null} flux={actif} positions={positions} changements={null} maintenant={jeudiMidi} langue="fr" />);
+    expect(screen.queryByRole("link", { name: "Tout le fil" })).toBeNull();
+  });
 });
