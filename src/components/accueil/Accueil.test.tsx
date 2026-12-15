@@ -40,7 +40,7 @@ describe("Accueil", () => {
     expect(screen.getByRole("combobox", { name: "Île" })).toHaveValue("guadeloupe");
   });
 
-  it("avec un compte : un bloc par île suivie, sans choix d'île", () => {
+  it("avec un compte : le bloc de la première île, les autres en lignes compactes, sans choix d'île", () => {
     render(
       <Accueil
         iles={[{ ile: guadeloupe, alerte: orange }, { ile: martinique, alerte: orange }]}
@@ -52,7 +52,7 @@ describe("Accueil", () => {
       />,
     );
     expect(screen.getByRole("region", { name: "Guadeloupe" })).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "Martinique" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Martinique · Préparez-vous\./ })).toHaveAttribute("href", "/fr/iles/martinique");
     expect(screen.queryByRole("combobox")).toBeNull();
   });
 
@@ -137,12 +137,12 @@ describe("Accueil en vigilance rouge ou violette : l'écran d'action (US-26)", (
   it("met l'île la plus grave en tête, avec sa consigne et le délai de la préfecture en grand, sans isobares", () => {
     render(<Accueil iles={deuxIles} compte gestes={gestes()} flux={actif} positions={{}} maintenant={maintenant} langue="fr" />);
 
-    const [premiere, seconde] = screen.getAllByRole("region", { name: /^(Guadeloupe|Martinique)$/ });
+    const [premiere] = screen.getAllByRole("region", { name: /^(Guadeloupe|Martinique)$/ });
     expect(premiere).toHaveAccessibleName("Guadeloupe");
     expect(premiere).toHaveTextContent("Protégez-vous.");
     expect(within(premiere!).getByText("Menace probable dans 6 à 18 heures. (Préfecture de Guadeloupe)")).toBeInTheDocument();
     expect(premiere!.querySelector("[data-isobares]")).toBeNull();
-    expect(seconde).toHaveAccessibleName("Martinique");
+    expect(screen.getByRole("link", { name: /Martinique · Préparez-vous\./ })).toBeInTheDocument();
   });
 
   it("propose de cocher les 3 premiers gestes, dans l'état enregistré, puis « Voir les 10 gestes »", async () => {
@@ -162,7 +162,7 @@ describe("Accueil en vigilance rouge ou violette : l'écran d'action (US-26)", (
     expect(screen.getByText(/^Titres courts proposés par Siklon\./)).toBeInTheDocument();
   });
 
-  it("garde l'ordre : île en action, gestes, son système, puis les autres îles suivies", () => {
+  it("garde l'ordre : île en action, gestes, son système, puis « Vos autres îles »", () => {
     const positions = { al112026: lirePositionsPrevues(points, "AT1")! };
     render(<Accueil iles={deuxIles} compte gestes={gestes()} flux={actif} positions={positions} maintenant={maintenant} langue="fr" />);
 
@@ -171,7 +171,7 @@ describe("Accueil en vigilance rouge ou violette : l'écran d'action (US-26)", (
       screen.getByRole("link", { name: "Voir les 10 gestes" }),
       // Sous l'île en action, son système le plus proche (US-24, livraison 2).
       screen.getByRole("region", { name: "Kyle s'éloigne de Pointe-à-Pitre." }),
-      screen.getByRole("region", { name: "Martinique" }),
+      screen.getByRole("region", { name: /^Vos autres îles/ }),
       screen.getByRole("link", { name: "Voir la carte des systèmes actifs" }),
     ];
     for (const [rang, element] of ordre.slice(1).entries()) {
@@ -293,8 +293,9 @@ describe("Accueil : ce qui a changé (US-29)", () => {
   });
 });
 
-describe("Accueil : sous chaque île, son système le plus proche puis ses 2 derniers changements (US-24)", () => {
-  // Décision du 2026-12-15 : un groupe par île suivie, plus de sections communes aux îles.
+describe("Accueil : plusieurs îles classées par gravité (US-27)", () => {
+  // Décisions du 2026-12-15 (US-27) : seule l'île la plus grave garde son groupe (bloc ou écran
+  // d'action, passage, 2 derniers changements) ; les autres suivent en lignes compactes.
   const changement = (ile: string, niveau: string, heure: string): Changement => ({
     id: `${ile} meteo-france ${niveau} debut ${heure}`,
     ile,
@@ -312,78 +313,109 @@ describe("Accueil : sous chaque île, son système le plus proche puis ses 2 der
   ];
   const positions = { al112026: lirePositionsPrevues(points, "AT1")! };
   const jeudiMidi = new Date("2026-09-10T16:00:00.000Z");
+  const dominique = trouverIle("dominique")!;
+  const jaune: AlerteIle = { source: "meteo-france", etat: { etat: "ok", niveau: "jaune", misAJour: luLe } };
+  const nhc = (code: "HWR" | "TWR"): AlerteIle => ({
+    source: "nhc",
+    etat: { etat: "ok", alertes: [{ code, systeme: { id: "al112026", nom: "Kyle", classification: "HU", ventKt: 90 }, avis: { numero: "14", emisLe: luLe } }], luLe },
+  });
+  // La Martinique d'abord dans la liste : à gravité égale, la Guadeloupe passe devant, Kyle y passe plus près.
   const deuxIles = [
-    { ile: guadeloupe, alerte: orange },
     { ile: martinique, alerte: orange },
+    { ile: guadeloupe, alerte: orange },
   ];
-  const lignes = (fil: HTMLElement) => within(fil).getAllByRole("listitem").map((ligne) => ligne.textContent);
+  const autres = () => screen.getByRole("region", { name: /^Vos autres îles/ });
+  const lignes = (element: HTMLElement) => within(element).getAllByRole("listitem").map((ligne) => ligne.textContent);
+  const dansLOrdre = (ordre: HTMLElement[]) => {
+    for (const [rang, element] of ordre.slice(1).entries()) {
+      expect(ordre[rang]!.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+  };
 
-  it("sous le bloc de l'île, la menace du système le plus proche puis les 2 derniers changements d'alerte", () => {
+  it("l'île la plus grave garde son bloc, son passage et ses changements ; les autres suivent en lignes compactes", () => {
     render(<Accueil iles={deuxIles} compte gestes={null} flux={actif} positions={positions} changements={changements} maintenant={jeudiMidi} langue="fr" />);
 
+    expect(screen.queryByRole("region", { name: "Martinique" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Ce qui a changé · Martinique" })).toBeNull();
+    expect(screen.getAllByRole("region", { name: /^Kyle passera au plus près/ })).toHaveLength(1);
     const filGuadeloupe = screen.getByRole("region", { name: "Ce qui a changé · Guadeloupe" });
-    const filMartinique = screen.getByRole("region", { name: "Ce qui a changé · Martinique" });
     expect(lignes(filGuadeloupe)).toEqual([
       "Guadeloupe en vigilance orangeMétéo-France · 10 septembre à 06 h 00",
       "Guadeloupe en vigilance jauneMétéo-France · 9 septembre à 18 h 00",
     ]);
-    expect(lignes(filMartinique)).toEqual(["Martinique en vigilance jauneMétéo-France · 10 septembre à 00 h 00"]);
-    const ordre = [
+    const martiniqueEnLigne = within(autres()).getByRole("link", { name: /Martinique/ });
+    expect(martiniqueEnLigne).toHaveAttribute("href", "/fr/iles/martinique");
+    expect(martiniqueEnLigne).toHaveTextContent("Vigilance orangeMartinique · Préparez-vous.");
+    expect(martiniqueEnLigne).toHaveTextContent("Aucun système ne doit passer à moins de 300 km de Fort-de-France");
+    dansLOrdre([
       screen.getByRole("region", { name: "Guadeloupe" }),
       screen.getByRole("region", { name: /^Kyle passera au plus près .* de Pointe-à-Pitre/ }),
       filGuadeloupe,
-      screen.getByRole("region", { name: "Martinique" }),
-      screen.getByText("Aucun système ne doit passer à moins de 300 km de Fort-de-France d'ici 5 jours (estimation Siklon)."),
-      filMartinique,
+      autres(),
+      screen.getByRole("link", { name: "Tout le fil" }),
       screen.getByRole("link", { name: "Voir la carte des systèmes actifs" }),
-    ];
-    for (const [rang, element] of ordre.slice(1).entries()) {
-      expect(ordre[rang]!.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    }
+    ]);
   });
 
-  it("une île sans changement enregistré n'a pas de section, les autres gardent la leur", () => {
+  it("classe les îles selon l'échelle Siklon, sans la présenter comme une équivalence officielle", () => {
     render(
-      <Accueil iles={deuxIles} compte gestes={null} flux={actif} positions={positions} changements={changements.filter(({ ile }) => ile === "guadeloupe")} maintenant={jeudiMidi} langue="fr" />,
+      <Accueil
+        iles={[{ ile: martinique, alerte: jaune }, { ile: guadeloupe, alerte: orange }, { ile: dominique, alerte: nhc("HWR") }]}
+        compte
+        gestes={null}
+        flux={actif}
+        positions={positions}
+        maintenant={jeudiMidi}
+        langue="fr"
+      />,
     );
 
-    expect(screen.getByRole("region", { name: "Ce qui a changé · Guadeloupe" })).toBeInTheDocument();
-    expect(screen.queryByRole("region", { name: "Ce qui a changé · Martinique" })).toBeNull();
+    // Avertissement d'ouragan du NHC avant la vigilance orange, la vigilance orange avant la jaune.
+    expect(screen.getByRole("region", { name: "Dominique" })).toBeInTheDocument();
+    expect(within(autres()).getAllByRole("link").map((lien) => lien.getAttribute("href"))).toEqual(["/fr/iles/guadeloupe", "/fr/iles/martinique"]);
+    expect(autres()).toHaveTextContent(
+      "Ordre proposé par Siklon selon la gravité de chaque alerte : ce n'est pas une équivalence officielle entre Météo-France et le NHC.",
+    );
   });
 
-  it("sans système actif : chaque île et ses changements, puis « Rien à signaler » une seule fois", () => {
+  it("l'écran d'action ne vaut que pour l'île en tête : une île sous avertissement de tempête passe après une vigilance orange", () => {
+    render(
+      <Accueil iles={[{ ile: dominique, alerte: nhc("TWR") }, { ile: martinique, alerte: orange }]} compte gestes={null} flux={actif} positions={positions} maintenant={jeudiMidi} langue="fr" />,
+    );
+
+    expect(screen.getByRole("region", { name: "Martinique" })).toBeInTheDocument();
+    expect(screen.queryByRole("list", { name: "Gestes à faire maintenant" })).toBeNull();
+    expect(within(autres()).getByRole("link", { name: /Dominique/ })).toHaveTextContent(
+      "Dominique · Conditions attendues : suivez les consignes des autorités de Dominique.",
+    );
+  });
+
+  it("une seule île : pas de « Vos autres îles »", () => {
+    render(<Accueil iles={[{ ile: guadeloupe, alerte: orange }]} compte gestes={null} flux={actif} positions={positions} maintenant={jeudiMidi} langue="fr" />);
+    expect(screen.queryByRole("region", { name: /^Vos autres îles/ })).toBeNull();
+  });
+
+  it("sans système actif : l'île en tête et ses changements, les autres îles, puis « Rien à signaler » une seule fois", () => {
     render(<Accueil iles={deuxIles} compte gestes={null} flux={calme} positions={{}} changements={changements} maintenant={maintenant} langue="fr" />);
 
     expect(screen.getAllByRole("heading", { name: "Rien à signaler" })).toHaveLength(1);
-    const ordre = [
-      screen.getByRole("region", { name: "Guadeloupe" }),
-      screen.getByRole("region", { name: "Ce qui a changé · Guadeloupe" }),
+    // Sans système, à gravité égale, l'ordre de la liste reste.
+    dansLOrdre([
       screen.getByRole("region", { name: "Martinique" }),
       screen.getByRole("region", { name: "Ce qui a changé · Martinique" }),
+      autres(),
       screen.getByRole("heading", { name: "Rien à signaler" }),
-    ];
-    for (const [rang, element] of ordre.slice(1).entries()) {
-      expect(ordre[rang]!.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    }
+    ]);
+    expect(within(autres()).getByRole("link", { name: /Guadeloupe/ })).not.toHaveTextContent("système");
   });
 
-  it("le passage n'est jamais dit deux fois pour la même île", () => {
-    render(<Accueil iles={deuxIles} compte gestes={null} flux={actif} positions={positions} changements={changements} maintenant={jeudiMidi} langue="fr" />);
+  it("le lien « Tout le fil » reste quand seules les autres îles ont des changements", () => {
+    render(
+      <Accueil iles={deuxIles} compte gestes={null} flux={actif} positions={positions} changements={changements.filter(({ ile }) => ile === "martinique")} maintenant={jeudiMidi} langue="fr" />,
+    );
 
-    expect(screen.getAllByRole("region", { name: /^Kyle passera au plus près/ })).toHaveLength(1);
-    expect(screen.getAllByRole("region", { name: /^Ce qui a changé/ })).toHaveLength(2);
-  });
-
-  it("un seul lien « Tout le fil » vers l'onglet Alertes, après la dernière île, avant la carte", () => {
-    render(<Accueil iles={deuxIles} compte gestes={null} flux={actif} positions={positions} changements={changements} maintenant={jeudiMidi} langue="fr" />);
-
-    const liens = screen.getAllByRole("link", { name: "Tout le fil" });
-    expect(liens).toHaveLength(1);
-    expect(liens[0]).toHaveAttribute("href", "/fr/alertes");
-    const filMartinique = screen.getByRole("region", { name: "Ce qui a changé · Martinique" });
-    const carte = screen.getByRole("link", { name: "Voir la carte des systèmes actifs" });
-    expect(filMartinique.compareDocumentPosition(liens[0]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(liens[0]!.compareDocumentPosition(carte) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.queryByRole("region", { name: /^Ce qui a changé/ })).toBeNull();
+    expect(screen.getByRole("link", { name: "Tout le fil" })).toHaveAttribute("href", "/fr/alertes");
   });
 
   it("sans changement enregistré pour les îles, ou historique illisible : pas de lien « Tout le fil »", () => {
@@ -393,5 +425,15 @@ describe("Accueil : sous chaque île, son système le plus proche puis ses 2 der
     expect(screen.queryByRole("link", { name: "Tout le fil" })).toBeNull();
     rerender(<Accueil iles={deuxIles} compte gestes={null} flux={actif} positions={positions} changements={null} maintenant={jeudiMidi} langue="fr" />);
     expect(screen.queryByRole("link", { name: "Tout le fil" })).toBeNull();
+  });
+
+  it("en anglais", () => {
+    render(
+      <FournisseurLangue langue="en">
+        <Accueil iles={deuxIles} compte gestes={null} flux={actif} positions={positions} maintenant={jeudiMidi} langue="en" />
+      </FournisseurLangue>,
+    );
+    const autresIles = screen.getByRole("region", { name: "Your other islands by severity" });
+    expect(within(autresIles).getByRole("link", { name: /Martinique/ })).toHaveAttribute("href", "/en/iles/martinique");
   });
 });

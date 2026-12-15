@@ -6,6 +6,7 @@ import type { Langue } from "@/lib/langues";
 import { type Etape, chronologiePassage, etapesPassage } from "@/lib/menace/chronologie";
 import { directionEnMots, distanceEnMots, distanceMaxEnMots, heureExacte, momentEnMots } from "@/lib/menace/enMots";
 import { formaterDistance, formaterHeureAvis } from "@/lib/menace/formatage";
+import { phrasePassage } from "@/lib/menace/phrasePassage";
 import type { PositionsPrevues } from "@/lib/nhc/positions";
 import type { SystemeActif } from "@/lib/nhc/systemes";
 import { PASSAGE } from "@/lib/textes/passage";
@@ -36,16 +37,7 @@ export function PassageEnMots({ ile, systeme, prevision, maintenant, langue, tit
   const ville = nomVille(ile, langue);
   const moment = (heure: string) => momentEnMots(heure, maintenant, ile.fuseau, langue);
   const etapes = etapesPassage(chronologie, prevision.positions, point, maintenant);
-  const titre =
-    maintenant.getTime() < Date.parse(plusPres.heure)
-      ? textes.passera(
-          systeme.nom,
-          moment(plusPres.heure),
-          distanceEnMots(plusPres.distanceKm, langue),
-          directionEnMots(plusPres.direction, langue),
-          ville,
-        )
-      : textes.seloigne(systeme.nom, ville);
+  const titre = phrasePassage(ile, systeme.nom, prevision, maintenant, langue);
 
   const libelle = (etape: Etape): [string, string] => {
     switch (etape.type) {

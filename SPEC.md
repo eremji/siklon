@@ -240,11 +240,12 @@ une seconde si je dois agir.
   nom de l'île, niveau en toutes lettres, consigne en une phrase, source et
   heure du bulletin ; tout le bloc mène à la page de l'île. Îles suivies
   par le NHC : veille « Conditions possibles : préparez-vous. »,
-  avertissement « Conditions attendues : protégez-vous. ».
+  avertissement « Conditions attendues : protégez-vous. » (devenu, avec
+  l'US-27, « suivez les consignes des autorités de <île> »).
 - Sans compte, le visiteur choisit une île, mémorisée un an dans le cookie
   `siklon-ile` (httpOnly, lax), lu par le serveur (décision B). Avec un
   compte, un bloc par île suivie, dans l'ordre de la liste ; le classement
-  viendra avec l'US-27 (décision C).
+  est venu avec l'US-27 (décision C).
 - Sans système actif : « Rien à signaler », l'heure de la dernière
   vérification NHC et un conseil de saison (`DEBUT_SAISON` à `FIN_SAISON`,
   heure des Antilles) : « Saison cyclonique en cours : vérifiez votre
@@ -294,6 +295,32 @@ comprendre la menace sans interpréter des chiffres trop précis.
   requête et même heure locale de l'île que la carte du système ; la phrase
   disparaît quand l'heure estimée du passage est atteinte. Le partage et
   les notifications gardent les heures absolues.
+
+### US-27 : Suivre plusieurs îles classées par gravité (#200)
+En tant qu'utilisateur qui suit plusieurs îles, je veux voir mes îles
+classées de la plus menacée à la moins menacée, afin de savoir laquelle
+demande mon attention en premier.
+- Ordre Siklon (décision 6 de la refonte G), le même que l'US-28 : violet,
+  rouge, avertissement d'ouragan NHC, orange, avertissement de tempête,
+  veille d'ouragan, jaune, veille de tempête, rien ; à égalité, l'île où
+  un système passe au plus près (distance de l'estimation Siklon, dans
+  `RADIUS_WATCH_KM`), puis l'ordre de la liste. L'accueil dit que cet
+  ordre est proposé par Siklon et n'est pas une équivalence officielle
+  entre Météo-France et le NHC.
+- Livraison 1, accueil (décisions du 2026-12-15) : seule l'île en tête
+  garde son groupe de l'US-24 (bloc, ou écran d'action si elle est en
+  rouge, en violet ou sous avertissement NHC ; passage en mots ; deux
+  derniers changements). Les autres suivent sous « Vos autres îles », une
+  ligne compacte chacune : niveau écrit sur sa couleur, nom et consigne,
+  passage du système le plus proche en une phrase (estimation Siklon et
+  avis NHC), source et heure ; la ligne ouvre la page de l'île. Leurs
+  changements restent dans « Tout le fil ». Une île sous avertissement de
+  tempête classée après une vigilance orange n'a donc pas d'écran d'action.
+- Île sans vigilance Météo-France sous avertissement NHC : « Conditions
+  attendues : suivez les consignes des autorités de <île>. » (bloc,
+  écran d'action et ligne).
+- Livraison 2 : la fiche d'un système et son partage donnent une ligne
+  par île suivie (« Pour vos îles »).
 
 ### US-28 : Centrer la carte sur une de mes îles (#201)
 En tant qu'utilisateur qui suit plusieurs îles, je veux centrer la carte

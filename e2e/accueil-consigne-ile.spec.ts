@@ -64,7 +64,7 @@ test("le visiteur peut changer d'île", async ({ page, context, baseURL }) => {
   await choisir(page, "Dominique");
   await expect(bloc(page, "Guadeloupe")).toHaveCount(0);
   // Dominique n'a pas de vigilance Météo-France : le bloc suit les avertissements du NHC, sans isobares.
-  await expect(bloc(page, "Dominique").getByText("Conditions attendues : protégez-vous.")).toBeVisible();
+  await expect(bloc(page, "Dominique").getByText("Conditions attendues : suivez les consignes des autorités de Dominique.")).toBeVisible();
   await expect(bloc(page, "Dominique").locator("[data-isobares]")).toHaveCount(0);
 });
 
@@ -95,7 +95,7 @@ test("sans système actif : « Rien à signaler », l'heure de la vérification 
   await expect(page.getByRole("link", { name: "Voir la carte des systèmes actifs" })).toHaveCount(0);
 });
 
-test("avec un compte, l'accueil montre le bloc de chaque île suivie, sans choix d'île", async ({
+test("avec un compte, l'accueil montre le bloc de l'île la plus grave, puis les autres îles suivies, sans choix d'île", async ({
   page,
   context,
   baseURL,
@@ -115,17 +115,19 @@ test("avec un compte, l'accueil montre le bloc de chaque île suivie, sans choix
 
   await page.goto("/");
   await expect(bloc(page, "Guadeloupe").getByText("Vigilance orange")).toBeVisible();
-  await expect(bloc(page, "Martinique").getByText("Vigilance orange")).toBeVisible();
+  // US-27 : même vigilance, Kyle est passé plus près de la Guadeloupe ; la Martinique suit en ligne compacte.
+  const autres = page.getByRole("region", { name: /^Vos autres îles/ }).filter({ visible: true });
+  await expect(autres.getByRole("link", { name: /Martinique/ })).toContainText("Vigilance orange");
   await expect(page.getByRole("heading", { level: 2, name: "Votre île" })).toHaveCount(0);
   await expect(page.getByText("Changer d'île")).toHaveCount(0);
 
-  // Livraison 2 (décision du 2026-12-15) : sous chaque île, son système le plus proche puis ses
+  // Livraison 2 (décision du 2026-12-15) : sous l'île en tête, son système le plus proche puis ses
   // 2 derniers changements (historique de e2e/preparation.ts pour la Guadeloupe).
   const passage = page.getByRole("region", { name: "Kyle s'éloigne de Pointe-à-Pitre." }).filter({ visible: true });
   const fil = page.getByRole("region", { name: "Ce qui a changé · Guadeloupe" }).filter({ visible: true });
   await expect(passage).toBeVisible();
   await expect(fil.getByRole("listitem")).toHaveCount(2);
-  const ordre = [bloc(page, "Guadeloupe"), passage, fil, bloc(page, "Martinique")];
+  const ordre = [bloc(page, "Guadeloupe"), passage, fil, autres];
   for (const [rang, suivant] of ordre.slice(1).entries()) {
     const element = await suivant.elementHandle();
     expect(await ordre[rang]!.evaluate((a, b) => Boolean(a.compareDocumentPosition(b!) & Node.DOCUMENT_POSITION_FOLLOWING), element)).toBe(true);

@@ -80,20 +80,21 @@ describe("consigneIle", () => {
     expect(consigne.source).toMatch(/^Source : NHC, données lues le /);
   });
 
-  it("avertissement NHC : conditions attendues, protégez-vous, sans isobares", () => {
-    expect(consigneIle({ source: "nhc", etat: { etat: "ok", alertes: [alerte("TWR"), alerte("TWA")], luLe: MIS_A_JOUR } }, "fr")).toMatchObject({
+  // US-27 (#200) : pas de vigilance Météo-France pour ces îles, la consigne renvoie à leurs autorités.
+  it("avertissement NHC : conditions attendues, consignes des autorités de l'île, sans isobares", () => {
+    expect(consigneIle({ source: "nhc", etat: { etat: "ok", alertes: [alerte("TWR"), alerte("TWA")], luLe: MIS_A_JOUR } }, "fr", "Dominique")).toMatchObject({
       couleur: "bg-nhc-twr text-on-vig-fonce",
       niveau: "Avertissement de tempête tropicale",
-      consigne: "Conditions attendues : protégez-vous.",
+      consigne: "Conditions attendues : suivez les consignes des autorités de Dominique.",
       isobares: false,
     });
   });
 
   it("avertissement NHC en anglais", () => {
-    expect(consigneIle({ source: "nhc", etat: { etat: "ok", alertes: [alerte("HWR")], luLe: MIS_A_JOUR } }, "en")).toMatchObject({
+    expect(consigneIle({ source: "nhc", etat: { etat: "ok", alertes: [alerte("HWR")], luLe: MIS_A_JOUR } }, "en", "Dominica")).toMatchObject({
       niveau: "Hurricane Warning",
       origine: null,
-      consigne: "Conditions expected: protect yourself.",
+      consigne: "Conditions expected: follow the instructions of the authorities of Dominica.",
     });
   });
 

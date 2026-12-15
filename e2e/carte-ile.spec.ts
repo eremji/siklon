@@ -48,15 +48,14 @@ async function suivre(page: Page, projet: string, iles: string[]) {
 test("avec plusieurs îles suivies, toucher une île recentre la carte et recalcule les distances", async ({ page }, testInfo) => {
   await suivre(page, testInfo.project.name, ["Guadeloupe", "Saint-Martin"]);
 
-  // #231, puis US-24 (décision du 2026-12-15) : les passages sont sur l'accueil, sous chaque île.
-  // Kyle menace les deux îles suivies : chacune a son bloc de passage, avec son nom propre.
+  // #231, puis US-27 : sur l'accueil, l'île en tête a son bloc de passage ; Kyle menace aussi l'autre
+  // île, dont la ligne compacte dit le passage en une phrase.
   await page.goto("/");
   const passages = page.getByRole("region", { name: /^Kyle /, includeHidden: false }).filter({ visible: true });
-  await expect(passages).toHaveCount(2);
-  await expect(passages.nth(0)).toHaveAccessibleName(/Pointe-à-Pitre/);
-  await expect(passages.nth(1)).toHaveAccessibleName(/Marigot/);
-  const identifiants = await passages.evaluateAll((blocs) => blocs.map((bloc) => bloc.getAttribute("aria-labelledby")));
-  expect(new Set(identifiants).size).toBe(2);
+  await expect(passages).toHaveCount(1);
+  const autres = page.getByRole("region", { name: /^Vos autres îles/ }).filter({ visible: true });
+  await expect(autres.getByRole("link")).toHaveCount(1);
+  await expect(autres.getByRole("link")).toContainText(/Kyle (passera au plus près|s'éloigne).*(Pointe-à-Pitre|Marigot)/);
   const { violations: reperes } = await new AxeBuilder({ page }).withRules(["landmark-unique", "duplicate-id-aria"]).analyze();
   expect(reperes.map(({ id }) => id)).toEqual([]);
 
