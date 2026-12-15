@@ -116,6 +116,15 @@ export const HISTORIQUE = traductions(
       source: (date: string) =>
         `Source : base GASPAR, ministère de la Transition écologique (Licence Ouverte 2.0). Fichier du ${date}.`,
       lien: "Base GASPAR sur data.gouv.fr",
+      bilan: (depuis: string, ans: number, nombre: number, dernier: string | null) => {
+        const debut = `Depuis le ${depuis} (${ans} ans), `;
+        const fin = "publié au Journal officiel pour les communes de l'île";
+        if (nombre === 0 || dernier === null) return `${debut}aucun arrêté de catastrophe naturelle lié à un cyclone n'a été ${fin}.`;
+        if (nombre === 1) return `${debut}1 arrêté de catastrophe naturelle lié à un cyclone a été ${fin}, le ${dernier}.`;
+        return `${debut}${nombre} arrêtés de catastrophe naturelle liés à un cyclone ont été ${fin.replace("publié", "publiés")}. Le dernier date du ${dernier}.`;
+      },
+      explicationBilan: (km: number, ville: string) =>
+        `Un arrêté est lié à un cyclone quand l'événement reconnu recoupe les jours où son centre est passé à moins de ${km} km de ${ville}. La fiche de chaque cyclone donne les communes.`,
     },
     carte: {
       description: (titre: string, n: number, ile: string | null) =>
@@ -281,6 +290,15 @@ export const HISTORIQUE = traductions(
       source: (date: string) =>
         `Source: GASPAR database, French Ministry for Ecological Transition (Licence Ouverte 2.0). File of ${date}.`,
       lien: "GASPAR database on data.gouv.fr",
+      bilan: (depuis: string, ans: number, nombre: number, dernier: string | null) => {
+        const debut = `Since ${depuis} (${ans} years), `;
+        const fin = "published in the Journal officiel for the island's municipalities";
+        if (nombre === 0 || dernier === null) return `${debut}no natural disaster order linked to a storm has been ${fin}.`;
+        if (nombre === 1) return `${debut}1 natural disaster order linked to a storm has been ${fin}, on ${dernier}.`;
+        return `${debut}${nombre} natural disaster orders linked to a storm have been ${fin}. The latest dates from ${dernier}.`;
+      },
+      explicationBilan: (km: number, ville: string) =>
+        `An order is linked to a storm when the recognised event overlaps the days its centre came within ${km} km of ${ville}. Each storm's page lists the municipalities.`,
     },
     carte: {
       description: (titre: string, n: number, ile: string | null) =>

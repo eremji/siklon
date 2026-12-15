@@ -10,7 +10,7 @@ vi.mock("next/cache", () => ({ cacheLife, cacheTag }));
 const query = vi.fn();
 vi.mock("../db/pool", () => ({ connexion: () => ({ query }) }));
 
-const { chargerArretes, chargerDernierImport, chargerMesures, chargerPassages, chargerTempete } = await import("./chargement");
+const { chargerArretes, chargerBilanCatnat, chargerDernierImport, chargerMesures, chargerPassages, chargerTempete } = await import("./chargement");
 
 describe("lectures de l'historique HURDAT2 mises en cache", () => {
   afterEach(() => {
@@ -55,6 +55,15 @@ describe("lectures de l'historique HURDAT2 mises en cache", () => {
     expect(cacheTag).toHaveBeenCalledWith("historique");
   });
 
+  it("lit le bilan des arrêtés liés aux cyclones d'une île depuis une date, en cache pour la journée", async () => {
+    query.mockResolvedValue({ rows: [] });
+
+    expect(await chargerBilanCatnat("guadeloupe", "2006-12-15")).toBeNull();
+    expect(query.mock.calls[0][1]).toEqual(["guadeloupe", "2006-12-15"]);
+    expect(cacheLife).toHaveBeenCalledWith("days");
+    expect(cacheTag).toHaveBeenCalledWith("historique");
+  });
+
   it("lit le dernier import dans la base, en cache pour la journée sous le tag historique", async () => {
     query.mockResolvedValue({ rows: [] });
 
@@ -78,6 +87,7 @@ describe("lectures de l'historique HURDAT2 mises en cache", () => {
       ["chargerDernierImport", "use cache: remote"],
       ["chargerMesures", "use cache: remote"],
       ["chargerArretes", "use cache: remote"],
+      ["chargerBilanCatnat", "use cache: remote"],
     ]);
   });
 });

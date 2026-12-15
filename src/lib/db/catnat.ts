@@ -1,16 +1,18 @@
 // Accès aux arrêtés de catastrophe naturelle en base (US-20). Requêtes paramétrées uniquement.
 // Les dates restent des chaînes AAAA-MM-JJ (to_char) : converties en Date, elles changeraient de jour selon le fuseau.
 import type { ArreteCatnat } from "../catnat/parseur";
-import type { PeriodeLocale } from "../catnat/rapprochement";
+import type { LienCatnat, PeriodeLocale } from "../catnat/rapprochement";
 import { millesimeFichier } from "../catnat/parseur";
 import type { Executeur } from "./historique";
 
 export interface ImportCatnat {
   fichier: string;
   arretes: ArreteCatnat[];
+  /** Arrêtés rapprochés des cyclones HURDAT2 en base (`liensCyclones`). */
+  liens: LienCatnat[];
 }
 
-export interface ArretesLus {
+interface ImportLu {
   fichier: string;
   /** Date du fichier GASPAR, AAAA-MM-JJ. */
   millesime: string;
@@ -19,7 +21,17 @@ export interface ArretesLus {
   /** Début du plus ancien événement gardé, ou null si le fichier n'en a aucun. */
   premierEvenement: string | null;
   importeLe: Date;
+}
+
+export interface ArretesLus extends ImportLu {
   arretes: ArreteCatnat[];
+}
+
+export interface BilanCatnat extends ImportLu {
+  /** Arrêtés distincts de l'île liés à un cyclone et publiés au Journal officiel sur la période. */
+  nombre: number;
+  /** Date de publication au JO du plus récent d'entre eux, AAAA-MM-JJ, ou null. */
+  dernier: string | null;
 }
 
 const jour = (colonne: string, alias: string) => `to_char(${colonne}, 'YYYY-MM-DD') as "${alias}"`;
@@ -58,10 +70,29 @@ export async function lireArretesPassage(
 }
 
 /**
- * Remplace tous les arrêtés en une transaction : en cas d'erreur, les anciens restent en place.
+ * Arrêtés distincts de l'île liés à un cyclone et publiés au Journal officiel depuis `depuis` (AAAA-MM-JJ, inclus),
+ * avec la date du dernier ; null si aucun import n'a encore eu lieu.
+ */
+export async function lireBilanCatnat(db: Executeur, ileSlug: string, depuis: string): Promise<BilanCatnat | null> {
+  const { rows } = await db.query(
+    `select i.fichier, ${jour("i.millesime", "millesime")}, i.iles, ${jour("i.premier_evenement", "premierEvenement")},
+            i.importe_le as "importeLe", count(distinct a.id_gaspar)::integer as nombre,
+            ${jour("max(a.date_publication_jo)", "dernier")}
+       from (select * from public.catnat_imports order by id desc limit 1) i
+       left join public.catnat_arretes a
+         on a.ile_slug = $1 and a.date_publication_jo >= $2::date
+        and exists (select 1 from public.catnat_cyclones c where c.ile_slug = a.ile_slug and c.id_gaspar = a.id_gaspar)
+      group by i.fichier, i.millesime, i.iles, i.premier_evenement, i.importe_le`,
+    [ileSlug, depuis],
+  );
+  return (rows[0] as BilanCatnat | undefined) ?? null;
+}
+
+/**
+ * Remplace tous les arrêtés et leurs liens aux cyclones en une transaction : en cas d'erreur, les anciens restent.
  * Demande une connexion unique (client `pg` ou PGlite), pas un pool.
  */
-export async function remplacerArretes(db: Executeur, { fichier, arretes }: ImportCatnat): Promise<void> {
+export async function remplacerArretes(db: Executeur, { fichier, arretes, liens }: ImportCatnat): Promise<void> {
   const millesime = millesimeFichier(fichier);
   if (millesime === null) throw new Error(`Nom de fichier inattendu : ${fichier} (attendu catnat_gaspar_AAAA-MM-JJ.csv).`);
   const iles = [...new Set(arretes.map((a) => a.ileSlug))].sort();
@@ -74,6 +105,7 @@ export async function remplacerArretes(db: Executeur, { fichier, arretes }: Impo
   await db.query("begin");
   try {
     await db.query("delete from public.catnat_arretes");
+    await db.query("delete from public.catnat_cyclones");
     await db.query(
       `insert into public.catnat_arretes
          (id_gaspar, code_commune, commune, ile_slug, type, date_debut, date_fin, date_signature, date_publication_jo)
@@ -90,6 +122,11 @@ export async function remplacerArretes(db: Executeur, { fichier, arretes }: Impo
         colonne("dateSignature"),
         colonne("datePublicationJo"),
       ],
+    );
+    await db.query(
+      `insert into public.catnat_cyclones (ile_slug, tempete_id, id_gaspar)
+       select * from unnest($1::text[], $2::text[], $3::text[])`,
+      [liens.map((l) => l.ileSlug), liens.map((l) => l.tempeteId), liens.map((l) => l.idGaspar)],
     );
     await db.query(
       `insert into public.catnat_imports (fichier, millesime, iles, premier_evenement, nb_arretes)

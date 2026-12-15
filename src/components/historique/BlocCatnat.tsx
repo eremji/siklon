@@ -8,7 +8,7 @@ import { type Ile, nomIle, nomVille } from "@/lib/iles";
 import type { Langue } from "@/lib/langues";
 import { HISTORIQUE } from "@/lib/textes/historique";
 
-const URL_SOURCE =
+export const URL_SOURCE_CATNAT =
   "https://www.data.gouv.fr/datasets/base-nationale-de-gestion-assistee-des-procedures-administratives-relatives-aux-risques-gaspar";
 // Page officielle qui fixe le délai de déclaration (DELAI_DECLARATION_CATNAT_JOURS).
 const URL_ASSUREUR = "https://www.service-public.gouv.fr/particuliers/vosdroits/F3076";
@@ -127,7 +127,7 @@ export function BlocCatnat({
       {lus && (
         <div className="flex flex-col text-sm text-muted">
           <p>{t.source(formaterJour(lus.millesime, langue))}</p>
-          <a href={URL_SOURCE} className={CLASSE_LIEN}>
+          <a href={URL_SOURCE_CATNAT} className={CLASSE_LIEN}>
             {t.lien}
           </a>
         </div>
