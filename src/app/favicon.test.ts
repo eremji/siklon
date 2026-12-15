@@ -26,7 +26,7 @@ function entrees(ico: Buffer): Entree[] {
   });
 }
 
-/** Premier pixel d'un PNG 8 bits RGB ou RGBA, en #RRGGBB : sur la première ligne, aucun filtre ne le modifie. */
+/** Premier pixel d'un PNG 8 bits RGBA, en #RRGGBB : sur la première ligne, aucun filtre ne le modifie. */
 function premierPixel(png: Buffer): string {
   const morceaux: Buffer[] = [];
   let i = 8;
@@ -39,7 +39,8 @@ function premierPixel(png: Buffer): string {
     if (nom === "IDAT") morceaux.push(donnees);
     i += 12 + longueur;
   }
-  expect([2, 6]).toContain(type);
+  // Next.js refuse au build un ICO dont un PNG n'est pas en RGBA (type de couleur 6).
+  expect(type).toBe(6);
   const brut = inflateSync(Buffer.concat(morceaux));
   return `#${[brut[1], brut[2], brut[3]].map((o) => o.toString(16).padStart(2, "0").toUpperCase()).join("")}`;
 }
