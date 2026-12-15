@@ -28,7 +28,8 @@ export interface ConsigneIle {
 
 const SANS_ALERTE = COULEURS_VIGILANCE.vert;
 
-export function consigneIle(alerte: AlerteIle, langue: Langue): ConsigneIle {
+/** `nom` : nom de l'île dans la langue, pour renvoyer à ses autorités sous avertissement NHC (US-27). */
+export function consigneIle(alerte: AlerteIle, langue: Langue, nom?: string): ConsigneIle {
   const textes = ALERTE[langue];
   const { consigne: phrases } = ACCUEIL[langue];
   const fuseau = textes.vigilance.fuseau;
@@ -78,7 +79,7 @@ export function consigneIle(alerte: AlerteIle, langue: Langue): ConsigneIle {
     couleur: COULEURS_NHC[plusGrave.code],
     niveau: type.titre,
     origine: type.origine,
-    consigne: avertissement ? phrases.avertissement : phrases.veille,
+    consigne: avertissement ? phrases.avertissement(nom) : phrases.veille,
     source,
     echec,
     isobares: !avertissement,

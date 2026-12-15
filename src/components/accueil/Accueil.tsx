@@ -1,8 +1,8 @@
-import { Fragment } from "react";
 import type { CompteChecklist } from "@/components/checklist/Checklist";
 import { ListeChangements } from "@/components/fil/ListeChangements";
 import { Lien } from "@/components/langue/Lien";
 import { ileEnAction } from "@/lib/accueil/ecranAction";
+import { ordreDesIles } from "@/lib/gravite";
 import type { Changement } from "@/lib/fil/changements";
 import { type Ile, nomIle } from "@/lib/iles";
 import type { Langue } from "@/lib/langues";
@@ -15,6 +15,7 @@ import { FIL } from "@/lib/textes/fil";
 import { BlocConsigneIle } from "./BlocConsigneIle";
 import { ChoixIle } from "./ChoixIle";
 import { EcranAction } from "./EcranAction";
+import { LigneIle } from "./LigneIle";
 import { RienASignaler } from "./RienASignaler";
 import { SystemesProches } from "./SystemesProches";
 
@@ -30,6 +31,8 @@ export type EtatGestes = Pick<NonNullable<CompteChecklist>, "coches" | "masques"
  * le plus proche (US-25), puis ses deux derniers changements d'alerte (US-29) ; après les îles, un
  * seul lien « Tout le fil » vers l'onglet Alertes (US-29, livraison 2). Sans système actif,
  * « Rien à signaler » vient une seule fois, après les îles.
+ * US-27 (#200) : les îles sont classées par gravité (échelle Siklon) ; seule la plus grave garde ce
+ * groupe, les autres suivent sous « Vos autres îles » en lignes compactes (décisions du 2026-12-15).
  */
 export function Accueil({ iles, compte, gestes, flux, positions, changements, maintenant, langue }: {
   iles: { ile: Ile; alerte: AlerteIle }[];
@@ -47,37 +50,45 @@ export function Accueil({ iles, compte, gestes, flux, positions, changements, ma
   const textes = ACCUEIL[langue];
   const [premiere] = iles;
   const calme = flux.etat === "ok" && flux.systemes.length === 0;
-  const action = ileEnAction(iles.map(({ alerte }) => alerte));
-  const enTete = action && iles[action.rang];
-  // L'île en action d'abord (US-26), puis les autres dans l'ordre de la liste.
-  const ordre = enTete ? [enTete, ...iles.filter((entree) => entree !== enTete)] : iles;
-  // US-29, livraison 2 : un seul lien vers l'onglet Alertes, après la dernière île, s'il y a un fil.
+  // US-27 : de la plus menacée à la moins menacée (échelle Siklon, `ordreDesIles`).
+  const [enTete, ...autres] = ordreDesIles(iles, flux.etat === "ok" ? flux.systemes : [], positions);
+  // US-26 : l'écran d'action, seulement pour l'île en tête.
+  const action = enTete && ileEnAction([enTete.alerte]);
+  const siens = enTete ? (changements?.filter((changement) => changement.ile === enTete.ile.slug) ?? []) : [];
+  // US-29, livraison 2 : un seul lien vers l'onglet Alertes, après les îles, s'il y a un fil.
   const filAffiche = iles.some(({ ile }) => changements?.some((changement) => changement.ile === ile.slug));
   return (
     <>
-      {ordre.map(({ ile, alerte }) => {
-        const siens = changements?.filter((changement) => changement.ile === ile.slug) ?? [];
-        return (
-          <Fragment key={ile.slug}>
-            {ile === enTete?.ile && action ? (
-              <EcranAction ile={ile} alerte={alerte} etape={action.etape} gestes={gestes} langue={langue} />
-            ) : (
-              <BlocConsigneIle ile={ile} alerte={alerte} langue={langue} />
-            )}
-            {flux.etat === "ok" && !calme && (
-              <SystemesProches
-                ile={ile}
-                systemes={flux.systemes}
-                rejetes={flux.rejetes}
-                positions={positions}
-                maintenant={maintenant}
-                langue={langue}
-              />
-            )}
-            {siens.length > 0 && <FilAccueil ile={ile} changements={siens} langue={langue} />}
-          </Fragment>
-        );
-      })}
+      {enTete &&
+        (action ? (
+          <EcranAction ile={enTete.ile} alerte={enTete.alerte} etape={action.etape} gestes={gestes} langue={langue} />
+        ) : (
+          <BlocConsigneIle ile={enTete.ile} alerte={enTete.alerte} langue={langue} />
+        ))}
+      {enTete && flux.etat === "ok" && !calme && (
+        <SystemesProches
+          ile={enTete.ile}
+          systemes={flux.systemes}
+          rejetes={flux.rejetes}
+          positions={positions}
+          maintenant={maintenant}
+          langue={langue}
+        />
+      )}
+      {enTete && siens.length > 0 && <FilAccueil ile={enTete.ile} changements={siens} langue={langue} />}
+      {autres.length > 0 && (
+        <section aria-labelledby="titre-autres-iles" className="flex flex-col gap-2">
+          <h2 id="titre-autres-iles" className="text-xl font-bold">
+            {textes.autres.titre} <span className="text-base font-normal text-muted">{textes.autres.parGravite}</span>
+          </h2>
+          <ul className="border-t border-soft">
+            {autres.map(({ ile, alerte }) => (
+              <LigneIle key={ile.slug} ile={ile} alerte={alerte} flux={flux} positions={positions} maintenant={maintenant} langue={langue} />
+            ))}
+          </ul>
+          <p className="text-sm text-muted">{textes.autres.ordre}</p>
+        </section>
+      )}
       {filAffiche && (
         <Lien href="/alertes" className="flex min-h-11 items-center self-start text-base font-bold text-accent underline underline-offset-4">
           {FIL[langue].toutLeFil}
@@ -103,7 +114,7 @@ export function Accueil({ iles, compte, gestes, flux, positions, changements, ma
         </details>
       )}
       {calme ? (
-        <RienASignaler luLe={flux.luLe} maintenant={maintenant} ile={premiere?.ile} langue={langue} />
+        <RienASignaler luLe={flux.luLe} maintenant={maintenant} ile={enTete?.ile} langue={langue} />
       ) : (
         /* Systèmes actifs, ou flux NHC indisponible : la carte dit ce qu'on sait. */
         <Lien href="/carte" className="flex min-h-11 items-center text-base font-bold text-accent underline underline-offset-4">

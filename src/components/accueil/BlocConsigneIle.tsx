@@ -42,7 +42,7 @@ export function BlocConsigneIle({ ile, alerte, langue, resume }: {
   resume?: string | null;
 }) {
   const nom = nomIle(ile, langue);
-  const bloc = consigneIle(alerte, langue);
+  const bloc = consigneIle(alerte, langue, nom);
   return (
     <section aria-label={nom} className={`relative isolate flex flex-col gap-2 overflow-hidden rounded-3xl p-6 ${bloc.couleur}`}>
       {bloc.isobares && <Isobares />}

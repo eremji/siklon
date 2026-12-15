@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ileDeDepart, rangGravite } from "./gravite";
+import { ileDeDepart, ordreDesIles, rangGravite } from "./gravite";
 import { trouverIle } from "./iles";
 import type { AlerteNhc } from "./nhc/alertes";
 import type { AlerteIle } from "./partage/ile";
@@ -79,5 +79,53 @@ describe("ileDeDepart", () => {
 
   it("ne choisit rien sans île suivie", () => {
     expect(ileDeDepart({ iles: [], alertes: [], systemes })).toBeUndefined();
+  });
+});
+
+describe("ordreDesIles (US-27)", () => {
+  const guadeloupe = trouverIle("guadeloupe")!;
+  const martinique = trouverIle("martinique")!;
+  const dominique = trouverIle("dominique")!;
+  const saintMartin = trouverIle("saint-martin")!;
+  const position = (lat: number, lon: number, h: number) => ({
+    echeanceH: h,
+    valideLe: new Date(Date.parse("2026-09-10T12:00:00Z") + h * 3_600_000).toISOString(),
+    lat,
+    lon,
+  });
+  // Système qui file vers le nord-ouest en passant juste à l'est de la Guadeloupe, plus loin de la Martinique.
+  const positions = {
+    al09: { avis: { numero: "12", emisLe: "2026-09-10T12:00:00Z" }, positions: [position(14.5, -59.5, 0), position(17.5, -61, 24)] },
+  };
+  const systemes = [{ id: "al09" }];
+  const ordre = (entrees: { ile: typeof guadeloupe; alerte: AlerteIle }[]) =>
+    ordreDesIles(entrees, systemes, positions).map(({ ile }) => ile.slug);
+
+  it("suit l'échelle Siklon : violet, rouge, avertissement d'ouragan, orange, avertissement de tempête, veille d'ouragan, jaune, veille de tempête, rien", () => {
+    const echelle: AlerteIle[] = [mf("vert"), nhc("TWA"), mf("jaune"), nhc("HWA"), nhc("TWR"), mf("orange"), nhc("HWR"), mf("rouge"), mf("violet")];
+    const entrees = echelle.map((alerte, rang) => ({ ile: guadeloupe, alerte, rang }));
+    expect(ordreDesIles(entrees, [], {}).map(({ rang }) => rang)).toEqual([8, 7, 6, 5, 4, 3, 2, 1, 0]);
+  });
+
+  it("à gravité égale, met d'abord l'île où le système passe au plus près", () => {
+    expect(ordre([{ ile: martinique, alerte: mf("orange") }, { ile: guadeloupe, alerte: mf("orange") }])).toEqual(["guadeloupe", "martinique"]);
+  });
+
+  it("à gravité égale, met après une île hors du rayon de surveillance, puis garde l'ordre de la liste", () => {
+    expect(
+      ordre([
+        { ile: saintMartin, alerte: mf("jaune") },
+        { ile: dominique, alerte: nhc("TWA") },
+        { ile: martinique, alerte: mf("jaune") },
+        { ile: guadeloupe, alerte: mf("vert") },
+      ]),
+    ).toEqual(["martinique", "saint-martin", "dominique", "guadeloupe"]);
+  });
+
+  it("ne réordonne pas des îles de même gravité sans système", () => {
+    expect(ordreDesIles([{ ile: martinique, alerte: mf("vert") }, { ile: guadeloupe, alerte: mf("vert") }], [], {}).map(({ ile }) => ile.slug)).toEqual([
+      "martinique",
+      "guadeloupe",
+    ]);
   });
 });
