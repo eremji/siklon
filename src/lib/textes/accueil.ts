@@ -7,7 +7,9 @@ export const ACCUEIL = traductions(
       autorites: "Suivez les consignes des autorités.",
       aucuneNhc: "Pas d'alerte en cours.",
       veille: "Conditions possibles : préparez-vous.",
-      avertissement: "Conditions attendues : protégez-vous.",
+      // US-27 (#200) : pas de vigilance Météo-France pour ces îles, la consigne renvoie à leurs autorités.
+      avertissement: (ile?: string) =>
+        ile ? `Conditions attendues : suivez les consignes des autorités de ${ile}.` : "Conditions attendues : suivez les consignes des autorités.",
     },
     choix: {
       titre: "Votre île",
@@ -37,6 +39,14 @@ export const ACCUEIL = traductions(
       horsRayonIncomplet: (km: number, ville: string, jours: number) =>
         `Aucun système dont la prévision est disponible ne doit passer à moins de ${km} km de ${ville} d'ici ${jours} jours (estimation Siklon).`,
     },
+    // US-27 (#200) : les îles suivies après la plus grave, en lignes compactes.
+    autres: {
+      titre: "Vos autres îles",
+      parGravite: "par gravité",
+      ordre:
+        "Ordre proposé par Siklon selon la gravité de chaque alerte : ce n'est pas une équivalence officielle entre Météo-France et le NHC.",
+      estimation: (avis: string) => `Estimation Siklon, avis NHC n° ${avis}.`,
+    },
     carte: "Voir la carte des systèmes actifs",
     chargement: "Chargement de votre île…",
   },
@@ -45,7 +55,8 @@ export const ACCUEIL = traductions(
       autorites: "Follow the instructions of the authorities.",
       aucuneNhc: "No alert in effect.",
       veille: "Conditions possible: get prepared.",
-      avertissement: "Conditions expected: protect yourself.",
+      avertissement: (ile?: string) =>
+        ile ? `Conditions expected: follow the instructions of the authorities of ${ile}.` : "Conditions expected: follow the instructions of the authorities.",
     },
     choix: {
       titre: "Your island",
@@ -72,6 +83,13 @@ export const ACCUEIL = traductions(
         `No system is expected to pass within ${km} km of ${ville} in the next ${jours} days (Siklon estimate).`,
       horsRayonIncomplet: (km: number, ville: string, jours: number) =>
         `No system with an available forecast is expected to pass within ${km} km of ${ville} in the next ${jours} days (Siklon estimate).`,
+    },
+    autres: {
+      titre: "Your other islands",
+      parGravite: "by severity",
+      ordre:
+        "Order suggested by Siklon from the severity of each alert: it is not an official equivalence between Météo-France and the NHC.",
+      estimation: (avis: string) => `Siklon estimate, NHC advisory ${avis}.`,
     },
     carte: "See the map of active systems",
     chargement: "Loading your island…",

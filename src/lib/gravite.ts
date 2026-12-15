@@ -2,6 +2,8 @@
 // (US-28 : île de départ de la carte ; échelle de la refonte G, reprise par l'US-27).
 import { distanceKm } from "./distance";
 import { type Ile, trouverIle } from "./iles";
+import { evaluerMenaces } from "./nhc/menace";
+import type { PositionsPrevues } from "./nhc/positions";
 import type { CodeAlerte } from "./nhc/watches";
 import type { AlerteIle } from "./partage/ile";
 import type { Niveau } from "./vigilance/niveaux";
@@ -44,4 +46,22 @@ export function ileDeDepart({
   return iles
     .map((ile, rang) => ({ ile, rang, gravite: alertes[rang] ? rangGravite(alertes[rang]) : 0, km: procheKm(ile) }))
     .sort((a, b) => b.gravite - a.gravite || a.km - b.km || a.rang - b.rang)[0]?.ile;
+}
+
+/**
+ * US-27 (#200) : îles suivies de la plus menacée à la moins menacée, sur l'échelle Siklon de
+ * `rangGravite` (décision 6 de la refonte G, jamais une équivalence officielle). À gravité égale, celle
+ * où un système passe au plus près d'abord (estimation Siklon, dans `RADIUS_WATCH_KM`), puis l'ordre reçu.
+ */
+export function ordreDesIles<E extends { ile: Ile; alerte: AlerteIle }>(
+  entrees: E[],
+  systemes: { id: string }[],
+  positions: Record<string, PositionsPrevues>,
+): E[] {
+  const plusPresKm = (ile: Ile) =>
+    Math.min(Infinity, ...evaluerMenaces(ile, systemes, positions).menaces.map(({ passage }) => passage.distanceKm));
+  return entrees
+    .map((entree, rang) => ({ entree, rang, gravite: rangGravite(entree.alerte), km: plusPresKm(entree.ile) }))
+    .sort((a, b) => b.gravite - a.gravite || a.km - b.km || a.rang - b.rang)
+    .map(({ entree }) => entree);
 }
