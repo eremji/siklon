@@ -91,6 +91,30 @@ describe("droits des rôles de l'API Supabase", () => {
     await expect(enTantQue("siklon_comptes", () => db.query(`select 1 from public.${table}`))).resolves.toBeDefined();
   });
 
+  describe("événements des systèmes (US-29)", () => {
+    const AJOUT = `insert into public.evenements_systemes (ile, systeme_id, nom, sorte, stade, avis_numero, heure)
+      values ('guadeloupe', 'al112026', 'Kyle', 'categorie', 'HU1', '15', now())`;
+
+    it("siklon_comptes ajoute et lit des événements, sans jamais les modifier ni les supprimer", async () => {
+      await expect(enTantQue("siklon_comptes", () => db.query(AJOUT))).resolves.toBeDefined();
+      await expect(enTantQue("siklon_comptes", () => db.query("select 1 from public.evenements_systemes"))).resolves.toBeDefined();
+      for (const requete of ["update public.evenements_systemes set stade = 'TS'", "delete from public.evenements_systemes"]) {
+        await expect(enTantQue("siklon_comptes", () => db.query(requete))).rejects.toThrow(/permission denied/);
+      }
+    });
+
+    it("siklon_lecture les lit seulement", async () => {
+      await expect(enTantQue("siklon_lecture", () => db.query("select 1 from public.evenements_systemes"))).resolves.toBeDefined();
+      for (const requete of [AJOUT, "update public.evenements_systemes set stade = 'TS'", "delete from public.evenements_systemes"]) {
+        await expect(enTantQue("siklon_lecture", () => db.query(requete))).rejects.toThrow(/permission denied/);
+      }
+    });
+
+    it.each(["anon", "authenticated", "siklon_import"])("%s n'y accède pas", async (role) => {
+      await expect(enTantQue(role, () => db.query("select 1 from public.evenements_systemes"))).rejects.toThrow(/permission denied/);
+    });
+  });
+
   describe("historique des alertes (US-09)", () => {
     const AJOUT = `insert into public.historique_alertes (ile, source, niveau, debut)
       values ('guadeloupe', 'meteo-france', 'jaune', now())`;

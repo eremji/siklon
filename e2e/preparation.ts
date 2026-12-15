@@ -13,6 +13,13 @@ const PERIODES = [
   ["dominique", "nhc", "HWA", "2026-12-04T04:00:00Z", "2026-12-04T10:00:00Z"],
 ] as const;
 
+// Événements de Kyle pour la Guadeloupe (US-29, livraison 3), avant ses vigilances : l'accueil, qui
+// montre les deux derniers changements de l'île, reste inchangé.
+const EVENEMENTS = [
+  ["entree-rayon", "TS", "12", "2026-12-03T15:00:00Z"],
+  ["categorie", "HU1", "13", "2026-12-03T21:00:00Z"],
+] as const;
+
 export default async function preparation() {
   const client = new pg.Client({ connectionString: process.env.DATABASE_URL ?? "postgresql://localhost:5432/siklon_e2e" });
   await client.connect();
@@ -26,6 +33,13 @@ export default async function preparation() {
            select 1 from public.historique_alertes
            where ile = $1 and source = $2 and niveau = $3 and systeme_id = 'al112026' and debut = $4)`,
         [ile, source, niveau, debut, fin],
+      );
+    }
+    for (const [sorte, stade, avis, heure] of EVENEMENTS) {
+      await client.query(
+        `insert into public.evenements_systemes (ile, systeme_id, nom, sorte, stade, avis_numero, heure)
+         values ('guadeloupe', 'al112026', 'Kyle', $1, $2, $3, $4) on conflict do nothing`,
+        [sorte, stade, avis, heure],
       );
     }
     await client.query("commit");

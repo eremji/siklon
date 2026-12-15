@@ -66,6 +66,24 @@ test("depuis l'accueil, « Tout le fil » mène à l'onglet Alertes", async ({ p
   await expect(lignes(page).first()).toHaveText("Guadeloupe en vigilance orangeMétéo-France · 4 décembre à 06 h 00");
 });
 
+test("le fil montre les changements de catégorie du NHC et les estimations Siklon, qui ouvrent la fiche du système", async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  await ile(context, baseURL, "guadeloupe");
+  await page.goto("/fr/alertes?systeme=al112026");
+
+  await expect(lignes(page)).toHaveText([
+    "Guadeloupe en vigilance orangeMétéo-France · 4 décembre à 06 h 00",
+    "Guadeloupe en vigilance jauneMétéo-France · 4 décembre à 00 h 00",
+    "Guadeloupe : Kyle devient ouragan de catégorie 1 (avis n° 13)NHC · 3 décembre à 17 h 00",
+    "Guadeloupe : Kyle devrait passer à moins de 300 km (avis NHC n° 12)Estimation Siklon · 3 décembre à 11 h 00",
+  ]);
+  await lignes(page).last().getByRole("link").click();
+  await expect(page).toHaveURL("/fr/systemes/al112026");
+});
+
 test("sans île choisie : invite à la choisir sur l'accueil", async ({ page, context, baseURL }) => {
   await ile(context, baseURL);
   await page.goto("/fr/alertes");
