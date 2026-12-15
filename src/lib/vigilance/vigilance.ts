@@ -6,13 +6,14 @@ import type { Controle } from "./controle";
 import { extraireBulletin } from "./archive";
 import { type Bulletin, DOMAINES, lireBulletin } from "./bulletin";
 import { type Niveau, estNiveau } from "./niveaux";
+import { type PhenomeneVigilance, phenomenesGardes } from "./phenomenes";
 
 /**
- * Niveau de vigilance. Quand Météo-France ne répond pas, le dernier niveau lu peut le remplacer (US-11) :
+ * Niveau de vigilance et phénomènes de l'île entière (US-30 ; absents d'un état fabriqué sans eux). Quand Météo-France ne répond pas, le dernier niveau lu peut le remplacer (US-11) :
  * `misAJour` reste l'heure de Météo-France, et `echecLe` est l'heure de la mise à jour qui a échoué.
  */
 export type EtatVigilance =
-  | { etat: "ok"; niveau: Niveau; misAJour: string; echecLe?: string }
+  | { etat: "ok"; niveau: Niveau; misAJour: string; phenomenes?: PhenomeneVigilance[]; echecLe?: string }
   | { etat: "indisponible" };
 
 export type Bulletins = Partial<Record<FichierVigilance, Bulletin>>;
@@ -67,10 +68,10 @@ async function dernierBulletin(fichier: FichierVigilance, secours: Options["seco
   try {
     const lecture = await secours();
     if (!lecture) return null;
-    const { niveau, misAJour } = (lecture.contenu ?? {}) as Record<string, unknown>;
+    const { niveau, misAJour, phenomenes } = (lecture.contenu ?? {}) as Record<string, unknown>;
     if (typeof niveau !== "string" || !estNiveau(niveau)) throw new Error("niveau gardé inconnu");
     if (typeof misAJour !== "string" || Number.isNaN(Date.parse(misAJour))) throw new Error("heure gardée invalide");
-    return { niveau, misAJour: new Date(misAJour).toISOString() };
+    return { niveau, misAJour: new Date(misAJour).toISOString(), phenomenes: phenomenesGardes(phenomenes) };
   } catch (erreur) {
     console.warn("[vigilance] dernière lecture illisible", { fichier, raison: raisonEchec(erreur) });
     return null;

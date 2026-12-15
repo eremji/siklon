@@ -17,6 +17,7 @@ import { evaluerMenaces } from "../nhc/menace";
 import type { PositionsPrevues } from "../nhc/positions";
 import { etatFixture, positionsFixture } from "../nhc/source";
 import { baseMigree } from "../test/poolPglite";
+import type { PhenomeneVigilance } from "../vigilance/phenomenes";
 import type { EtatVigilance } from "../vigilance/vigilance";
 import { envoyerPush } from "./push";
 import { type Canal, type SourcesAlertes, verifierAlertes } from "./verification";
@@ -300,20 +301,27 @@ describe("dernière lecture réussie du flux NHC (US-11)", () => {
 });
 
 describe("dernier niveau de vigilance lu (US-11, livraison 2)", () => {
-  const JAUNE = { etat: "ok", niveau: "jaune", misAJour: "2026-09-10T16:00:00.000Z" } as const;
+  const pluie: PhenomeneVigilance = {
+    phenomene: "pluie-orages",
+    niveau: "jaune",
+    chronologie: [{ niveau: "jaune", debut: "2026-09-10T16:00:00.000Z" }],
+  };
+  const JAUNE: EtatVigilance = { etat: "ok", niveau: "jaune", misAJour: "2026-09-10T16:00:00.000Z", phenomenes: [pluie] };
 
-  it("mémorise le niveau lu en direct de chaque fichier, pour les pages si Météo-France ne répond plus", async () => {
+  it("mémorise le niveau et les phénomènes lus en direct de chaque fichier, pour les pages si Météo-France ne répond plus", async () => {
     await verifier({ vigilance: { CDPV85TFFR: JAUNE, CDPV85TFFF: { etat: "indisponible" } } }, servicePush().envoyer);
 
     expect((await lireDerniereLecture(db, "vigilance:CDPV85TFFR"))?.contenu).toEqual({
       niveau: "jaune",
       misAJour: "2026-09-10T16:00:00.000Z",
+      phenomenes: [pluie],
     });
     expect(await lireDerniereLecture(db, "vigilance:CDPV85TFFF")).toBeNull();
     // Saint-Martin et Saint-Barthélemy partagent un fichier : une seule lecture, mémorisée.
     expect((await lireDerniereLecture(db, "vigilance:CDPV85TFFJ"))?.contenu).toEqual({
       niveau: "vert",
       misAJour: VERT.etat === "ok" ? VERT.misAJour : "",
+      phenomenes: [],
     });
   });
 

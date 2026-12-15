@@ -19,8 +19,28 @@ describe("mode fixture de la vigilance (tests e2e)", () => {
   });
 
   it("produit l'état correspondant", () => {
-    expect(etatFixture("orange")).toEqual({ etat: "ok", niveau: "orange", misAJour: MIS_A_JOUR_FIXTURE });
+    expect(etatFixture("jaune")).toEqual({ etat: "ok", niveau: "jaune", misAJour: MIS_A_JOUR_FIXTURE });
     expect(etatFixture("indisponible")).toEqual({ etat: "indisponible" });
+  });
+
+  it("donne deux phénomènes en vigilance à l'orange et au rouge, aucun au vert (US-30)", () => {
+    const niveaux = (nom: "vert" | "orange" | "rouge") => {
+      const etat = etatFixture(nom);
+      return etat.etat === "ok" ? etat.phenomenes?.map((p) => [p.phenomene, p.niveau]) : undefined;
+    };
+    expect(niveaux("orange")).toEqual([
+      ["vent", "orange"],
+      ["vagues-submersion", "jaune"],
+      ["cyclone", "vert"],
+    ]);
+    expect(niveaux("rouge")).toEqual([
+      ["cyclone", "rouge"],
+      ["vent", "orange"],
+    ]);
+    expect(niveaux("vert")).toEqual([
+      ["vent", "vert"],
+      ["cyclone", "vert"],
+    ]);
   });
 
   it("simule un Météo-France muet : dernier niveau connu jaune, mise à jour échouée (US-11)", () => {
