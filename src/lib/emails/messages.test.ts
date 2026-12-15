@@ -18,6 +18,12 @@ describe("emailConfirmation", () => {
     expect(message.html).toContain('lang="en"');
   });
 
+  it("met le lien en bouton, dans la mise en page claire et Veilleuse (#207)", () => {
+    const { html } = emailConfirmation("fr", LIEN);
+    expect(html).toContain('<meta name="color-scheme" content="light dark">');
+    expect(html).toMatch(new RegExp(`<a class="bouton" href="${LIEN.replace("?", "\\?")}"[^>]*>Confirmer mon adresse</a>`));
+  });
+
   it("dit combien de temps le lien reste valable", () => {
     expect(emailConfirmation("fr", LIEN).texte).toContain("24 heures");
     expect(emailConfirmation("en", LIEN).texte).toContain("24 hours");

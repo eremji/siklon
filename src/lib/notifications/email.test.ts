@@ -76,8 +76,10 @@ describe("contenu de l'e-mail d'alerte", () => {
       ].join("\n"),
     );
     expect(html).toContain('<html lang="fr">');
-    expect(html).toContain(`<a href="${CONTENU.lien}">Voir la fiche</a>`);
-    expect(html).toContain(`<a href="${BASE}/fr/compte">Gérer vos alertes</a>`);
+    expect(html).toContain('<meta name="color-scheme" content="light dark">');
+    expect(html).toMatch(/<h1 class="titre"[^>]*>Haïti : Veille d'ouragan \(Hurricane Watch\)<\/h1>/);
+    expect(html).toMatch(new RegExp(`<a class="bouton" href="${CONTENU.lien}"[^>]*>Voir la fiche</a>`));
+    expect(html).toMatch(new RegExp(`<a href="${BASE}/fr/compte"[^>]*>Gérer vos alertes</a>`));
   });
 
   it("écrit en anglais pour un compte en anglais", () => {
@@ -103,9 +105,9 @@ describe("contenu de l'e-mail d'alerte", () => {
       ].join("\n"),
     );
     expect(html).toContain('<html lang="en">');
-    expect(html).toContain('<p>Source: <a href="https://www.nhc.noaa.gov/">NHC</a></p>');
-    expect(html).toContain(`<a href="${contenu.lien}">View details</a>`);
-    expect(html).toContain(`<a href="${BASE}/en/compte">Manage your alerts</a>`);
+    expect(html).toMatch(/<p class="discret"[^>]*>Source: <a href="https:\/\/www\.nhc\.noaa\.gov\/"[^>]*>NHC<\/a><\/p>/);
+    expect(html).toMatch(new RegExp(`<a class="bouton" href="${contenu.lien}"[^>]*>View details</a>`));
+    expect(html).toMatch(new RegExp(`<a href="${BASE}/en/compte"[^>]*>Manage your alerts</a>`));
   });
 
   it("échappe le HTML du contenu", () => {

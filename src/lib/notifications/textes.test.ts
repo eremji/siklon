@@ -32,21 +32,19 @@ function niveau(ile: EvenementNiveau["ile"], precedent: EvenementNiveau["precede
 describe("entrée dans le rayon de menace", () => {
   const contenu = contenuNotification(RAYON, BASE, "fr");
 
-  it("nomme l'île et le système", () => {
+  it("nomme l'île, le système et le rayon (RADIUS_WATCH_KM) dans le titre", () => {
     expect(contenu.langue).toBe("fr");
-    expect(contenu.titre).toBe("Guadeloupe : Ouragan de catégorie 3 Kyle menace l'île");
+    expect(contenu.titre).toBe(`Guadeloupe : Ouragan de catégorie 3 Kyle à moins de ${RADIUS_WATCH_KM} km`);
   });
 
-  it("explique le rayon avec la valeur de RADIUS_WATCH_KM", () => {
-    expect(contenu.corps).toContain(`Ce système est prévu à moins de ${RADIUS_WATCH_KM} km de votre île.`);
-    expect(contenu.corps).toContain(
-      "Pour un cyclone de taille moyenne, cette alerte arrive avant que les vents de tempête n'atteignent l'île : c'est le moment de se préparer.",
+  it("dit d'abord que c'est le moment de se préparer, puis le passage estimé par Siklon et l'avis NHC utilisé", () => {
+    expect(contenu.corps).toBe(
+      [
+        "C'est le moment de se préparer : pour un cyclone de taille moyenne, cette alerte arrive avant les vents de tempête.",
+        "Au plus près : 12 septembre vers 2 h, à environ 180 km.",
+        "Estimation Siklon d'après l'avis NHC n° 12 du 10 septembre à 11 h 00.",
+      ].join(" "),
     );
-  });
-
-  it("donne le passage estimé à l'heure de l'île, avec l'avis NHC utilisé", () => {
-    expect(contenu.corps).toContain("Plus proche passage estimé : 12 septembre vers 2 h, à environ 180 km.");
-    expect(contenu.corps).toContain("Estimation d'après l'avis NHC n° 12 du 10 septembre à 11 h 00.");
   });
 
   it("renvoie vers la fiche du système en français et l'avis officiel", () => {
@@ -66,13 +64,13 @@ describe("changement de vigilance Météo-France", () => {
 
     expect(contenu.titre).toBe("Guadeloupe : Vigilance orange");
     expect(contenu.corps).toBe(
-      "Préparez-vous. Météo-France passe de la vigilance jaune à la vigilance orange (mise à jour du 10 septembre à 12 h 00).",
+      "Préparez-vous. Météo-France passe l'île de la vigilance jaune à la vigilance orange. Mise à jour du 10 septembre à 12 h 00.",
     );
   });
 
   it("annonce la fin de la vigilance", () => {
     expect(contenuNotification(niveau(guadeloupe, "orange", "vert"), BASE, "fr").corps).toMatch(
-      /^Pas de vigilance\. Météo-France passe de la vigilance orange à la vigilance verte/,
+      /^Pas de vigilance\. Météo-France passe l'île de la vigilance orange à la vigilance verte\./,
     );
   });
 
@@ -90,13 +88,13 @@ describe("changement de veille ou d'avertissement NHC", () => {
 
     expect(contenu.titre).toBe("Porto Rico : Avertissement d'ouragan (Hurricane Warning)");
     expect(contenu.corps).toBe(
-      "Le NHC a émis pour l'île un avertissement d'ouragan (Hurricane Warning) : conditions attendues. Avis du 10 septembre à 12 h 00.",
+      "Avertissement d'ouragan (Hurricane Warning) du NHC pour l'île : conditions attendues. Avis du 10 septembre à 12 h 00.",
     );
   });
 
   it("dit qu'une veille annonce des conditions possibles", () => {
     expect(contenuNotification(niveau(portoRico, "aucune", "TWA"), BASE, "fr").corps).toContain(
-      "une veille de tempête tropicale (Tropical Storm Watch) : conditions possibles.",
+      "Veille de tempête tropicale (Tropical Storm Watch) du NHC pour l'île : conditions possibles.",
     );
   });
 
@@ -104,7 +102,7 @@ describe("changement de veille ou d'avertissement NHC", () => {
     const contenu = contenuNotification(niveau(portoRico, "HWR", "aucune"), BASE, "fr");
 
     expect(contenu.titre).toBe("Porto Rico : fin des veilles et avertissements");
-    expect(contenu.corps).toBe("Le NHC n'a plus de veille ni d'avertissement en cours pour l'île (lu le 10 septembre à 12 h 00).");
+    expect(contenu.corps).toBe("Plus aucune veille ni aucun avertissement du NHC pour l'île. Lu le 10 septembre à 12 h 00.");
   });
 
   it("renvoie vers la page d'alerte de l'île et le site du NHC", () => {
@@ -122,13 +120,12 @@ describe("en anglais (langue du compte)", () => {
     const contenu = contenuNotification({ ...RAYON, cle: "rayon:dominique:al052026", ile: dominique }, BASE, "en");
 
     expect(contenu.langue).toBe("en");
-    expect(contenu.titre).toBe("Dominica: Category 3 hurricane Kyle threatens the island");
+    expect(contenu.titre).toBe(`Dominica: Category 3 hurricane Kyle within ${RADIUS_WATCH_KM} km`);
     expect(contenu.corps).toBe(
       [
-        `This system is forecast to pass within ${RADIUS_WATCH_KM} km of your island.`,
-        "For an average-sized cyclone, this alert comes before tropical-storm-force winds reach the island: now is the time to get prepared.",
-        "Estimated closest approach: 12 September around 2 am, about 180 km away.",
-        "Estimate based on NHC advisory 12 issued 10 September at 11:00 am.",
+        "Now is the time to get prepared: for an average-sized cyclone, this alert comes before tropical-storm-force winds.",
+        "Closest approach: 12 September around 2 am, about 180 km away.",
+        "Siklon estimate based on NHC advisory 12 issued 10 September at 11:00 am.",
       ].join(" "),
     );
     expect(contenu.lien).toBe("https://siklon.example/en/systemes/al052026");
@@ -140,7 +137,7 @@ describe("en anglais (langue du compte)", () => {
 
     expect(contenu.titre).toBe("Guadeloupe: Orange vigilance (Vigilance orange)");
     expect(contenu.corps).toBe(
-      "Get prepared (Préparez-vous). Météo-France has moved from yellow vigilance to orange vigilance (updated 10 September at 12:00 pm).",
+      "Get prepared (Préparez-vous). Météo-France has moved the island from yellow vigilance to orange vigilance. Updated 10 September at 12:00 pm.",
     );
     expect(contenu.lien).toBe("https://siklon.example/en/iles/guadeloupe/alerte");
     expect(contenu.source).toEqual({ nom: "Météo-France", url: "https://meteofrance.gp/fr/vigilance/guadeloupe" });
@@ -150,19 +147,19 @@ describe("en anglais (langue du compte)", () => {
     const contenu = contenuNotification(niveau(guadeloupe, "orange", "vert"), BASE, "en");
 
     expect(contenu.titre).toBe("Guadeloupe: Green vigilance (Vigilance verte)");
-    expect(contenu.corps).toMatch(/^No vigilance \(Pas de vigilance\)\. Météo-France has moved from orange vigilance to green vigilance/);
+    expect(contenu.corps).toMatch(/^No vigilance \(Pas de vigilance\)\. Météo-France has moved the island from orange vigilance to green vigilance\./);
   });
 
   it("donne le terme d'origine seul pour un avertissement ou une veille du NHC", () => {
     const avertissement = contenuNotification(niveau(portoRico, "TWA", "HWR"), BASE, "en");
     expect(avertissement.titre).toBe("Puerto Rico: Hurricane Warning");
     expect(avertissement.corps).toBe(
-      "The NHC has issued a Hurricane Warning for the island: conditions expected. Advisory issued 10 September at 12:00 pm.",
+      "Hurricane Warning from the NHC for the island: conditions expected. Advisory issued 10 September at 12:00 pm.",
     );
     expect(avertissement.lien).toBe("https://siklon.example/en/iles/porto-rico/alerte");
 
     expect(contenuNotification(niveau(portoRico, "aucune", "TWA"), BASE, "en").corps).toBe(
-      "The NHC has issued a Tropical Storm Watch for the island: conditions possible. Advisory issued 10 September at 12:00 pm.",
+      "Tropical Storm Watch from the NHC for the island: conditions possible. Advisory issued 10 September at 12:00 pm.",
     );
   });
 
@@ -171,7 +168,7 @@ describe("en anglais (langue du compte)", () => {
 
     expect(contenu.titre).toBe("Puerto Rico: watches and warnings discontinued");
     expect(contenu.corps).toBe(
-      "The NHC no longer has any watch or warning in effect for the island (read 10 September at 12:00 pm).",
+      "No NHC watch or warning remains in effect for the island. Read 10 September at 12:00 pm.",
     );
   });
 });

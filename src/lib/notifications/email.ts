@@ -6,7 +6,8 @@ import { QUOTA_EMAILS_JOUR, RESERVE_EMAILS_AUTH } from "../constantes";
 import type { Executeur } from "../db/historique";
 import { compterEmailsAlerteDuJour, reserverEnvoi } from "../db/notifications";
 import { QuotaEmailsError } from "../emails/brevo";
-import { type ContenuEmail, echapper } from "../emails/messages";
+import { bouton, discret, echapper, lien as lienEnLigne, pageEmail, paragraphe, titre as enTitre } from "../emails/gabarit";
+import type { ContenuEmail } from "../emails/messages";
 import type { ServiceEmails } from "../emails/types";
 import { chemin } from "../langues";
 import { COMMUN } from "../textes/commun";
@@ -28,17 +29,14 @@ export function messageEmailAlerte({ titre, corps, lien, source, langue }: Conte
     mention,
     textes.ligne(textes.compte, compte),
   ].join("\n");
-  const html = `<!doctype html>
-<html lang="${langue}">
-<body style="font-family: system-ui, sans-serif; font-size: 16px; line-height: 1.5;">
-<p><strong>${echapper(titre)}</strong></p>
-<p>${echapper(corps)}</p>
-<p>${echapper(textes.ligne(textes.source, ""))}<a href="${echapper(source.url)}">${echapper(source.nom)}</a></p>
-<p><a href="${echapper(lien)}">${echapper(textes.fiche)}</a></p>
-<p>${echapper(mention)}</p>
-<p><a href="${echapper(compte)}">${echapper(textes.compte)}</a></p>
-</body>
-</html>`;
+  const html = pageEmail(langue, [
+    enTitre(titre),
+    paragraphe(corps),
+    discret(`${echapper(textes.ligne(textes.source, ""))}${lienEnLigne(source.nom, source.url)}`),
+    bouton(textes.fiche, lien),
+    discret(echapper(mention)),
+    discret(lienEnLigne(textes.compte, compte)),
+  ]);
   return { sujet: `${titre} · Siklon`, texte, html };
 }
 
