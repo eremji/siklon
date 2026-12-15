@@ -1,12 +1,16 @@
 import type { CompteChecklist } from "@/components/checklist/Checklist";
+import { ListeChangements } from "@/components/fil/ListeChangements";
 import { Lien } from "@/components/langue/Lien";
 import { ileEnAction } from "@/lib/accueil/ecranAction";
+import type { Changement } from "@/lib/fil/changements";
 import type { Ile } from "@/lib/iles";
 import type { Langue } from "@/lib/langues";
 import type { EtatFlux } from "@/lib/nhc/client";
+import { libelleHeureAntilles } from "@/lib/nhc/fraicheur";
 import type { PositionsPrevues } from "@/lib/nhc/positions";
 import type { AlerteIle } from "@/lib/partage/ile";
 import { ACCUEIL } from "@/lib/textes/accueil";
+import { FIL } from "@/lib/textes/fil";
 import { BlocConsigneIle } from "./BlocConsigneIle";
 import { ChoixIle } from "./ChoixIle";
 import { EcranAction } from "./EcranAction";
@@ -20,11 +24,11 @@ export type EtatGestes = Pick<NonNullable<CompteChecklist>, "coches" | "masques"
  * US-24 (#197) : l'onglet Accueil. En haut, le bloc de chaque île (suivies avec un compte, choisie
  * sur le téléphone sans compte) ; sans île, le choix de l'île. Dessous, l'état de l'Atlantique.
  * US-26 (#199) : en vigilance rouge ou violette, l'île la plus grave passe en tête en écran d'action,
- * avec ses premiers gestes ; viennent ensuite les autres îles, puis les systèmes. Le fil des
- * changements (US-29) prendra place sous les systèmes.
+ * avec ses premiers gestes ; viennent ensuite les autres îles, puis les systèmes.
  * US-25 (#198) : les systèmes, c'est le passage dit en mots du plus proche de l'île en tête.
+ * US-29 (#202) : sous les systèmes, les deux derniers changements d'alerte des îles affichées.
  */
-export function Accueil({ iles, compte, gestes, flux, positions, maintenant, langue }: {
+export function Accueil({ iles, compte, gestes, flux, positions, changements, maintenant, langue }: {
   iles: { ile: Ile; alerte: AlerteIle }[];
   compte: boolean;
   /** Gestes de l'utilisateur connecté, lus seulement pour l'écran d'action ; null sinon. */
@@ -32,6 +36,8 @@ export function Accueil({ iles, compte, gestes, flux, positions, maintenant, lan
   flux: EtatFlux;
   /** Positions prévues des systèmes actifs, par identifiant (US-25). */
   positions: Record<string, PositionsPrevues>;
+  /** Changements d'alerte des îles affichées, du plus récent au plus ancien ; null si l'historique est illisible. */
+  changements?: Changement[] | null;
   maintenant: Date;
   langue: Langue;
 }) {
@@ -41,6 +47,7 @@ export function Accueil({ iles, compte, gestes, flux, positions, maintenant, lan
   const action = ileEnAction(iles.map(({ alerte }) => alerte));
   const enTete = action && iles[action.rang];
   const ileSystemes = enTete ? enTete.ile : premiere?.ile;
+  const fil = changements && changements.length > 0 && <FilAccueil changements={changements} langue={langue} />;
   return (
     <>
       {action && enTete && (
@@ -69,7 +76,10 @@ export function Accueil({ iles, compte, gestes, flux, positions, maintenant, lan
         </details>
       )}
       {calme ? (
-        <RienASignaler luLe={flux.luLe} maintenant={maintenant} ile={premiere?.ile} langue={langue} />
+        <>
+          <RienASignaler luLe={flux.luLe} maintenant={maintenant} ile={premiere?.ile} langue={langue} />
+          {fil}
+        </>
       ) : (
         <>
           {flux.etat === "ok" && ileSystemes && (
@@ -82,6 +92,7 @@ export function Accueil({ iles, compte, gestes, flux, positions, maintenant, lan
               langue={langue}
             />
           )}
+          {fil}
           {/* Systèmes actifs, ou flux NHC indisponible : la carte dit ce qu'on sait. */}
           <Lien href="/carte" className="flex min-h-11 items-center text-base font-bold text-accent underline underline-offset-4">
             {textes.carte}
@@ -89,5 +100,19 @@ export function Accueil({ iles, compte, gestes, flux, positions, maintenant, lan
         </>
       )}
     </>
+  );
+}
+
+/** US-29 (#202) : les deux derniers changements, sous leur titre, avec le fuseau de leurs heures. */
+function FilAccueil({ changements, langue }: { changements: Changement[]; langue: Langue }) {
+  const textes = FIL[langue];
+  return (
+    <section aria-labelledby="titre-fil-accueil" className="flex flex-col gap-1">
+      <h2 id="titre-fil-accueil" className="text-xl font-bold">
+        {textes.titre}
+      </h2>
+      <ListeChangements changements={changements} limite={2} langue={langue} />
+      <p className="text-sm text-muted">{textes.heures(libelleHeureAntilles(langue))}</p>
+    </section>
   );
 }
