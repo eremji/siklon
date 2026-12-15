@@ -2,11 +2,18 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { strToU8, zipSync } from "fflate";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { Bulletin } from "./bulletin";
+import type { PhenomeneVigilance } from "./phenomenes";
 import { chargerVigilance, lireBulletins, type Sources } from "./vigilance";
 
 const fixture = (nom: string) => readFileSync(join(__dirname, "__fixtures__", nom));
 const archiveReelle = new Uint8Array(fixture("vigilance-om-antilles.zip"));
-const jaune = { niveau: "jaune", misAJour: "2026-11-09T09:42:00.000Z" } as const;
+const jaune: Bulletin = { niveau: "jaune", misAJour: "2026-11-09T09:42:00.000Z", phenomenes: [] };
+const pluie: PhenomeneVigilance = {
+  phenomene: "pluie-orages",
+  niveau: "jaune",
+  chronologie: [{ niveau: "jaune", debut: "2026-11-09T09:42:00.000Z" }],
+};
 
 describe("lireBulletins", () => {
   let warn: ReturnType<typeof vi.spyOn>;
@@ -16,8 +23,8 @@ describe("lireBulletins", () => {
   afterEach(() => warn.mockRestore());
 
   it("lit les trois bulletins des Antilles de l'archive réelle", () => {
-    expect(lireBulletins(archiveReelle)).toEqual({
-      CDPV85TFFR: jaune,
+    expect(lireBulletins(archiveReelle)).toMatchObject({
+      CDPV85TFFR: { niveau: "jaune", misAJour: jaune.misAJour },
       CDPV85TFFF: { niveau: "vert", misAJour: "2026-11-09T09:48:00.000Z" },
       CDPV85TFFJ: { niveau: "vert", misAJour: "2026-11-09T09:48:00.000Z" },
     });
@@ -30,7 +37,8 @@ describe("lireBulletins", () => {
       "CDPV85_TFFF_.txt": strToU8("{ pas du JSON"),
     });
 
-    expect(lireBulletins(archive)).toEqual({ CDPV85TFFR: jaune });
+    expect(lireBulletins(archive)).toMatchObject({ CDPV85TFFR: { niveau: "jaune" } });
+    expect(Object.keys(lireBulletins(archive))).toEqual(["CDPV85TFFR"]);
     expect(warn).toHaveBeenCalledWith("[vigilance] bulletin écarté", { fichier: "CDPV85TFFF", raison: "JSON invalide" });
     expect(warn).toHaveBeenCalledWith("[vigilance] bulletin écarté", expect.objectContaining({ fichier: "CDPV85TFFJ" }));
   });
@@ -87,6 +95,33 @@ describe("chargerVigilance", () => {
     it("rend le dernier niveau connu, son heure Météo-France et l'heure de l'échec", async () => {
       controle.mockRejectedValue(new Error("HTTP 503"));
       const secours = vi.fn(async () => ({ contenu: jaune, luLe: "2026-11-09T11:58:00.000Z" }));
+
+      await expect(chargerVigilance("CDPV85TFFR", sources, { secours, maintenant })).resolves.toEqual({
+        etat: "ok",
+        ...jaune,
+        echecLe: "2026-11-09T12:00:00.000Z",
+      });
+    });
+
+    it("rend aussi les phénomènes gardés (US-30)", async () => {
+      controle.mockRejectedValue(new Error("HTTP 503"));
+      const secours = vi.fn(async () => ({ contenu: { ...jaune, phenomenes: [pluie] }, luLe: "2026-11-09T11:58:00.000Z" }));
+
+      await expect(chargerVigilance("CDPV85TFFR", sources, { secours, maintenant })).resolves.toMatchObject({
+        niveau: "jaune",
+        phenomenes: [pluie],
+      });
+    });
+
+    it.each([
+      ["gardés avant l'US-30", undefined],
+      ["illisibles", [{ ...pluie, phenomene: "grêle" }]],
+      ["à l'heure invalide", [{ ...pluie, chronologie: [{ niveau: "jaune", debut: "hier" }] }]],
+      ["au niveau inconnu", [{ ...pluie, niveau: "bleu" }]],
+    ])("garde le niveau sans phénomènes quand ils sont %s", async (_cas, phenomenes) => {
+      controle.mockRejectedValue(new Error("HTTP 503"));
+      const contenu = { niveau: "jaune", misAJour: jaune.misAJour, phenomenes };
+      const secours = vi.fn(async () => ({ contenu, luLe: "2026-11-09T11:58:00.000Z" }));
 
       await expect(chargerVigilance("CDPV85TFFR", sources, { secours, maintenant })).resolves.toEqual({
         etat: "ok",

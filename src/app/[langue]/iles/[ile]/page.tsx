@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { MenaceIle } from "@/components/menace/MenaceIle";
 import { PartageIle } from "@/components/partage/PartageIle";
 import { EnTeteAlerteIle } from "@/components/vigilance/EnTeteAlerteIle";
+import { PhenomenesVigilance } from "@/components/vigilance/PhenomenesVigilance";
 import { ILES, type Ile, nomIle, trouverIle } from "@/lib/iles";
 import { langueDeLaPage } from "@/lib/langueDeLaPage";
 import type { Langue } from "@/lib/langues";
@@ -45,10 +46,16 @@ async function Menaces({ ile, langue }: { ile: Ile; langue: Langue }) {
 }
 
 // #191 : en alerte, l'en-tête de la page prend la couleur de la vigilance et mène à la page d'alerte.
+// US-30 : les phénomènes en vigilance le suivent, sous ses actions (« Voir l'alerte », checklist).
 async function EnTete({ ile, langue }: { ile: Ile; langue: Langue }) {
   await connection();
   const { alerte, menaces } = await chargerEnTeteIle(ile, fixturesDemandees(await cookies()));
-  return <EnTeteAlerteIle ile={ile} alerte={alerte} menaces={menaces} langue={langue} />;
+  return (
+    <>
+      <EnTeteAlerteIle ile={ile} alerte={alerte} menaces={menaces} langue={langue} />
+      <PhenomenesVigilance ile={ile} alerte={alerte} maintenant={new Date()} langue={langue} />
+    </>
+  );
 }
 
 // Bouton « Partager » (US-21), seulement pour une île menacée : un système dans le rayon de

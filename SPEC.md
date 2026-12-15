@@ -467,6 +467,7 @@ Les tests et le code utilisent ces noms ; aucune valeur en dur ailleurs.
 | `RETARD_MAX_JOURNAL_MIN` | 30 | Âge maximal du journal des lectures `dernieres_lectures`, toutes sources confondues (#164). Au-delà, la route publique `/api/sante` répond « en retard » (503, sans autre détail) et le surveillant GitHub Actions (`.github/workflows/surveillance.yml`, toutes les 15 minutes, indépendant de pg_cron) ouvre une issue, fermée au retour à la normale. Deux fois `INTERVALLE_MAX_LECTURE_NHC_MIN`, pour ne pas alerter sur une source lente ou un déploiement. |
 | `DUREE_APRES_PASSAGE_JOURS` | 7 (à confirmer) | Durée du mode « Après le passage » (US-22). Proposition, à valider avant de coder. |
 | `DELAI_CARTE_INTERACTIVE_S` | 8 | Délai laissé à la carte interactive pour se charger (US-14). Au-delà, ou dès que le téléphone signale l'économiseur de données ou une connexion 2G, la carte simplifiée en SVG la remplace. Choix produit du 2 décembre 2026. |
+| `PHENOMENES_VIGILANCE` | 1 vent · 2 pluie et orages · 9 vagues et submersion · 10 cyclone | Identifiants `phenomenon_id` des phénomènes de la vigilance Météo-France aux Antilles (US-30), d'après le descriptif « Vigilance Outre-Mer et Alertes cycloniques », version 5 du 10/04/2025. |
 
 Toutes les distances sont des distances orthodromiques (sur la sphère)
 entre le centre du système et le point de référence de l'île.
@@ -480,6 +481,14 @@ entre le centre du système et le point de référence de l'île.
   `CDPV85TFFJ` (Saint-Martin et Saint-Barthélemy).
 - Polling : lire le fichier de contrôle chaque minute ; télécharger le
   flux uniquement quand son checksum change.
+- Phénomènes (US-30) : seul le domaine de l'île entière est lu (`VIGI971`,
+  `VIGI972`, `VIGI978-977`), pas ses zones. Pour chaque phénomène de
+  `phenomenon_items` : `phenomenon_id` (voir `PHENOMENES_VIGILANCE`),
+  `phenomenon_max_color_id` et la chronologie `timelaps_items`
+  (`color_id`, `begin_time`). Codes de couleur : 1 à 6 comme le niveau de
+  l'île ; 0 et -1 (sans objet, pas de prévision) valent « pas de
+  vigilance » ; tout autre code, un phénomène inconnu ou une heure
+  invalide écartent ce phénomène seul (décision du 2026-12-15).
 
 ### Îles et points de référence
 Un point par île : sa ville principale. Coordonnées à 0,01° près
