@@ -12,7 +12,7 @@ async function fixtures(context: BrowserContext, baseURL: string | undefined, nh
   ]);
 }
 
-const bloc = (page: Page, ile: string) => page.getByRole("region", { name: ile }).filter({ visible: true });
+const bloc = (page: Page, ile: string) => page.getByRole("region", { name: ile, exact: true }).filter({ visible: true });
 
 async function choisir(page: Page, ile: string) {
   await page.getByRole("combobox", { name: "Île" }).filter({ visible: true }).selectOption({ label: ile });
@@ -118,6 +118,24 @@ test("avec un compte, l'accueil montre le bloc de chaque île suivie, sans choix
   await expect(bloc(page, "Martinique").getByText("Vigilance orange")).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "Votre île" })).toHaveCount(0);
   await expect(page.getByText("Changer d'île")).toHaveCount(0);
+
+  // Livraison 2 (décision du 2026-12-15) : sous chaque île, son système le plus proche puis ses
+  // 2 derniers changements (historique de e2e/preparation.ts pour la Guadeloupe).
+  const passage = page.getByRole("region", { name: "Kyle s'éloigne de Pointe-à-Pitre." }).filter({ visible: true });
+  const fil = page.getByRole("region", { name: "Ce qui a changé · Guadeloupe" }).filter({ visible: true });
+  await expect(passage).toBeVisible();
+  await expect(fil.getByRole("listitem")).toHaveCount(2);
+  const ordre = [bloc(page, "Guadeloupe"), passage, fil, bloc(page, "Martinique")];
+  for (const [rang, suivant] of ordre.slice(1).entries()) {
+    const element = await suivant.elementHandle();
+    expect(await ordre[rang]!.evaluate((a, b) => Boolean(a.compareDocumentPosition(b!) & Node.DOCUMENT_POSITION_FOLLOWING), element)).toBe(true);
+  }
+  // US-14 : tout est rendu par le serveur, dans la page elle-même.
+  const html = await (await page.request.get("/fr")).text();
+  expect(html).toContain("Vigilance orange");
+  expect(html).toContain("Au plus près : ");
+  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(violations).toEqual([]);
 });
 
 for (const colorScheme of ["light", "dark"] as const) {
