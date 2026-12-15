@@ -88,3 +88,10 @@ export async function lirePeriodesDuSysteme(db: Executeur, systemeId: string): P
   const { rows } = await db.query(`${COLONNES} where systeme_id = $1 order by ile, debut, id`, [systemeId]);
   return periodes(rows);
 }
+
+/** Périodes d'alerte de plusieurs îles (fil des changements, US-29), de la plus ancienne à la plus récente. */
+export async function lirePeriodesDesIles(db: Executeur, iles: string[]): Promise<PeriodeAlerte[]> {
+  if (iles.length === 0) return [];
+  const { rows } = await db.query(`${COLONNES} where ile = any($1::text[]) order by debut, id`, [iles]);
+  return periodes(rows);
+}

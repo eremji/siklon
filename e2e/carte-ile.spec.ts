@@ -55,6 +55,16 @@ test("avec plusieurs îles suivies, toucher une île recentre la carte et recalc
   await expect(guadeloupe).toHaveAttribute("aria-pressed", "true");
   await expect(saintMartin).toHaveAttribute("aria-pressed", "false");
   expect((await saintMartin.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+
+  // #231 : Kyle menace les deux îles suivies, chaque résumé a son bloc de passage et son nom propre.
+  const passages = page.getByRole("region", { name: /^Kyle /, includeHidden: false }).filter({ visible: true });
+  await expect(passages).toHaveCount(2);
+  await expect(passages.nth(0)).toHaveAccessibleName(/Pointe-à-Pitre/);
+  await expect(passages.nth(1)).toHaveAccessibleName(/Marigot/);
+  const identifiants = await passages.evaluateAll((blocs) => blocs.map((bloc) => bloc.getAttribute("aria-labelledby")));
+  expect(new Set(identifiants).size).toBe(2);
+  const { violations: reperes } = await new AxeBuilder({ page }).withRules(["landmark-unique", "duplicate-id-aria"]).analyze();
+  expect(reperes.map(({ id }) => id)).toEqual([]);
   await expect(texte(page, "Distance à Pointe-à-Pitre · estimation Siklon")).toBeVisible();
   expect(await avant(boutons(page), carte(page))).toBe(true);
   expect(await avant(carte(page), liste(page))).toBe(true);
