@@ -3,13 +3,16 @@ import { Lien } from "@/components/langue/Lien";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { BilanCatnat } from "@/components/historique/BilanCatnat";
 import { FormulaireFiltres } from "@/components/historique/FormulaireFiltres";
 import { ListeHistorique } from "@/components/historique/ListeHistorique";
 import { SaisonRisque } from "@/components/historique/SaisonRisque";
 import { SourceHurdat2 } from "@/components/historique/SourceHurdat2";
+import { debutBilan } from "@/lib/catnat/rapprochement";
+import { ileCatnat } from "@/lib/catnat/referentiel";
 import { ANNEE_DEBUT_SAISON_RISQUE, RADIUS_IMPACT_KM } from "@/lib/constantes";
 import type { DernierImport, EntreeHistorique } from "@/lib/db/historique";
-import { chargerDernierImport, chargerPassages } from "@/lib/historique/chargement";
+import { chargerBilanCatnat, chargerDernierImport, chargerPassages } from "@/lib/historique/chargement";
 import { lireFiltres } from "@/lib/historique/filtres";
 import { calculerSaison } from "@/lib/historique/saison";
 import { type Ile, ILES, nomIle, nomVille, trouverIle } from "@/lib/iles";
@@ -64,6 +67,11 @@ async function Contenu({ params, searchParams }: PageProps<"/[langue]/iles/[ile]
       <Suspense fallback={null}>
         <BlocSaison ile={ile} langue={langue} />
       </Suspense>
+      {ileCatnat(ile) && (
+        <Suspense fallback={null}>
+          <BlocBilanCatnat ile={ile} langue={langue} />
+        </Suspense>
+      )}
       <Suspense fallback={<p className="text-base">{textes.chargement}</p>}>
         <Resultats ile={ile} langue={langue} searchParams={searchParams} />
       </Suspense>
@@ -92,6 +100,17 @@ async function BlocSaison({ ile, langue }: { ile: Ile; langue: Langue }) {
   return (
     <SaisonRisque saison={calculerSaison(entrees, ile.fuseau)} ile={ile} langue={langue} dernierImport={dernierImport} />
   );
+}
+
+/** Arrêtés de catastrophe naturelle liés aux cyclones (US-20), sur les PERIODE_BILAN_CATNAT_ANS ans qui précèdent. */
+async function BlocBilanCatnat({ ile, langue }: { ile: Ile; langue: Langue }) {
+  await connection();
+  const depuis = debutBilan(new Date(), ile.fuseau);
+  const bilan = await chargerBilanCatnat(ile.slug, depuis).catch((erreur: unknown) => {
+    console.error("Bilan des arrêtés indisponible :", erreur instanceof Error ? erreur.message : "erreur inconnue");
+    return "indisponible" as const;
+  });
+  return <BilanCatnat langue={langue} ile={ile} depuis={depuis} bilan={bilan} />;
 }
 
 async function Resultats({

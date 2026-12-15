@@ -55,5 +55,11 @@ export const RETARD_MAX_JOURNAL_MIN = 30;
  */
 export const DELAI_DECLARATION_CATNAT_JOURS = 30;
 
+/**
+ * Durée, en années glissantes jusqu'au jour même, sur laquelle la page historique d'une île compte les arrêtés de
+ * catastrophe naturelle liés aux cyclones (US-20), d'après leur date de publication au Journal officiel.
+ */
+export const PERIODE_BILAN_CATNAT_ANS = 20;
+
 /** Délai laissé à la carte interactive pour se charger ; au-delà, la carte simplifiée la remplace (US-14). */
 export const DELAI_CARTE_INTERACTIVE_S = 8;

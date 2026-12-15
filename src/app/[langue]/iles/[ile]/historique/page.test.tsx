@@ -3,7 +3,11 @@ import { describe, expect, it, vi } from "vitest";
 const racine = vi.hoisted(() => ({ langue: "fr" }));
 vi.mock("next/root-params", () => ({ langue: async () => racine.langue }));
 // Lecture de la base (serveur seulement) : couverte par ses propres tests et par les e2e.
-vi.mock("@/lib/historique/chargement", () => ({ chargerPassages: vi.fn(), chargerDernierImport: vi.fn() }));
+vi.mock("@/lib/historique/chargement", () => ({
+  chargerPassages: vi.fn(),
+  chargerDernierImport: vi.fn(),
+  chargerBilanCatnat: vi.fn(),
+}));
 
 import { generateMetadata } from "./page";
 

@@ -406,7 +406,13 @@ faire valoir mes droits auprès de mon assureur.
   publication au Journal officiel). Le passage, ce sont les jours locaux
   où le centre était à moins de `RADIUS_WATCH_KM` de l'île (comme US-19).
 - La page historique de l'île affiche le nombre d'arrêtés liés aux
-  cyclones sur 20 ans et la date du dernier.
+  cyclones sur `PERIODE_BILAN_CATNAT_ANS` ans et la date du dernier : les
+  arrêtés distincts (`id_gaspar`) rapprochés d'au moins un cyclone HURDAT2
+  par la même règle que la fiche, et publiés au Journal officiel depuis le
+  jour même, `PERIODE_BILAN_CATNAT_ANS` ans plus tôt (heure de l'île). Les
+  cyclones de la saison en cours ne comptent qu'après leur entrée dans
+  HURDAT2. Saint-Martin et Saint-Barthélemy, absents de la base : le bloc
+  le dit.
 - Données, types retenus et codes des îles : voir « Arrêtés de
   catastrophe naturelle ». La date du fichier est affichée avec la
   source.
@@ -419,7 +425,9 @@ faire valoir mes droits auprès de mon assureur.
   les îles non françaises.
 - Un script importe les arrêtés dans Postgres
   (`npm run import:catnat -- <chemin>/catnat_gaspar_AAAA-MM-JJ.csv`), à
-  relancer à chaque nouvelle version de la base.
+  relancer à chaque nouvelle version de la base et après chaque import
+  HURDAT2 (une fois par an) : il calcule aussi le rapprochement des arrêtés
+  et des cyclones (table `catnat_cyclones`).
 
 ### US-21 : Partager une alerte
 En tant que visiteur, je veux partager en un geste la menace qui pèse sur
@@ -482,6 +490,7 @@ Les tests et le code utilisent ces noms ; aucune valeur en dur ailleurs.
 | `RETARD_MAX_JOURNAL_MIN` | 30 | Âge maximal du journal des lectures `dernieres_lectures`, toutes sources confondues (#164). Au-delà, la route publique `/api/sante` répond « en retard » (503, sans autre détail) et le surveillant GitHub Actions (`.github/workflows/surveillance.yml`, toutes les 15 minutes, indépendant de pg_cron) ouvre une issue, fermée au retour à la normale. Deux fois `INTERVALLE_MAX_LECTURE_NHC_MIN`, pour ne pas alerter sur une source lente ou un déploiement. |
 | `DUREE_APRES_PASSAGE_JOURS` | 7 (à confirmer) | Durée du mode « Après le passage » (US-22). Proposition, à valider avant de coder. |
 | `DELAI_DECLARATION_CATNAT_JOURS` | 30 | Délai de déclaration d'un sinistre à l'assureur après la publication d'un arrêté de catastrophe naturelle au Journal officiel (US-20). Fixé par service-public.gouv.fr, fiche F3076 (vérifiée le 10 avril 2026). |
+| `PERIODE_BILAN_CATNAT_ANS` | 20 | Années glissantes, jusqu'au jour même, sur lesquelles la page historique d'une île compte les arrêtés de catastrophe naturelle liés aux cyclones, d'après leur date de publication au Journal officiel (US-20). Choix de l'utilisateur du 15 décembre 2026. |
 | `DELAI_CARTE_INTERACTIVE_S` | 8 | Délai laissé à la carte interactive pour se charger (US-14). Au-delà, ou dès que le téléphone signale l'économiseur de données ou une connexion 2G, la carte simplifiée en SVG la remplace. Choix produit du 2 décembre 2026. |
 | `PHENOMENES_VIGILANCE` | 1 vent · 2 pluie et orages · 9 vagues et submersion · 10 cyclone | Identifiants `phenomenon_id` des phénomènes de la vigilance Météo-France aux Antilles (US-30), d'après le descriptif « Vigilance Outre-Mer et Alertes cycloniques », version 5 du 10/04/2025. |
 
