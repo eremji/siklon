@@ -104,7 +104,10 @@ async function memoriserFlux(db: Executeur, flux: EtatFlux): Promise<void> {
   }
 }
 
-/** Mémorise le niveau lu en direct de chaque fichier de vigilance (US-11), jamais un niveau de secours. */
+/**
+ * Mémorise le niveau et les phénomènes (US-30) lus en direct de chaque fichier de vigilance (US-11),
+ * jamais un niveau de secours.
+ */
 async function memoriserVigilances(
   db: Executeur,
   vigilances: Map<FichierVigilance, Promise<EtatVigilance>>,
@@ -114,8 +117,8 @@ async function memoriserVigilances(
     const etat = await lecture.catch((): EtatVigilance => ({ etat: "indisponible" }));
     if (etat.etat !== "ok" || etat.echecLe) continue;
     try {
-      const { niveau, misAJour } = etat;
-      await enregistrerLecture(db, `vigilance:${fichier}`, { niveau, misAJour }, maintenant.toISOString());
+      const { niveau, misAJour, phenomenes = [] } = etat;
+      await enregistrerLecture(db, `vigilance:${fichier}`, { niveau, misAJour, phenomenes }, maintenant.toISOString());
     } catch (erreur) {
       console.error(`[alertes] dernier niveau de ${fichier} non mémorisé (${typeErreur(erreur)})`);
     }

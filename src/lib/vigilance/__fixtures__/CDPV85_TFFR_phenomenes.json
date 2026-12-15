@@ -1,0 +1,57 @@
+{
+  "warning_type": "vigilance",
+  "update_time": "2026-11-09T13:00:00Z",
+  "timelaps": {
+    "domain_ids": [
+      {
+        "domain_id": "VIGI971-01",
+        "max_color_id": 4,
+        "phenomenon_items": [
+          {
+            "phenomenon_id": 1,
+            "phenomenon_max_color_id": 4,
+            "timelaps_items": [{ "color_id": 4, "begin_time": "2026-11-09T13:00:00Z" }]
+          }
+        ]
+      },
+      {
+        "domain_id": "VIGI971",
+        "max_color_id": 3,
+        "phenomenon_items": [
+          {
+            "phenomenon_id": 2,
+            "phenomenon_max_color_id": 2,
+            "timelaps_items": [
+              { "color_id": 1, "begin_time": "2026-11-09T13:00:00Z" },
+              { "color_id": 2, "begin_time": "2026-11-10T02:00:00Z" }
+            ]
+          },
+          {
+            "phenomenon_id": 1,
+            "phenomenon_max_color_id": 3,
+            "timelaps_items": [
+              { "color_id": 3, "begin_time": "2026-11-10T10:00:00Z" },
+              { "color_id": 2, "begin_time": "2026-11-09T13:00:00Z" },
+              { "color_id": 1, "begin_time": "2026-11-10T22:00:00Z" }
+            ]
+          },
+          {
+            "phenomenon_id": 9,
+            "phenomenon_max_color_id": 3,
+            "timelaps_items": [{ "color_id": 3, "begin_time": "2026-11-09T13:00:00Z" }]
+          },
+          {
+            "phenomenon_id": 10,
+            "phenomenon_max_color_id": 1,
+            "timelaps_items": [{ "color_id": 1, "begin_time": "2026-11-09T13:00:00Z" }]
+          },
+          {
+            "phenomenon_id": 99,
+            "phenomenon_max_color_id": 2,
+            "timelaps_items": [{ "color_id": 2, "begin_time": "2026-11-09T13:00:00Z" }]
+          }
+        ]
+      }
+    ]
+  }
+}

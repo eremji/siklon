@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { DOMAINES, lireBulletin } from "./bulletin";
 
 const texte = (nom: string) => readFileSync(join(__dirname, "__fixtures__", nom), "utf-8");
@@ -20,6 +20,8 @@ function domaine(bulletin: Record<string, unknown>): Record<string, unknown> {
 }
 
 describe("lireBulletin", () => {
+  afterEach(() => vi.restoreAllMocks());
+
   it("associe chaque fichier au domaine de l'île entière", () => {
     expect(DOMAINES).toEqual({ CDPV85TFFR: "VIGI971", CDPV85TFFF: "VIGI972", CDPV85TFFJ: "VIGI978-977" });
   });
@@ -29,7 +31,57 @@ describe("lireBulletin", () => {
     ["CDPV85TFFF", "CDPV85_TFFF_.txt", "vert", "2026-11-09T09:48:00.000Z"],
     ["CDPV85TFFJ", "CDPV85_TFFJ_.txt", "vert", "2026-11-09T09:48:00.000Z"],
   ] as const)("lit le niveau et l'heure de mise à jour du bulletin réel %s", (fichier, nom, niveau, misAJour) => {
-    expect(lireBulletin(texte(nom), fichier)).toEqual({ niveau, misAJour });
+    expect(lireBulletin(texte(nom), fichier)).toMatchObject({ niveau, misAJour });
+  });
+
+  it("lit les phénomènes du domaine de l'île entière dans le bulletin réel (codes 1 et -1)", () => {
+    const debut = "2026-11-09T09:42:00.000Z";
+    expect(lireBulletin(guadeloupe, "CDPV85TFFR").phenomenes).toEqual([
+      { phenomene: "pluie-orages", niveau: "jaune", chronologie: [{ niveau: "jaune", debut }] },
+      { phenomene: "vent", niveau: "vert", chronologie: [{ niveau: "vert", debut }] },
+      { phenomene: "vagues-submersion", niveau: "vert", chronologie: [{ niveau: "vert", debut }] },
+      { phenomene: "cyclone", niveau: "vert", chronologie: [{ niveau: "vert", debut }] },
+    ]);
+  });
+
+  it("lit plusieurs phénomènes et une chronologie en plusieurs étapes, et écarte un phénomène inconnu", () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const bulletin = lireBulletin(texte("CDPV85_TFFR_phenomenes.json"), "CDPV85TFFR");
+    expect(bulletin.niveau).toBe("orange");
+    expect(bulletin.phenomenes).toEqual([
+      {
+        phenomene: "pluie-orages",
+        niveau: "jaune",
+        chronologie: [
+          { niveau: "vert", debut: "2026-11-09T13:00:00.000Z" },
+          { niveau: "jaune", debut: "2026-11-10T02:00:00.000Z" },
+        ],
+      },
+      {
+        phenomene: "vent",
+        niveau: "orange",
+        chronologie: [
+          { niveau: "jaune", debut: "2026-11-09T13:00:00.000Z" },
+          { niveau: "orange", debut: "2026-11-10T10:00:00.000Z" },
+          { niveau: "vert", debut: "2026-11-10T22:00:00.000Z" },
+        ],
+      },
+      {
+        phenomene: "vagues-submersion",
+        niveau: "orange",
+        chronologie: [{ niveau: "orange", debut: "2026-11-09T13:00:00.000Z" }],
+      },
+      { phenomene: "cyclone", niveau: "vert", chronologie: [{ niveau: "vert", debut: "2026-11-09T13:00:00.000Z" }] },
+    ]);
+  });
+
+  it("garde le niveau de l'île quand ses phénomènes sont illisibles", () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const bulletin = lireBulletin(
+      variante((b) => (domaine(b).phenomenon_items = "illisible")),
+      "CDPV85TFFR",
+    );
+    expect(bulletin).toEqual({ niveau: "jaune", misAJour: "2026-11-09T09:42:00.000Z", phenomenes: [] });
   });
 
   it("lit le niveau de l'île entière, pas celui d'une de ses zones", () => {
