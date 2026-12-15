@@ -19,6 +19,12 @@ describe("page historique", () => {
     expect(screen.getByRole("link", { name: "Dominique" })).toHaveAttribute("href", "/fr/iles/dominique/historique");
   });
 
+  it("présente les îles en lignes séparées par un filet, de 56 px au moins (refonte G, #206)", async () => {
+    render(await Page());
+    expect(screen.getByRole("list")).toHaveClass("divide-y", "divide-soft");
+    expect(screen.getByRole("link", { name: "Dominique" })).toHaveClass("min-h-14");
+  });
+
   it("en anglais, présente la page et les noms des îles en anglais (US-10)", async () => {
     racine.langue = "en";
     render(<FournisseurLangue langue="en">{await Page()}</FournisseurLangue>);

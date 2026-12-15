@@ -55,6 +55,13 @@ const PAIRES_GRAPHISME: [trait: string, fond: string][] = [
   ["field", "bg"],
   ["map-land", "map-sea"],
   ["map-land-hi", "map-sea"],
+  // Historique (#206) : tracé à l'encre sur la mer et sur les terres, points d'ouragan et autres points sur la mer
+  // (leur liseré couleur mer les détache des terres), barres et repère de la saison à risque sur --bg.
+  ["text", "map-sea"],
+  ["text", "map-land"],
+  ["danger", "map-sea"],
+  ["text-2", "map-sea"],
+  ["text-2", "bg"],
 ];
 
 describe.each(["clair", "sombre"] as const)("jetons du thème %s", (theme) => {

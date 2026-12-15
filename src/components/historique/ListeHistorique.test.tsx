@@ -30,6 +30,12 @@ const entrees: EntreeHistorique[] = [
 ];
 
 describe("ListeHistorique", () => {
+  it("présente les cyclones en lignes séparées par un filet, pas en cartes (refonte G, #206)", () => {
+    render(<ListeHistorique langue="fr" entrees={entrees} ile={guadeloupe} />);
+    expect(screen.getByRole("list")).toHaveClass("divide-y", "divide-soft");
+    for (const item of screen.getAllByRole("listitem")) expect(item).not.toHaveClass("bg-surface");
+  });
+
   it("affiche une entrée par cyclone, dans l'ordre reçu", () => {
     render(<ListeHistorique langue="fr" entrees={entrees} ile={guadeloupe} />);
     const items = screen.getAllByRole("listitem");

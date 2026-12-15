@@ -9,8 +9,9 @@ import { HISTORIQUE } from "@/lib/textes/historique";
 const majuscule = (texte: string) => texte.charAt(0).toLocaleUpperCase() + texte.slice(1);
 
 /**
- * Bloc « Saison à risque » (US-17) : 12 barres, une par mois, avec la saison officielle repérée sur
- * `--soft`. Barres en `--accent`, jamais une couleur de vigilance. Le tableau sert d'équivalent texte.
+ * Bloc « Saison à risque » (US-17) : 12 barres à l'encre, une par mois, jamais une couleur de vigilance ni le Lagon
+ * des actions. La saison officielle est repérée par un fond `--soft` et, pour garder 3:1 (US-15), par un filet
+ * `--text-2` sous ses mois. Le tableau sert d'équivalent texte.
  */
 export function SaisonRisque({
   saison,
@@ -34,8 +35,8 @@ export function SaisonRisque({
   );
 
   return (
-    <section aria-label={t.titre} className="flex flex-col gap-4 rounded-2xl bg-surface p-4">
-      <h2 className="text-xl font-bold">{t.titre}</h2>
+    <section aria-label={t.titre} className="flex flex-col gap-4">
+      <h2 className="text-[22px] font-bold tracking-[-0.02em]">{t.titre}</h2>
       <p className="text-base">{phraseSaison(saison, langue)}</p>
 
       <div role="img" aria-label={description} className="flex flex-col gap-1">
@@ -51,13 +52,14 @@ export function SaisonRisque({
                 <span
                   data-mois={mois + 1}
                   data-saison={saisonOfficielle ? "oui" : "non"}
-                  className={`text-xs ${plusActif ? "font-bold text-foreground" : "text-muted"}`}
+                  className={`text-xs tabular-nums ${plusActif ? "font-bold text-foreground" : "text-muted"}`}
                 >
                   {n}
                 </span>
                 <div className="relative w-full flex-1">
                   <div
-                    className={`absolute inset-x-0 bottom-0 mx-auto max-w-5 rounded-t ${n === 0 ? "bg-field" : "bg-accent"}`}
+                    data-barre
+                    className={`absolute inset-x-0 bottom-0 mx-auto max-w-5 rounded-t ${n === 0 ? "bg-field" : "bg-foreground"}`}
                     style={{ height: n === 0 ? "2px" : `${(n / max) * 100}%` }}
                   />
                 </div>
@@ -71,11 +73,19 @@ export function SaisonRisque({
               {initiale}
             </span>
           ))}
+          <span
+            data-saison-officielle
+            className="h-1 rounded-full bg-muted"
+            style={{ gridColumn: `${DEBUT_SAISON.mois} / ${FIN_SAISON.mois + 1}` }}
+          />
         </div>
       </div>
 
       <p className="flex items-center gap-2 text-sm text-muted">
-        <span aria-hidden="true" className="size-4 shrink-0 rounded border border-field bg-soft" />
+        <span aria-hidden="true" className="flex w-6 shrink-0 flex-col gap-0.5">
+          <span className="h-3 rounded-t-sm bg-soft" />
+          <span className="h-1 rounded-full bg-muted" />
+        </span>
         {t.saisonOfficielle(
           t.jour(DEBUT_SAISON.jour, t.mois[DEBUT_SAISON.mois - 1]),
           t.jour(FIN_SAISON.jour, t.mois[FIN_SAISON.mois - 1]),
@@ -86,7 +96,7 @@ export function SaisonRisque({
         <summary className="flex min-h-11 w-fit cursor-pointer items-center rounded-full border-2 border-accent px-4 text-base font-bold text-accent">
           {t.afficherTableau}
         </summary>
-        <table className="mt-2 w-full text-left text-base">
+        <table className="mt-2 w-full text-left text-base tabular-nums">
           <caption className="sr-only">{t.legendeTableau(RADIUS_IMPACT_KM, ville, periode)}</caption>
           <thead className="text-muted">
             <tr>

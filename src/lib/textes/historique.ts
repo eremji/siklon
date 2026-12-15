@@ -14,7 +14,7 @@ export const HISTORIQUE = traductions(
       titreOnglet: (ile: string) => `Historique des cyclones : ${ile} · Siklon`,
       inconnue: "Île inconnue · Siklon",
       toutes: "Toutes les îles",
-      titre: (ile: string) => `Historique des cyclones : ${ile}`,
+      titre: (ile: string) => `Historique des cyclones\u00a0: ${ile}`,
       chargement: "Chargement de l'historique…",
       intro: (km: number, ville: string) =>
         `Cyclones passés à moins de ${km} km de ${ville}, du plus récent au plus ancien.`,

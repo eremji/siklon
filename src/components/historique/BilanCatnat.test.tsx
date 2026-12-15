@@ -21,6 +21,11 @@ const bilan = (nombre: number, dernier: string | null): Bilan => ({
 const region = () => screen.getByRole("region", { name: "Catastrophe naturelle" });
 
 describe("BilanCatnat", () => {
+  it("est une section de la page, sans carte encadrée (refonte G, #206)", () => {
+    render(<BilanCatnat langue="fr" ile={guadeloupe} depuis={DEPUIS} bilan={bilan(9, "2017-11-29")} />);
+    expect(region()).not.toHaveClass("bg-surface");
+  });
+
   it("donne le nombre d'arrêtés liés aux cyclones sur 20 ans, la date du dernier et la source datée", () => {
     render(<BilanCatnat langue="fr" ile={guadeloupe} depuis={DEPUIS} bilan={bilan(9, "2017-11-29")} />);
     expect(region()).toHaveTextContent(

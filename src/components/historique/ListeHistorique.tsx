@@ -25,25 +25,25 @@ export function ListeHistorique({
   }
 
   return (
-    <ol className="flex flex-col gap-3">
+    <ol className="flex flex-col divide-y divide-soft border-y border-soft">
       {entrees.map((entree) => (
-        <li key={entree.tempeteId} className="rounded-2xl bg-surface p-4">
+        <li key={entree.tempeteId} className="flex flex-col gap-1 py-3">
           <Lien
             href={`/historique/${entree.tempeteId}?ile=${ile.slug}`}
             className="flex min-h-11 items-center text-accent underline underline-offset-4"
           >
             <h3 className="text-lg font-bold">
-              {nomTempete(entree.nom, entree.tempeteId, langue)} <span className="font-normal">{entree.annee}</span>
+              {nomTempete(entree.nom, entree.tempeteId, langue)} <span className="font-normal tabular-nums">{entree.annee}</span>
             </h3>
           </Lien>
-          <dl className="mt-2 grid grid-cols-1 gap-y-1 text-base sm:grid-cols-[auto_1fr] sm:gap-x-4">
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-base">
             <dt className="text-muted">{textes.intensite}</dt>
             <dd className="flex flex-wrap gap-x-2">
               <span className="font-bold">{libelleCategorie(entree.categorie, langue)}</span>
-              {entree.ventMaxKt !== null && <span>{formaterVent(entree.ventMaxKt, langue)}</span>}
+              {entree.ventMaxKt !== null && <span className="tabular-nums">{formaterVent(entree.ventMaxKt, langue)}</span>}
             </dd>
             <dt className="text-muted">{textes.distance}</dt>
-            <dd>{formaterDistance(entree.distanceMinKm, langue)}</dd>
+            <dd className="tabular-nums">{formaterDistance(entree.distanceMinKm, langue)}</dd>
             <dt className="text-muted">{textes.passage}</dt>
             <dd>{formaterDate(entree.horodatage, ile.fuseau, langue)}</dd>
           </dl>

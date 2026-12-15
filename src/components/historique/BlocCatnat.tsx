@@ -92,8 +92,8 @@ export function BlocCatnat({
   };
 
   return (
-    <section aria-label={t.titre} className="flex flex-col gap-3 rounded-2xl bg-surface p-4">
-      <h2 className="text-xl font-bold">{t.titre}</h2>
+    <section aria-label={t.titre} className="flex flex-col gap-3">
+      <h2 className="text-[22px] font-bold tracking-[-0.02em]">{t.titre}</h2>
       {phrase !== null && <p className="text-base">{phrase}</p>}
       {phrase === null && lus && (
         <>

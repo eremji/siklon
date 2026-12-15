@@ -16,7 +16,7 @@ export function FormulaireFiltres({ langue, ile, filtres }: { langue: Langue; il
       aria-label={textes.nom}
       method="get"
       action={chemin(langue, page)}
-      className="grid grid-cols-2 gap-3 rounded-2xl bg-surface p-4"
+      className="grid grid-cols-2 gap-3 border-y border-soft py-4"
     >
       <div className="col-span-2 flex flex-col gap-1">
         <label htmlFor="filtre-categorie" className="text-base font-bold">

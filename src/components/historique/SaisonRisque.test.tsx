@@ -1,6 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { RADIUS_IMPACT_KM } from "@/lib/constantes";
+import { DEBUT_SAISON, FIN_SAISON, RADIUS_IMPACT_KM } from "@/lib/constantes";
 import { calculerSaison } from "@/lib/historique/saison";
 import { trouverIle } from "@/lib/iles";
 import { SaisonRisque } from "./SaisonRisque";
@@ -54,6 +54,25 @@ describe("SaisonRisque", () => {
       "non", "non", "non", "non", "non", "oui", "oui", "oui", "oui", "oui", "oui", "non",
     ]);
     expect([...mois].map((m) => m.textContent)).toEqual(COMPTES.map(String));
+  });
+
+  it("trace les barres à l'encre, une par mois, les mois à zéro en simple trait (refonte G, #206)", () => {
+    const { container } = render(<SaisonRisque langue="fr" ile={guadeloupe} saison={saison} dernierImport={dernierImport} />);
+    const barres = [...container.querySelectorAll("[data-barre]")];
+    expect(barres).toHaveLength(12);
+    barres.forEach((barre, mois) => expect(barre).toHaveClass(COMPTES[mois] > 0 ? "bg-foreground" : "bg-field"));
+  });
+
+  it("souligne la saison officielle d'un filet contrasté (3:1, US-15), pas seulement d'un fond pâle", () => {
+    const { container } = render(<SaisonRisque langue="fr" ile={guadeloupe} saison={saison} dernierImport={dernierImport} />);
+    const filet = container.querySelector("[data-saison-officielle]") as HTMLElement;
+    expect(filet).toHaveClass("bg-muted");
+    expect(filet.style.gridColumn).toBe(`${DEBUT_SAISON.mois} / ${FIN_SAISON.mois + 1}`);
+  });
+
+  it("est une section de la page, sans carte encadrée (refonte G, #206)", () => {
+    render(<SaisonRisque langue="fr" ile={guadeloupe} saison={saison} dernierImport={dernierImport} />);
+    expect(screen.getByRole("region", { name: "Saison à risque" })).not.toHaveClass("bg-surface");
   });
 
   it("propose un tableau des 12 mois comme équivalent texte", () => {

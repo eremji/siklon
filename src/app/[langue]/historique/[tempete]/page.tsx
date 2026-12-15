@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
-import { Lien } from "@/components/langue/Lien";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { MentionOfficielle } from "@/components/MentionOfficielle";
+import { LienRetour } from "@/components/navigation/LienRetour";
 import { BlocCatnat } from "@/components/historique/BlocCatnat";
 import { BlocMesures } from "@/components/historique/BlocMesures";
 import { CarteTrajectoire } from "@/components/historique/CarteTrajectoire";
@@ -43,8 +43,8 @@ const ID_TEMPETE = /^AL\d{6}$/;
 export default async function Page({ params, searchParams }: PageProps<"/[langue]/historique/[tempete]">) {
   const textes = HISTORIQUE[await langueDeLaPage()].fiche;
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-8">
-      <Suspense fallback={<p className="text-base">{textes.chargement}</p>}>
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-4 py-8">
+      <Suspense fallback={<p className="text-base text-muted">{textes.chargement}</p>}>
         <Fiche params={params} searchParams={searchParams} />
       </Suspense>
     </main>
@@ -122,36 +122,36 @@ async function Fiche({ params, searchParams }: PageProps<"/[langue]/historique/[
 
   return (
     <>
-      {ile && (
-        <Lien
-          href={`/iles/${ile.slug}/historique`}
-          className="flex min-h-11 items-center text-base text-accent underline underline-offset-4"
-        >
-          {textes.historiqueDe(nomIle(ile, langue))}
-        </Lien>
-      )}
-      <h1 className="text-3xl font-bold">{titre}</h1>
-      {provisoire && (
-        <p className="rounded-2xl bg-surface p-4 text-base">
-          <strong>{SAISONS[langue].bilan.provisoire}</strong> · {SAISONS[langue].bilan.explicationProvisoire}
-        </p>
-      )}
-      <dl className="grid grid-cols-1 gap-y-1 rounded-2xl bg-surface p-4 text-base">
-        <dt className="text-muted">{textes.intensiteMax}</dt>
-        <dd>
-          <span className="font-bold">{libelleCategorie(categorieVent(ventMax), langue)}</span>
-          {ventMax !== null && <> · {formaterVent(ventMax, langue)}</>}
-        </dd>
-        <dt className="text-muted">{textes.periode}</dt>
-        <dd>
-          {textes.duAu(
-            formaterDateHeureUtc(tempete.points[0].horodatage, langue),
-            formaterDateHeureUtc(tempete.points[tempete.points.length - 1].horodatage, langue),
-          )}
-        </dd>
+      <div className="flex flex-col gap-3">
+        {ile && <LienRetour href={`/iles/${ile.slug}/historique`}>{textes.historiqueDe(nomIle(ile, langue))}</LienRetour>}
+        <h1 className="text-[40px] leading-none font-extrabold tracking-[-0.04em]">{titre}</h1>
+        {provisoire && (
+          <p className="rounded-2xl bg-surface p-4 text-base">
+            <strong>{SAISONS[langue].bilan.provisoire}</strong> · {SAISONS[langue].bilan.explicationProvisoire}
+          </p>
+        )}
+      </div>
+      <CarteTrajectoire langue={langue} titre={titre} points={tempete.points} ile={ile} />
+      <dl className="flex flex-col divide-y divide-soft border-y border-soft text-base">
+        <div className="flex flex-col gap-0.5 py-3">
+          <dt className="text-sm text-muted">{textes.intensiteMax}</dt>
+          <dd>
+            <span className="font-bold">{libelleCategorie(categorieVent(ventMax), langue)}</span>
+            {ventMax !== null && <span className="tabular-nums"> · {formaterVent(ventMax, langue)}</span>}
+          </dd>
+        </div>
+        <div className="flex flex-col gap-0.5 py-3">
+          <dt className="text-sm text-muted">{textes.periode}</dt>
+          <dd className="tabular-nums">
+            {textes.duAu(
+              formaterDateHeureUtc(tempete.points[0].horodatage, langue),
+              formaterDateHeureUtc(tempete.points[tempete.points.length - 1].horodatage, langue),
+            )}
+          </dd>
+        </div>
         {ile && passage && (
-          <>
-            <dt className="text-muted">{textes.pres(nomIle(ile, langue))}</dt>
+          <div className="flex flex-col gap-0.5 py-3">
+            <dt className="text-sm text-muted">{textes.pres(nomIle(ile, langue))}</dt>
             <dd>
               {textes.passage(
                 formaterDistance(passage.distanceMinKm, langue),
@@ -160,7 +160,7 @@ async function Fiche({ params, searchParams }: PageProps<"/[langue]/historique/[
                 libelleCategorie(passage.categorie, langue),
               )}
             </dd>
-          </>
+          </div>
         )}
       </dl>
       {ile && (
@@ -173,9 +173,8 @@ async function Fiche({ params, searchParams }: PageProps<"/[langue]/historique/[
         />
       )}
       {ile && <BlocCatnat langue={langue} ile={ile} periode={periodeCatnat} arretes={arretes} />}
-      <CarteTrajectoire langue={langue} titre={titre} points={tempete.points} ile={ile} />
       <details className="flex flex-col gap-2">
-        <summary className="flex min-h-11 cursor-pointer items-center text-base font-bold text-accent">
+        <summary className="flex min-h-11 w-fit cursor-pointer items-center rounded-full border-2 border-accent px-4 text-base font-bold text-accent">
           {textes.voirPoints}
         </summary>
         <TableauTrajectoire langue={langue} points={tempete.points} />
