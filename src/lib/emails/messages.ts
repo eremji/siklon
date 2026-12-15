@@ -1,6 +1,10 @@
 // Contenu des emails d'authentification (US-05), dans la langue choisie à l'inscription.
-// Texte brut et HTML minimal : lisibles dans tous les clients, même avec les images bloquées.
+// Texte brut et HTML dans la mise en page G (gabarit.ts) : lisibles dans tous les clients, en clair
+// comme en mode sombre, même avec les images bloquées.
 import type { Langue } from "../langues";
+import { bouton, discret, echapper, pageEmail, paragraphe } from "./gabarit";
+
+export { echapper };
 
 /** Durée de validité des liens envoyés par email, en secondes. */
 export const VALIDITE_LIEN = {
@@ -15,9 +19,6 @@ export interface ContenuEmail {
   html: string;
 }
 
-export const echapper = (texte: string) =>
-  texte.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
-
 interface Gabarit {
   sujet: string;
   intro: string;
@@ -26,17 +27,9 @@ interface Gabarit {
   fin: string;
 }
 
-function rediger(langue: Langue, { sujet, intro, bouton, validite, fin }: Gabarit, lien: string): ContenuEmail {
+function rediger(langue: Langue, { sujet, intro, bouton: libelle, validite, fin }: Gabarit, lien: string): ContenuEmail {
   const texte = [intro, "", lien, "", validite, fin, "", "Siklon"].join("\n");
-  const html = `<!doctype html>
-<html lang="${langue}">
-<body style="font-family: system-ui, sans-serif; font-size: 16px; line-height: 1.5;">
-<p>${echapper(intro)}</p>
-<p><a href="${echapper(lien)}">${echapper(bouton)}</a></p>
-<p>${echapper(validite)} ${echapper(fin)}</p>
-<p>Siklon</p>
-</body>
-</html>`;
+  const html = pageEmail(langue, [paragraphe(intro), bouton(libelle, lien), discret(`${echapper(validite)} ${echapper(fin)}`)]);
   return { sujet: `${sujet} · Siklon`, texte, html };
 }
 

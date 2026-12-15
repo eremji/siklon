@@ -186,6 +186,17 @@ La refonte G le garde tel quel, plutôt que la spirale du prototype G
   en cours (`theme-color`) ; le contenu ne passe ni dessous ni sous la
   barre d'accueil.
 
+## E-mails
+Connexion (US-05) et alertes (US-07), mis en page par `src/lib/emails/gabarit.ts`
+(#207) : encre sur papier (`--text` sur `--bg`), mot « Siklon » en tête avec
+le « o » en `--accent`, titre en Bricolage Grotesque, texte en Atkinson
+Hyperlegible Next, chacune avec des polices système en repli (aucune police
+téléchargée, aucune image). Lien principal en bouton `--accent` / `--on-accent`
+de 44 px ; source, mention et réglages en `--text-2`. Une règle
+`prefers-color-scheme: dark` passe en Veilleuse les clients qui la lisent ;
+les autres inversent eux-mêmes des couleurs restées lisibles. Le texte brut
+reste identique au HTML.
+
 ## Formes et espacements
 - Rayons : 12 / 16 / 20 / 24 px ; boutons et pastilles en pilule.
 - Espacements : 4 / 8 / 12 / 16 / 24 px ; marges d'écran 16–18 px.

@@ -31,9 +31,8 @@ function minuscule(texte: string): string {
 function contenuRayon({ ile, systeme, passage, avis }: EvenementRayon, base: string, langue: Langue): ContenuNotification {
   const textes = NOTIFICATIONS[langue].rayon;
   return {
-    titre: textes.titre(nomIle(ile, langue), `${descriptionSysteme(systeme, langue)} ${systeme.nom}`),
+    titre: textes.titre(nomIle(ile, langue), `${descriptionSysteme(systeme, langue)} ${systeme.nom}`, RADIUS_WATCH_KM),
     corps: [
-      textes.rayon(RADIUS_WATCH_KM),
       textes.conseil,
       textes.passage(formaterHeurePassage(passage.heure, ile.fuseau, langue), formaterDistance(passage.distanceKm, langue)),
       textes.avis(avis.numero, formaterHeureAvis(avis.emisLe, ile.fuseau, langue)),
@@ -80,7 +79,7 @@ function contenuNiveau(
   const { libelle, origine, nature } = TYPES_ALERTE[niveau];
   return {
     titre: textes.nhc.titre(nom, libelle, origine),
-    corps: textes.nhc.corps(minuscule(libelle), origine, nature === "avertissement", heure),
+    corps: textes.nhc.corps(libelle, origine, nature === "avertissement", heure),
     lien,
     source,
     langue,

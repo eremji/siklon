@@ -1,31 +1,31 @@
 // Textes des alertes envoyées par web push et par e-mail (US-07), dans la langue du compte (US-10).
 // Libellés officiels comme sur la page Alerte : en anglais, la vigilance garde son terme d'origine
-// français ; le NHC, son terme seul.
+// français ; le NHC, son terme seul. Ton G (#207, textes validés le 2026-12-15) : le fait d'abord,
+// « Estimation Siklon » en toutes lettres.
 import { traductions } from "./traductions";
 
 export const NOTIFICATIONS = traductions(
   {
     rayon: {
-      titre: (ile: string, systeme: string) => `${ile} : ${systeme} menace l'île`,
-      rayon: (km: number) => `Ce système est prévu à moins de ${km} km de votre île.`,
+      titre: (ile: string, systeme: string, km: number) => `${ile} : ${systeme} à moins de ${km} km`,
       conseil:
-        "Pour un cyclone de taille moyenne, cette alerte arrive avant que les vents de tempête n'atteignent l'île : c'est le moment de se préparer.",
-      passage: (heure: string, distance: string) => `Plus proche passage estimé : ${heure}, à ${distance}.`,
-      avis: (numero: string, heure: string) => `Estimation d'après l'avis NHC n° ${numero} du ${heure}.`,
+        "C'est le moment de se préparer : pour un cyclone de taille moyenne, cette alerte arrive avant les vents de tempête.",
+      passage: (heure: string, distance: string) => `Au plus près : ${heure}, à ${distance}.`,
+      avis: (numero: string, heure: string) => `Estimation Siklon d'après l'avis NHC n° ${numero} du ${heure}.`,
     },
     vigilance: {
       // `origine` : terme français de Météo-France, cité seulement en anglais.
       titre: (ile: string, _origine: string, libelle: string) => `${ile} : ${libelle}`,
       corps: (consigne: string, _origine: string, precedent: string, libelle: string, heure: string) =>
-        `${consigne}. Météo-France passe de la ${precedent} à la ${libelle} (mise à jour du ${heure}).`,
+        `${consigne}. Météo-France passe l'île de la ${precedent} à la ${libelle}. Mise à jour du ${heure}.`,
     },
     nhc: {
       titre: (ile: string, libelle: string, origine: string) => `${ile} : ${libelle} (${origine})`,
       corps: (libelle: string, origine: string, avertissement: boolean, heure: string) =>
-        `Le NHC a émis pour l'île ${avertissement ? "un" : "une"} ${libelle} (${origine}) : ` +
+        `${libelle} (${origine}) du NHC pour l'île : ` +
         `${avertissement ? "conditions attendues" : "conditions possibles"}. Avis du ${heure}.`,
       finTitre: (ile: string) => `${ile} : fin des veilles et avertissements`,
-      finCorps: (heure: string) => `Le NHC n'a plus de veille ni d'avertissement en cours pour l'île (lu le ${heure}).`,
+      finCorps: (heure: string) => `Plus aucune veille ni aucun avertissement du NHC pour l'île. Lu le ${heure}.`,
     },
     push: { source: (nom: string) => `Source : ${nom}.` },
     email: {
@@ -37,25 +37,24 @@ export const NOTIFICATIONS = traductions(
   },
   {
     rayon: {
-      titre: (ile: string, systeme: string) => `${ile}: ${systeme} threatens the island`,
-      rayon: (km: number) => `This system is forecast to pass within ${km} km of your island.`,
+      titre: (ile: string, systeme: string, km: number) => `${ile}: ${systeme} within ${km} km`,
       conseil:
-        "For an average-sized cyclone, this alert comes before tropical-storm-force winds reach the island: now is the time to get prepared.",
-      passage: (heure: string, distance: string) => `Estimated closest approach: ${heure}, ${distance} away.`,
-      avis: (numero: string, heure: string) => `Estimate based on NHC advisory ${numero} issued ${heure}.`,
+        "Now is the time to get prepared: for an average-sized cyclone, this alert comes before tropical-storm-force winds.",
+      passage: (heure: string, distance: string) => `Closest approach: ${heure}, ${distance} away.`,
+      avis: (numero: string, heure: string) => `Siklon estimate based on NHC advisory ${numero} issued ${heure}.`,
     },
     vigilance: {
       titre: (ile: string, origine: string, libelle: string) => `${ile}: ${libelle} (${origine})`,
       corps: (consigne: string, origine: string, precedent: string, libelle: string, heure: string) =>
-        `${consigne} (${origine}). Météo-France has moved from ${precedent} to ${libelle} (updated ${heure}).`,
+        `${consigne} (${origine}). Météo-France has moved the island from ${precedent} to ${libelle}. Updated ${heure}.`,
     },
     nhc: {
       titre: (ile: string, _libelle: string, origine: string) => `${ile}: ${origine}`,
       corps: (_libelle: string, origine: string, avertissement: boolean, heure: string) =>
-        `The NHC has issued a ${origine} for the island: ` +
+        `${origine} from the NHC for the island: ` +
         `${avertissement ? "conditions expected" : "conditions possible"}. Advisory issued ${heure}.`,
       finTitre: (ile: string) => `${ile}: watches and warnings discontinued`,
-      finCorps: (heure: string) => `The NHC no longer has any watch or warning in effect for the island (read ${heure}).`,
+      finCorps: (heure: string) => `No NHC watch or warning remains in effect for the island. Read ${heure}.`,
     },
     push: { source: (nom: string) => `Source: ${nom}.` },
     email: {

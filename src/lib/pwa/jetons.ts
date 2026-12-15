@@ -1,5 +1,5 @@
 // Copie des jetons de DESIGN.md pour ce qui ne lit pas les variables CSS : le manifeste
-// d'application, les icônes et l'image d'aperçu du partage (US-21) dessinées par next/og.
+// d'application, les icônes, l'image d'aperçu du partage (US-21) dessinées par next/og, et les e-mails.
 // jetons.test.ts vérifie qu'ils suivent globals.css.
 
 /** Thème clair : noms et valeurs des jetons de globals.css. */
@@ -11,6 +11,7 @@ export const JETONS_CLAIR = {
   header: "#0E5E6F",
   "header-text": "#FFFFFF",
   accent: "#0E5E6F",
+  "on-accent": "#FFFFFF",
   "vig-jaune": "#FACC15",
   "vig-orange": "#EA7A00",
   "vig-rouge": "#B91C1C",
@@ -28,7 +29,10 @@ export const JETONS_CLAIR = {
 /** Thème Veilleuse (sombre, noir pur). */
 export const JETONS_SOMBRE = {
   bg: "#000000",
+  text: "#EEF0EC",
+  "text-2": "#A3AAAD",
   header: "#121618",
   /** Turquoise de la spirale sur l'icône (DESIGN.md, « Logo et icône »). */
   accent: "#5EC4C9",
+  "on-accent": "#00282C",
 } as const;
