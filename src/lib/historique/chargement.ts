@@ -5,7 +5,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { type FiltresHistorique, lireDernierImport, lirePassages, lireTempete } from "../db/historique";
 import type { PeriodeLocale } from "../catnat/rapprochement";
-import { lireArretesPassage } from "../db/catnat";
+import { lireArretesPassage, lireBilanCatnat } from "../db/catnat";
 import { lireMesures } from "../db/mesures";
 import { connexion } from "../db/pool";
 
@@ -42,4 +42,11 @@ export async function chargerArretes(ileSlug: string, periode: PeriodeLocale) {
   cacheLife("days");
   cacheTag("historique");
   return lireArretesPassage(connexion(), ileSlug, periode);
+}
+
+export async function chargerBilanCatnat(ileSlug: string, depuis: string) {
+  "use cache: remote";
+  cacheLife("days");
+  cacheTag("historique");
+  return lireBilanCatnat(connexion(), ileSlug, depuis);
 }
