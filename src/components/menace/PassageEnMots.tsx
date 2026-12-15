@@ -65,7 +65,8 @@ export function PassageEnMots({ ile, systeme, prevision, maintenant, langue, tit
     }
   };
 
-  const idTitre = `titre-passage-${systeme.id}`;
+  // Île et système : deux îles menacées par le même système affichent chacune leur bloc (#231).
+  const idTitre = `titre-passage-${ile.slug}-${systeme.id}`;
   return (
     <section aria-labelledby={idTitre} className="flex flex-col gap-3 rounded-3xl bg-surface p-6">
       {enTete}

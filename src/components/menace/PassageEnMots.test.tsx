@@ -80,4 +80,24 @@ describe("PassageEnMots", () => {
     expect(screen.getByText("Closest: Friday 11 Sept around 3 am · about 180 km from Pointe-à-Pitre")).toBeInTheDocument();
     expect(screen.getByText(/^The track can still shift by several tens of kilometers\. Based on NHC advisory 14 issued /)).toBeInTheDocument();
   });
+
+  // #231 : deux îles suivies menacées par le même système affichent chacune leur bloc sur la même page.
+  it("donne à chaque bloc un identifiant unique et son propre nom accessible, même pour le même système", () => {
+    const saintMartin = trouverIle("saint-martin")!;
+    render(
+      <>
+        <PassageEnMots ile={guadeloupe} systeme={kyle} prevision={prevision} maintenant={JEUDI_12H} langue="fr" />
+        <PassageEnMots ile={saintMartin} systeme={kyle} prevision={prevision} maintenant={JEUDI_12H} langue="fr" />
+      </>,
+    );
+
+    const blocs = screen.getAllByRole("region");
+    expect(blocs).toHaveLength(2);
+    const [premier, second] = blocs.map((bloc) => bloc.getAttribute("aria-labelledby")!);
+    expect(premier).not.toBe(second);
+    expect(document.querySelectorAll(`[id="${premier}"]`)).toHaveLength(1);
+    expect(document.querySelectorAll(`[id="${second}"]`)).toHaveLength(1);
+    expect(blocs[0]).toHaveAccessibleName(/Pointe-à-Pitre/);
+    expect(blocs[1]).toHaveAccessibleName(/Marigot/);
+  });
 });
