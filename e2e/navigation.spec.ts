@@ -58,14 +58,28 @@ test("la barre de navigation ne masque pas le bas de la page", async ({ page }) 
   expect(pied!.y + pied!.height).toBeLessThanOrEqual(barre!.y);
 });
 
-test("la page alerte d'une île renvoie vers la page de l'île", async ({ page, context, baseURL }) => {
+test("la checklist d'une île renvoie vers la page de l'île", async ({ page, context, baseURL }) => {
   await context.addCookies([{ name: "siklon-fixture-vigilance", value: "vert", url: baseURL ?? "http://localhost:3000" }]);
-  await page.goto("/iles/guadeloupe/alerte");
+  await page.goto("/iles/guadeloupe/checklist");
 
   await page.getByRole("link", { name: "Guadeloupe : menaces en cours" }).click();
   await expect(page).toHaveURL("/fr/iles/guadeloupe");
   await expect(page.getByRole("heading", { level: 1, name: "Guadeloupe" })).toBeVisible();
 });
+
+// Décision du porteur (2026-12-16, #206) : la page alerte d'une île est fondue dans l'onglet Alertes. Son
+// adresse, citée par les notifications déjà envoyées, redirige vers l'onglet filtré sur l'île, dans sa langue.
+for (const [ancienne, cible, titre] of [
+  ["/iles/guadeloupe/alerte", "/fr/alertes?ile=guadeloupe", "Alertes"],
+  ["/fr/iles/martinique/alerte", "/fr/alertes?ile=martinique", "Alertes"],
+  ["/en/iles/dominique/alerte", "/en/alertes?ile=dominique", "Alerts"],
+]) {
+  test(`l'ancienne page ${ancienne} redirige vers ${cible}`, async ({ page }) => {
+    await page.goto(ancienne);
+    await expect(page).toHaveURL(cible);
+    await expect(page.getByRole("heading", { level: 1, name: titre }).filter({ visible: true })).toBeVisible();
+  });
+}
 
 for (const colorScheme of ["light", "dark"] as const) {
   test(`la barre de navigation respecte WCAG AA en thème ${colorScheme === "light" ? "clair" : "Veilleuse"}`, async ({

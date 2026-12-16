@@ -6,6 +6,8 @@ import { MentionOfficielle } from "@/components/MentionOfficielle";
 import { langueDeLaPage } from "@/lib/langueDeLaPage";
 import { COMPTE } from "@/lib/textes/compte";
 import { confirmerAdresse } from "../actions";
+import { TitreEcran } from "@/components/ecran/TitreEcran";
+import { LienRetour } from "@/components/navigation/LienRetour";
 
 // Le jeton est dans l'adresse : ni transmis aux autres sites, ni indexé.
 export async function generateMetadata(): Promise<Metadata> {
@@ -34,8 +36,9 @@ async function Contenu({ searchParams }: PageProps<"/[langue]/compte/confirmer">
 export default async function Page(props: PageProps<"/[langue]/compte/confirmer">) {
   const { pages } = COMPTE[await langueDeLaPage()];
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-8">
-      <h1 className="text-3xl font-bold">{pages.confirmer.titre}</h1>
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-4 py-8">
+      <LienRetour href="/compte">{pages.retourCompte}</LienRetour>
+      <TitreEcran>{pages.confirmer.titre}</TitreEcran>
       <Suspense fallback={<p className="text-base text-muted">{pages.chargement}</p>}>
         <Contenu {...props} />
       </Suspense>

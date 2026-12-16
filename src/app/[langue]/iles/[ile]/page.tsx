@@ -82,7 +82,7 @@ async function ContenuIle({ params }: Pick<Props, "params">) {
       </Suspense>
       <nav aria-label={textes.autresInfos(nom)} className="flex flex-wrap gap-x-4">
         <Lien
-          href={`/iles/${ile.slug}/alerte`}
+          href={`/alertes?ile=${ile.slug}`}
           className="flex min-h-11 items-center text-base text-accent underline underline-offset-4"
         >
           {textes.alerte}

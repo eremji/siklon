@@ -68,9 +68,6 @@ test("la page d'une île et sa page d'alerte mènent à la checklist", async ({ 
   await page.getByRole("link", { name: "Checklist de préparation" }).filter({ visible: true }).click();
   await expect(page).toHaveURL(/\/iles\/guadeloupe\/checklist$/);
 
-  await page.goto("/iles/guadeloupe/alerte");
-  await page.getByRole("link", { name: "Checklist de préparation" }).filter({ visible: true }).click();
-  await expect(page).toHaveURL(/\/iles\/guadeloupe\/checklist$/);
   await expect(titre(page, 3, "Avant la saison cyclonique (juin à novembre)")).toBeVisible();
 });
 

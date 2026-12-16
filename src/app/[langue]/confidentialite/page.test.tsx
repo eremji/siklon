@@ -303,3 +303,16 @@ describe("Page de confidentialité en anglais (US-10)", () => {
   });
 });
 
+
+describe("Page de confidentialité en G (#206)", () => {
+  it("titre d'écran G, sections en 22 px séparées par un filet", async () => {
+    render(await Page());
+    expect(screen.getByRole("heading", { level: 1 })).toHaveClass("font-extrabold", "text-[32px]");
+    const sections = screen.getAllByRole("heading", { level: 2 });
+    expect(sections.length).toBeGreaterThan(3);
+    for (const titre of sections) {
+      expect(titre).toHaveClass("text-[22px]");
+      expect(titre.closest("section")).toHaveClass("border-t", "border-soft");
+    }
+  });
+});

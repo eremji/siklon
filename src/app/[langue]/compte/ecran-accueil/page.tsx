@@ -4,6 +4,8 @@ import type { Metadata } from "next";
 import { Lien } from "@/components/langue/Lien";
 import type { ReactNode } from "react";
 import { MentionOfficielle } from "@/components/MentionOfficielle";
+import { CLASSE_ACTION_PRINCIPALE, TitreEcran } from "@/components/ecran/TitreEcran";
+import { LienRetour } from "@/components/navigation/LienRetour";
 import { IconeEcranAccueil, IconeMenuSafari, IconePartager } from "@/components/ecranAccueil/icones";
 import { langueDeLaPage } from "@/lib/langueDeLaPage";
 import { ECRAN_ACCUEIL } from "@/lib/textes/ecranAccueil";
@@ -15,15 +17,15 @@ export async function generateMetadata(): Promise<Metadata> {
 
 function Etape({ numero, titre, children }: { numero: number; titre: string; children?: ReactNode }) {
   return (
-    <li className="flex flex-col gap-3 rounded-2xl bg-surface p-4">
+    <li className="flex flex-col gap-3 py-4">
       <div className="flex items-center gap-3">
         <span
           aria-hidden="true"
-          className="flex size-8 flex-none items-center justify-center rounded-full bg-accent text-base font-bold text-on-accent"
+          className="flex size-8 flex-none items-center justify-center rounded-full bg-foreground text-base font-bold text-background tabular-nums"
         >
           {numero}
         </span>
-        <h2 className="text-lg font-bold">{titre}</h2>
+        <h2 className="text-xl font-bold">{titre}</h2>
       </div>
       {children}
     </li>
@@ -48,16 +50,10 @@ function Chevron({ vers }: { vers: "gauche" | "droite" }) {
 export default async function Page() {
   const textes = ECRAN_ACCUEIL[await langueDeLaPage()].aide;
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-8">
-      <Lien href="/compte" className="flex min-h-11 w-fit items-center gap-1 text-base font-bold text-accent">
-        <svg width={20} height={20} viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-          <path d="M15 5l-7 7 7 7" />
-        </svg>
-        {textes.retour}
-      </Lien>
-      <h1 className="text-3xl font-bold">{textes.titre}</h1>
-      <p className="text-base">{textes.intro}</p>
-      <ol aria-label={textes.etapes} className="flex flex-col gap-3">
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-4 py-8">
+      <LienRetour href="/compte">{textes.retour}</LienRetour>
+      <TitreEcran intro={textes.intro}>{textes.titre}</TitreEcran>
+      <ol aria-label={textes.etapes} className="flex flex-col divide-y divide-soft border-y border-soft">
         <Etape numero={1} titre={textes.partager}>
           <Illustration>
             <span className={CIBLE}>
@@ -94,7 +90,7 @@ export default async function Page() {
       </ol>
       <Lien
         href="/compte"
-        className="flex min-h-13 items-center justify-center rounded-full bg-accent px-6 text-lg font-bold text-on-accent"
+        className={CLASSE_ACTION_PRINCIPALE}
       >
         {textes.compris}
       </Lien>

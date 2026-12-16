@@ -450,3 +450,17 @@ describe("Formulaires en anglais (US-10)", () => {
   });
 });
 
+
+// Refonte G (#206) : sur les pages du compte, le formulaire est posé sur le fond et son action fait 52 px.
+describe("formulaires des pages du compte en G", () => {
+  it.each([
+    ["connexion", () => <FormulaireConnexion action={vi.fn()} />, "Se connecter"],
+    ["mot de passe oublié", () => <FormulaireMotDePasseOublie action={vi.fn()} />, "Recevoir un lien"],
+    ["nouveau mot de passe", () => <FormulaireNouveauMotDePasse action={vi.fn()} jeton="j" />, "Changer mon mot de passe"],
+    ["confirmation", () => <FormulaireConfirmationAdresse action={vi.fn()} jeton="j" />, /Confirmer/],
+  ])("%s : sans carte, bouton de 52 px", (_nom, formulaire, bouton) => {
+    const { container } = render(formulaire());
+    expect(container.querySelector("form")).not.toHaveClass("bg-surface");
+    expect(screen.getByRole("button", { name: bouton })).toHaveClass("min-h-13");
+  });
+});

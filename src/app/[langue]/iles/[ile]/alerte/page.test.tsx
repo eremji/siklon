@@ -2,23 +2,33 @@ import { describe, expect, it, vi } from "vitest";
 
 const racine = vi.hoisted(() => ({ langue: "fr" }));
 vi.mock("next/root-params", () => ({ langue: async () => racine.langue }));
-// Lectures du NHC et de Météo-France (serveur seulement) : couvertes par leurs propres tests et par les e2e.
-vi.mock("@/lib/nhc/lecture", () => ({ alertesNhc: vi.fn() }));
-vi.mock("@/lib/vigilance/vigilance", () => ({ chargerVigilance: vi.fn() }));
-vi.mock("@/lib/vigilance/source", () => ({ SOURCES_METEO_FRANCE: {} }));
 
-import { generateMetadata } from "./page";
+// redirect() et notFound() lèvent une erreur dans Next.js : on les remplace par des erreurs lisibles.
+vi.mock("next/navigation", () => ({
+  redirect: (url: string) => {
+    throw new Error(`redirection vers ${url}`);
+  },
+  notFound: () => {
+    throw new Error("introuvable");
+  },
+}));
 
-const params = (ile: string) => ({ params: Promise.resolve({ langue: racine.langue, ile }) });
+import Page from "./page";
 
-describe("page Alerte d'une île", () => {
+const props = (ile: string) => ({ params: Promise.resolve({ langue: racine.langue, ile }) }) as Parameters<typeof Page>[0];
+
+// Décision du porteur (2026-12-16, #206) : la page alerte d'une île est fondue dans l'onglet Alertes.
+describe("ancienne page Alerte d'une île", () => {
   it.each([
-    ["fr", "dominique", "Alerte en cours : Dominique · Siklon"],
-    ["en", "dominique", "Current alert: Dominica · Siklon"],
-    ["fr", "atlantide", "Île introuvable · Siklon"],
-    ["en", "atlantide", "Island not found · Siklon"],
-  ])("donne le titre de l'onglet en %s pour « %s »", async (langue, ile, titre) => {
+    ["fr", "dominique", "/fr/alertes?ile=dominique"],
+    ["en", "guadeloupe", "/en/alertes?ile=guadeloupe"],
+  ])("en %s, redirige « %s » vers l'onglet Alertes filtré sur l'île", async (langue, ile, cible) => {
     racine.langue = langue;
-    expect(await generateMetadata(params(ile) as Parameters<typeof generateMetadata>[0])).toEqual({ title: titre });
+    await expect(Page(props(ile))).rejects.toThrow(`redirection vers ${cible}`);
+  });
+
+  it("une île inconnue reste introuvable", async () => {
+    racine.langue = "fr";
+    await expect(Page(props("atlantide"))).rejects.toThrow("introuvable");
   });
 });

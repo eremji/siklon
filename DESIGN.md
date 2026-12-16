@@ -301,6 +301,25 @@ D'après le prototype G, aucune fonction ne change :
   et « Partager », rond de 52 px au contour `--text` (nom accessible « Partager cette alerte »).
 - La source datée de l'avis termine la fiche.
 
+## Compte et pages simples (#206)
+Pages sans équivalent dans le prototype G, composées avec son vocabulaire et celui de l'historique.
+- **Titre d'écran** (`TitreEcran`, `src/components/ecran/`) : Bricolage 32 px, 800, resserré, suivi
+  au besoin d'une phrase d'introduction en `--text-2`.
+- **Retour** (`LienRetour`) en tête des pages du compte : « Retour au compte » (connexion,
+  inscription, confirmation, nouveau mot de passe, guide « écran d'accueil »), « Retour à la
+  connexion » (mot de passe oublié). Pas de retour sur « Compte supprimé » : le compte n'existe plus.
+- **Formulaires** posés sur le fond, sans carte : champs `--surface` au contour `--field`, action
+  principale en pilule `--accent` de 52 px, bouton Google de 52 px au contour `--field`.
+- **Liste des îles** : lignes de 56 px séparées par un filet `--soft`, nom en `--accent` et chevron,
+  comme la liste de l'historique.
+- **Confidentialité** : sections séparées par un filet `--soft`, titres de section en 22 px.
+- **Guide « écran d'accueil »** : étapes en lignes séparées par un filet, numéro dans un rond à
+  l'encre (`--text` / `--bg`) ; le Lagon ne marque que l'élément à toucher dans l'illustration.
+- **Page introuvable** et **Compte supprimé** : titre, phrase, action principale de 52 px.
+- L'ancienne page « alerte » d'une île est fondue dans l'onglet Alertes (décision du porteur du
+  2026-12-16) : `/iles/<île>/alerte` redirige vers `/alertes?ile=<île>`, et les liens « Fil des
+  alertes » de la page de l'île y mènent. Le bandeau de vigilance reste sur la checklist.
+
 ## Accessibilité
 - Vrais éléments interactifs (`button`, `a`, `input` avec `label`),
   `aria-label` sur les boutons à icône seule, `aria-pressed` sur les

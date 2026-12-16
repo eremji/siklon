@@ -29,10 +29,18 @@ function rendre({
   filtre = { sorte: "tout" },
   langue = "fr",
   systemes = SYSTEMES,
-}: { iles?: Ile[]; changements?: Changement[] | null; filtre?: FiltreFil; langue?: "fr" | "en"; systemes?: SystemeDuFil[] } = {}) {
+  horsSuivi,
+}: {
+  iles?: Ile[];
+  changements?: Changement[] | null;
+  filtre?: FiltreFil;
+  langue?: "fr" | "en";
+  systemes?: SystemeDuFil[];
+  horsSuivi?: Ile;
+} = {}) {
   return render(
     <FournisseurLangue langue={langue}>
-      <FilAlertes iles={iles} systemes={systemes} changements={changements} filtre={filtre} langue={langue} />
+      <FilAlertes iles={iles} systemes={systemes} changements={changements} filtre={filtre} langue={langue} horsSuivi={horsSuivi} />
     </FournisseurLangue>,
   );
 }
@@ -108,5 +116,50 @@ describe("FilAlertes", () => {
     expect(screen.getByRole("navigation", { name: "Filter the feed" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "All" })).toHaveAttribute("href", "/en/alertes");
     expect(lignes()[0]).toHaveTextContent(/^Guadeloupe: orange vigilance/);
+  });
+});
+
+// Décision du porteur (2026-12-16, #206) : l'onglet affiche aussi le fil d'une île demandée par l'adresse
+// sans être suivie (lien « Fil des alertes » d'une autre île, ancienne page alerte redirigée).
+describe("FilAlertes, île demandée sans être suivie", () => {
+  const martinique = ile("martinique");
+  const mq = changement({ ile: "martinique", source: "meteo-france", niveau: "jaune", heure: "2026-12-04T08:00:00.000Z", systemeId: null });
+
+  it("ajoute sa pastille en dernier, déjà choisie, et dit qu'elle n'est pas suivie", () => {
+    rendre({
+      iles: [ile("guadeloupe"), martinique],
+      changements: [orange, mq, jaune],
+      filtre: { sorte: "ile", ile: "martinique" },
+      systemes: [],
+      horsSuivi: martinique,
+    });
+    const pastilles = within(screen.getByRole("navigation", { name: "Filtrer le fil" })).getAllByRole("link");
+    expect(pastilles.map((lien) => lien.textContent)).toEqual(["Tout", "Guadeloupe", "Martinique"]);
+    expect(pastilles[2]).toHaveAttribute("aria-current", "true");
+    expect(pastilles[2]).toHaveAttribute("href", "/fr/alertes?ile=martinique");
+    expect(screen.getByText("Vous ne suivez pas la Martinique.")).toBeInTheDocument();
+    expect(lignes()).toHaveLength(1);
+  });
+
+  it("montre sa pastille même quand elle est la seule île du fil (sans compte ni île choisie)", () => {
+    rendre({ iles: [martinique], changements: [mq], filtre: { sorte: "ile", ile: "martinique" }, systemes: [], horsSuivi: martinique });
+    const pastilles = within(screen.getByRole("navigation", { name: "Filtrer le fil" })).getAllByRole("link");
+    expect(pastilles.map((lien) => lien.textContent)).toEqual(["Tout", "Martinique"]);
+    expect(screen.getByText("Vous ne suivez pas la Martinique.")).toBeInTheDocument();
+  });
+
+  it("le dit aussi quand l'île n'a aucun changement enregistré", () => {
+    rendre({ iles: [martinique], changements: [], filtre: { sorte: "ile", ile: "martinique" }, systemes: [], horsSuivi: martinique });
+    expect(screen.getByText("Vous ne suivez pas la Martinique.")).toBeInTheDocument();
+  });
+
+  it.each([
+    ["saint-martin", "fr", "Vous ne suivez pas Saint-Martin."],
+    ["republique-dominicaine", "fr", "Vous ne suivez pas la République dominicaine."],
+    ["martinique", "en", "You don't follow Martinique."],
+    ["republique-dominicaine", "en", "You don't follow the Dominican Republic."],
+  ] as const)("nomme %s en %s avec le bon article", (slug, langue, phrase) => {
+    rendre({ iles: [ile(slug)], changements: [], filtre: { sorte: "ile", ile: slug }, systemes: [], horsSuivi: ile(slug), langue });
+    expect(screen.getByText(phrase)).toBeInTheDocument();
   });
 });

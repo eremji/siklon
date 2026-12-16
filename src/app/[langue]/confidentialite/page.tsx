@@ -7,6 +7,7 @@ import { MentionOfficielle } from "@/components/MentionOfficielle";
 import { COOKIE_ILE } from "@/lib/accueil/ileChoisie";
 import { langueDeLaPage } from "@/lib/langueDeLaPage";
 import { COOKIE_LANGUE, type Langue } from "@/lib/langues";
+import { CLASSE_TITRE_ECRAN } from "@/components/ecran/TitreEcran";
 
 // Texte juridique : un texte complet par langue plutôt que des morceaux de phrases (US-10).
 // Les deux versions disent la même chose ; à modifier ensemble.
@@ -38,8 +39,8 @@ const HEURES_REINITIALISATION = VALIDITE_LIEN.reinitialisation / 3600;
 
 function Section({ id, titre, children }: { id: string; titre: string; children: ReactNode }) {
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-2">
-      <h2 id={id} className="text-xl font-bold">
+    <section aria-labelledby={id} className="flex flex-col gap-2 border-t border-soft pt-6">
+      <h2 id={id} className="text-[22px] leading-tight font-bold">
         {titre}
       </h2>
       {children}
@@ -425,7 +426,7 @@ export default async function Page() {
   const { titre, miseAJour } = PAGE[langue];
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-4 py-8 text-base">
-      <h1 className="text-3xl font-bold">{titre}</h1>
+      <h1 className={CLASSE_TITRE_ECRAN}>{titre}</h1>
       {langue === "fr" ? <TexteFr /> : <TexteEn />}
       <div className="flex flex-col gap-1 text-sm text-muted">
         <p>{miseAJour}</p>
