@@ -113,6 +113,7 @@ export function CarteSystemes({
   delaiMs = DELAI_CARTE_INTERACTIVE_S * 1000,
   terres,
   terresParIle,
+  surFiche = false,
 }: {
   systemes: SystemeActif[];
   // Prévisions disponibles, par identifiant de système.
@@ -123,6 +124,8 @@ export function CarteSystemes({
   terres?: string;
   // Les mêmes côtes dans le cadre de chaque île à choisir (US-28).
   terresParIle?: Record<string, string>;
+  // Fiche d'un système (#206) : carte plus basse, nommée d'après lui, sans liste des systèmes dessous.
+  surFiche?: boolean;
 }) {
   const langue = useLangue();
   const { iles, choisie } = useIleCarte();
@@ -232,16 +235,24 @@ export function CarteSystemes({
   }, [ouverte, prete, choisie, systemes, previsions, secours]);
 
   return (
-    <div role="region" aria-label={SYSTEMES[langue].carte.region} className="relative">
+    <div
+      role="region"
+      aria-label={surFiche && systemes[0] ? SYSTEMES[langue].carte.regionSysteme(systemes[0].nom) : SYSTEMES[langue].carte.region}
+      className="relative"
+    >
       {secours ? (
         <div className="flex flex-col gap-2">
           <CarteSimplifiee systemes={systemes} previsions={previsions} terres={terres} terresParIle={terresParIle} />
           <p role="status" className="text-base text-muted">
-            {SYSTEMES[langue].carte[secours]}
+            {SYSTEMES[langue].carte[surFiche && secours === "echec" ? "echecFiche" : secours]}
           </p>
         </div>
       ) : (
-        <div ref={conteneur} aria-busy={!prete} className="h-72 w-full overflow-hidden rounded-2xl bg-sea" />
+        <div
+          ref={conteneur}
+          aria-busy={!prete}
+          className={`${surFiche ? "h-48" : "h-72"} w-full overflow-hidden rounded-2xl bg-sea`}
+        />
       )}
       {!secours &&
         ancres.map(({ systeme, element }) => createPortal(<MarqueurSysteme systeme={systeme} />, element, systeme.id))}

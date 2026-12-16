@@ -6,14 +6,19 @@ import type { SystemeActif } from "@/lib/nhc/systemes";
 import { type IlesDuPartage, partageSysteme } from "@/lib/partage/texte";
 import { BoutonPartager } from "./BoutonPartager";
 
-export function PartageSysteme({ systeme, nhcAncien, suivies = null }: {
+export function PartageSysteme({ systeme, nhcAncien, suivies = null, forme }: {
   systeme: SystemeActif;
   nhcAncien: string | null;
   /** Îles suivies et positions prévues : une phrase par île (US-27). */
   suivies?: IlesDuPartage | null;
+  forme?: "pilule" | "rond";
 }) {
   const langue = useLangue();
   return (
-    <BoutonPartager chemin={`/systemes/${systeme.id}`} contenu={() => partageSysteme(systeme, langue, new Date(), nhcAncien, suivies)} />
+    <BoutonPartager
+      chemin={`/systemes/${systeme.id}`}
+      contenu={() => partageSysteme(systeme, langue, new Date(), nhcAncien, suivies)}
+      forme={forme}
+    />
   );
 }

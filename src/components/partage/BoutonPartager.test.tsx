@@ -88,3 +88,19 @@ describe("BoutonPartager (US-21)", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Link copied. Paste it into WhatsApp or a text message.");
   });
 });
+
+// Fiche d'un système en G (#206) : bouton rond à côté de « Avis complet (NHC) », comme le prototype.
+describe("BoutonPartager rond (#206)", () => {
+  it("garde son nom pour les lecteurs d'écran, sans texte visible, sur une cible de 52 px", () => {
+    definir("share", undefined);
+    render(
+      <FournisseurLangue langue="fr">
+        <BoutonPartager chemin="/systemes/al112026" contenu={() => CONTENU} forme="rond" />
+      </FournisseurLangue>,
+    );
+
+    const bouton = screen.getByRole("button", { name: "Partager cette alerte" });
+    expect(bouton).toHaveClass("size-13", "rounded-full");
+    expect(bouton).not.toHaveTextContent("Partager");
+  });
+});
