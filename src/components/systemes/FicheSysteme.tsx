@@ -59,11 +59,14 @@ export function FicheSysteme({
   langue,
   systeme,
   nhcAncien = null,
+  pourVosIles,
 }: {
   langue: Langue;
   systeme: SystemeActif;
   /** Heure de la dernière lecture NHC réussie quand la mise à jour a échoué (US-11) : dite au partage. */
   nhcAncien?: string | null;
+  /** US-27 : « Pour vos îles » et son bouton de partage, qui remplacent le bouton seul. */
+  pourVosIles?: ReactNode;
 }) {
   const { avis } = systeme;
   const { fiche, source } = SYSTEMES[langue];
@@ -94,7 +97,7 @@ export function FicheSysteme({
         </dl>
       </section>
 
-      <PartageSysteme systeme={systeme} nhcAncien={nhcAncien} />
+      {pourVosIles ?? <PartageSysteme systeme={systeme} nhcAncien={nhcAncien} />}
 
       <details className="group rounded-2xl bg-surface px-4">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-base font-bold text-accent">

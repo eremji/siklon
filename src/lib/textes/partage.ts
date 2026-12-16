@@ -24,6 +24,14 @@ export const PARTAGE = traductions(
     avis: (numero: string, heure: string) => `avis n° ${numero} du ${heure}`,
     meteoFrance: (heure: string) => `Météo-France, mise à jour du ${heure}`,
     echecNhc: (heure: string, fuseau: string) => `Dernière donnée NHC lue le ${heure} (${fuseau}) : la mise à jour a échoué.`,
+    // US-27 (#200) : une phrase par île suivie dans le partage d'un système, heure et distance absolues.
+    ileNiveau: (ile: string, niveau: string, origine: string | null) =>
+      `${ile}, ${niveau.charAt(0).toLowerCase()}${niveau.slice(1)}${origine ? ` ${origine}` : ""}`,
+    ilePlusPres: (ile: string, heure: string, distance: string, ville: string, atteinte: boolean) =>
+      `${ile} : au plus près le ${heure}, à ${distance} de ${ville}${atteinte ? ", heure estimée déjà atteinte" : ""} (estimation Siklon).`,
+    ileHorsRayon: (ile: string, systeme: string, km: number, ville: string, jours: number) =>
+      `${ile} : ${systeme} ne doit pas passer à moins de ${km} km de ${ville} d'ici ${jours} jours (estimation Siklon).`,
+    ileSansPrevision: (ile: string, systeme: string) => `${ile} : trajectoire prévue de ${systeme} indisponible.`,
     heureLocale: "heure locale",
     apercuPassage: (distance: string, ville: string, heure: string, delai: string | null) =>
       `Passage estimé à ${distance} de ${ville} le ${heure}${delai ? `, ${delai}` : ", heure estimée déjà atteinte"}`,
@@ -58,6 +66,12 @@ export const PARTAGE = traductions(
     avis: (numero: string, heure: string) => `advisory ${numero} issued ${heure}`,
     meteoFrance: (heure: string) => `Météo-France, updated ${heure}`,
     echecNhc: (heure: string, fuseau: string) => `Last NHC data read ${heure} (${fuseau}): the update failed.`,
+    ileNiveau: (ile: string, niveau: string, origine: string | null) => `${ile}, ${niveau}${origine ? ` ${origine}` : ""}`,
+    ilePlusPres: (ile: string, heure: string, distance: string, ville: string, atteinte: boolean) =>
+      `${ile}: closest approach on ${heure}, ${distance} from ${ville}${atteinte ? ", estimated time already reached" : ""} (Siklon estimate).`,
+    ileHorsRayon: (ile: string, systeme: string, km: number, ville: string, jours: number) =>
+      `${ile}: ${systeme} is not expected to pass within ${km} km of ${ville} in the next ${jours} days (Siklon estimate).`,
+    ileSansPrevision: (ile: string, systeme: string) => `${ile}: forecast track of ${systeme} unavailable.`,
     heureLocale: "local time",
     apercuPassage: (distance: string, ville: string, heure: string, delai: string | null) =>
       `Estimated closest approach ${distance} from ${ville} on ${heure}${delai ? `, ${delai}` : ", estimated time already reached"}`,

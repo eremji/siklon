@@ -36,6 +36,26 @@ describe("FicheSystemeActif", () => {
     expect(screen.queryByRole("region", { name: "Chronologie" })).not.toBeInTheDocument();
   });
 
+  it("place « Pour vos îles » et son partage après les mesures, pour un système du flux seulement (US-27)", () => {
+    const vus: string[] = [];
+    const pourVosIles = (systeme: SystemeActif, nhcAncien: string | null) => {
+      vus.push(`${systeme.id} ${nhcAncien}`);
+      return <section aria-label="Pour vos îles" />;
+    };
+    const { rerender } = render(<FicheSystemeActif langue="fr" flux={ok} id="al112026" pourVosIles={pourVosIles} />);
+    const bloc = screen.getByRole("region", { name: "Pour vos îles" });
+    expect(screen.getByRole("region", { name: "Intensité et déplacement" }).compareDocumentPosition(bloc)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(screen.queryByRole("button", { name: "Partager cette alerte" })).toBeNull();
+    expect(vus).toEqual(["al112026 null"]);
+    rerender(<FicheSystemeActif langue="fr" flux={ok} id="al992026" pourVosIles={pourVosIles} />);
+    expect(screen.queryByRole("region", { name: "Pour vos îles" })).toBeNull();
+  });
+
+  it("garde le bouton de partage sans « Pour vos îles »", () => {
+    render(<FicheSystemeActif langue="fr" flux={ok} id="al112026" />);
+    expect(screen.getByRole("button", { name: "Partager cette alerte" })).toBeVisible();
+  });
+
   it("indique qu'un système absent du flux n'est plus suivi, et renvoie vers la carte", () => {
     render(<FicheSystemeActif langue="fr" flux={ok} id="al992026" />);
 

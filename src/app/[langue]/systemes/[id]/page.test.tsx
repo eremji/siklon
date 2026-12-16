@@ -6,6 +6,8 @@ vi.mock("next/root-params", () => ({ langue: async () => racine.langue }));
 vi.mock("@/lib/nhc/lecture", () => ({ fluxNhc: vi.fn() }));
 // Lecture de l'historique des alertes (serveur seulement) : couverte par ChronologieDuSysteme.test.tsx.
 vi.mock("@/lib/db/chronologieEnCache", () => ({ periodesDuSystemeEnCache: vi.fn() }));
+// Îles suivies du compte (serveur seulement) : « Pour vos îles » est couvert par PourVosIles.test.tsx et les e2e.
+vi.mock("@/components/systemes/PourVosIlesDuSysteme", () => ({ PourVosIlesDuSysteme: vi.fn() }));
 
 import { generateMetadata } from "./page";
 

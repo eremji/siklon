@@ -48,6 +48,13 @@ export const SYSTEMES = traductions(
     },
     fiche: {
       titreOnglet: "Fiche d'un système actif · Siklon",
+      // US-27 (#200) : le passage du système pour chaque île suivie (estimation Siklon).
+      pourVosIles: {
+        titre: "Pour vos îles",
+        horsRayon: (systeme: string, km: number, ville: string, jours: number) =>
+          `${systeme} ne doit pas passer à moins de ${km} km de ${ville} d'ici ${jours} jours (estimation Siklon).`,
+        sansPrevision: (systeme: string) => `Trajectoire prévue de ${systeme} indisponible.`,
+      },
       retour: "Carte des systèmes actifs",
       chargement: "Chargement de la fiche…",
       titre: "Fiche du système",
@@ -112,6 +119,12 @@ export const SYSTEMES = traductions(
     },
     fiche: {
       titreOnglet: "Active system · Siklon",
+      pourVosIles: {
+        titre: "For your islands",
+        horsRayon: (systeme: string, km: number, ville: string, jours: number) =>
+          `${systeme} is not expected to pass within ${km} km of ${ville} in the next ${jours} days (Siklon estimate).`,
+        sansPrevision: (systeme: string) => `Forecast track of ${systeme} unavailable.`,
+      },
       retour: "Map of active systems",
       chargement: "Loading system details…",
       titre: "System details",
