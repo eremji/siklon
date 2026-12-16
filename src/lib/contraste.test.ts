@@ -62,6 +62,11 @@ const PAIRES_GRAPHISME: [trait: string, fond: string][] = [
   ["danger", "map-sea"],
   ["text-2", "map-sea"],
   ["text-2", "bg"],
+  // Carte de la fiche d'un système (#206) : cône rouge et trajectoire à l'encre sur leur halo --surface,
+  // contour des pastilles (rouge ou Lagon) sur leur liseré couleur mer.
+  ["danger", "surface"],
+  ["text", "surface"],
+  ["accent", "map-sea"],
 ];
 
 describe.each(["clair", "sombre"] as const)("jetons du thème %s", (theme) => {

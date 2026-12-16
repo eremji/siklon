@@ -47,11 +47,41 @@ test("la fiche cite le numéro et l'heure de l'avis NHC, avec un lien vers l'avi
   await expect(
     page.getByText("Source : NHC, avis n° 14 du 10 septembre à 11 h 00 (heure des Antilles françaises)."),
   ).toBeVisible();
-  await expect(page.getByRole("link", { name: /Lire l'avis n° 14 sur le site du NHC/ })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "Avis complet (NHC), avis n° 14, en anglais" })).toHaveAttribute(
     "href",
     "https://www.nhc.noaa.gov/text/MIATCPAT1.shtml",
   );
   await expect(page.getByText("Siklon ne remplace pas les consignes officielles.")).toBeVisible();
+});
+
+// Refonte G (#206, livraison 1) : retour, titre, avis et ancienneté, carte, chiffres, puis actions.
+test("la fiche suit la mise en page G : retour vers la carte, avis daté, carte du système, actions en bas", async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  await fixtureNhc(context, baseURL, "actifs");
+  await page.goto("/systemes/al112026");
+
+  const principal = page.getByRole("main");
+  const retour = principal.getByRole("link", { name: "Carte des systèmes actifs" });
+  await expect(retour).toHaveAttribute("href", "/fr/carte");
+  await expect(principal.getByText(/^Avis NHC n° 14 · 10 septembre à 11 h 00 · il y a /)).toBeVisible();
+  const carte = principal.getByRole("region", { name: "Carte de Kyle" });
+  await expect(carte).toBeVisible();
+  const avis = principal.getByRole("link", { name: /^Avis complet \(NHC\)/ });
+  const partage = principal.getByRole("button", { name: "Partager cette alerte" });
+  await expect(avis).toBeVisible();
+  await expect(partage).toBeVisible();
+
+  const haut = async (zone: Locator) => (await zone.boundingBox())!.y;
+  const mesures = principal.getByRole("region", { name: "Intensité et déplacement" });
+  expect(await haut(retour)).toBeLessThan(await haut(principal.getByRole("heading", { level: 1, name: "Kyle" })));
+  expect(await haut(carte)).toBeLessThan(await haut(mesures));
+  expect(await haut(mesures)).toBeLessThan(await haut(avis));
+  for (const cible of [retour, avis, partage]) {
+    expect((await cible.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  }
 });
 
 test("la fiche garde consultables les valeurs d'origine du NHC", async ({ page, context, baseURL }) => {
@@ -149,7 +179,7 @@ test.describe("en anglais (US-10)", () => {
 
     await page.getByText("Original NHC values").click();
     await expect(page.getByText("120 knots (140 mph)")).toBeVisible();
-    await expect(page.getByRole("link", { name: /^Read advisory \d+ on the NHC website$/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /^Full advisory \(NHC\), advisory \d+$/ })).toBeVisible();
   });
 
   test("la fiche en anglais respecte WCAG AA", async ({ page, context, baseURL }) => {

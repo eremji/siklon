@@ -327,6 +327,37 @@ describe("CarteSystemes", () => {
     expect(screen.getByRole("img", { name: "Simplified map of active systems" })).toBeInTheDocument();
   });
 
+  describe("sur la fiche d'un système (#206)", () => {
+    it("est plus basse et nommée d'après le système", async () => {
+      render(<CarteSystemes systemes={systemes.slice(0, 1)} surFiche />);
+
+      await waitFor(() => expect(espion.options).toHaveLength(1));
+      expect(screen.getByRole("region", { name: "Carte de Kyle" })).toBeInTheDocument();
+      expect(espion.options[0].container as HTMLElement).toHaveClass("h-48");
+    });
+
+    it("ne renvoie pas à une liste absente quand elle passe en carte simplifiée", async () => {
+      espion.echoue = true;
+      render(<CarteSystemes systemes={systemes.slice(0, 1)} surFiche />);
+
+      expect(await screen.findByRole("status")).toHaveTextContent(
+        /^La carte interactive n'a pas pu s'afficher : voici une carte simplifiée\.$/,
+      );
+    });
+
+    it("en anglais", async () => {
+      espion.echoue = true;
+      render(
+        <FournisseurLangue langue="en">
+          <CarteSystemes systemes={systemes.slice(0, 1)} surFiche />
+        </FournisseurLangue>,
+      );
+
+      expect(await screen.findByRole("status")).toHaveTextContent(/^The interactive map could not be displayed, so here is a simplified map\.$/);
+      expect(screen.getByRole("region", { name: "Map of Kyle" })).toBeInTheDocument();
+    });
+  });
+
   describe("centrée sur une île (US-28)", () => {
     const saintMartin = trouverIle("saint-martin")!;
     const guadeloupe = trouverIle("guadeloupe")!;

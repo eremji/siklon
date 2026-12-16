@@ -84,7 +84,7 @@ describe("FicheSysteme", () => {
     expect(
       screen.getByText(/Source : NHC, avis n° 14 du 10 septembre à 11 h 00 \(heure des Antilles françaises\)/),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Lire l'avis n° 14 sur le site du NHC/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Avis complet (NHC), avis n° 14, en anglais" })).toHaveAttribute(
       "href",
       "https://www.nhc.noaa.gov/text/MIATCPAT1.shtml",
     );
@@ -94,7 +94,7 @@ describe("FicheSysteme", () => {
     const { avis } = systeme();
     render(<FicheSysteme langue="fr" systeme={systeme({ avis: { numero: avis.numero, emisLe: avis.emisLe } })} />);
 
-    expect(screen.getByRole("link", { name: /Lire les avis sur le site du NHC/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Avis complet (NHC), en anglais" })).toHaveAttribute(
       "href",
       "https://www.nhc.noaa.gov/",
     );
@@ -116,6 +116,85 @@ describe("FicheSysteme", () => {
     });
     vi.useRealTimers();
     Object.defineProperty(navigator, "share", { configurable: true, value: undefined });
+  });
+});
+
+// Refonte G (#206, livraison 1) : en-tête, carte, quatre chiffres, îles, chronologie, valeurs d'origine, actions.
+describe("FicheSysteme en mise en page G (#206)", () => {
+  const maintenant = new Date("2026-09-10T17:00:00.000Z");
+
+  it("met le nom en titre, sa catégorie à côté, puis l'heure de l'avis NHC et son ancienneté", () => {
+    render(<FicheSysteme langue="fr" systeme={systeme()} maintenant={maintenant} />);
+
+    const entete = screen.getByRole("heading", { level: 1, name: "Kyle" }).closest("header") as HTMLElement;
+    expect(within(entete).getByText("Ouragan de catégorie 4")).toBeInTheDocument();
+    expect(within(entete).getByText("Avis NHC n° 14 · 10 septembre à 11 h 00 · il y a 2 h")).toBeInTheDocument();
+  });
+
+  it.each([
+    ["2026-09-10T15:40:00.000Z", "il y a moins d'une heure"],
+    ["2026-09-12T03:00:00.000Z", "il y a 36 h"],
+    ["2026-09-13T16:00:00.000Z", "il y a 3 jours"],
+  ])("dit l'ancienneté de l'avis à %s : « %s »", (heure, anciennete) => {
+    render(<FicheSysteme langue="fr" systeme={systeme()} maintenant={new Date(heure)} />);
+
+    expect(screen.getByText(`Avis NHC n° 14 · 10 septembre à 11 h 00 · ${anciennete}`)).toBeInTheDocument();
+  });
+
+  it("enchaîne carte, quatre chiffres, « Pour vos îles », chronologie, valeurs d'origine, puis les actions et la source", () => {
+    render(
+      <FicheSysteme
+        langue="fr"
+        systeme={systeme()}
+        maintenant={maintenant}
+        carte={<div role="region" aria-label="Carte" />}
+        pourVosIles={<section aria-label="Pour vos îles" />}
+        chronologie={<section aria-label="Chronologie" />}
+        partage={<button type="button">Partager</button>}
+      />,
+    );
+
+    const ordre = [
+      screen.getByRole("region", { name: "Carte" }),
+      mesures(),
+      screen.getByRole("region", { name: "Pour vos îles" }),
+      screen.getByRole("region", { name: "Chronologie" }),
+      origine(),
+      screen.getByRole("link", { name: /Avis complet \(NHC\)/ }),
+      screen.getByRole("button", { name: "Partager" }),
+      screen.getByText(/^Source : NHC, avis n° 14/),
+    ];
+    for (let i = 1; i < ordre.length; i++) {
+      expect(ordre[i - 1]!.compareDocumentPosition(ordre[i]!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    }
+  });
+
+  it("donne les quatre chiffres en lignes, avec la flèche du déplacement orientée vers sa direction", () => {
+    const { container } = render(<FicheSysteme langue="fr" systeme={systeme()} maintenant={maintenant} />);
+
+    expect(within(mesures()).getAllByRole("definition")).toHaveLength(4);
+    expect(container.querySelector("[data-fleche]")).toHaveAttribute("transform", "rotate(285 12 12)");
+  });
+
+  it("sans déplacement communiqué, ne dessine pas de flèche", () => {
+    const { container } = render(<FicheSysteme langue="fr" systeme={systeme({ deplacement: undefined })} maintenant={maintenant} />);
+
+    expect(container.querySelector("[data-fleche]")).toBeNull();
+  });
+
+  it("garde par défaut un bouton de partage rond de 52 px, nommé pour les lecteurs d'écran", () => {
+    render(<FicheSysteme langue="fr" systeme={systeme()} maintenant={maintenant} />);
+
+    const bouton = screen.getByRole("button", { name: "Partager cette alerte" });
+    expect(bouton).toHaveClass("size-13", "rounded-full");
+    expect(screen.getByRole("link", { name: /Avis complet \(NHC\)/ })).toHaveClass("min-h-13");
+  });
+
+  it("en anglais : catégorie, heure de l'avis et ancienneté", () => {
+    render(<FicheSysteme langue="en" systeme={systeme()} maintenant={maintenant} />);
+
+    expect(screen.getByText("Category 4 hurricane")).toBeInTheDocument();
+    expect(screen.getByText("NHC advisory 14 · 10 September at 11:00 am · 2 h ago")).toBeInTheDocument();
   });
 });
 
@@ -158,7 +237,7 @@ describe("FicheSysteme en anglais (US-10)", () => {
     expect(
       screen.getByText("Source: NHC, advisory 14 issued 10 September at 11:00 am (Atlantic Standard Time, UTC−4)."),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Read advisory 14 on the NHC website" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Full advisory (NHC), advisory 14" })).toHaveAttribute(
       "href",
       "https://www.nhc.noaa.gov/text/MIATCPAT1.shtml",
     );
@@ -166,7 +245,7 @@ describe("FicheSysteme en anglais (US-10)", () => {
 
   it("sans adresse d'avis, mène au site du NHC", () => {
     render(<FicheSysteme langue="en" systeme={systeme({ avis: { numero: "14", emisLe: "2026-09-10T15:00:00.000Z" } })} />);
-    expect(screen.getByRole("link", { name: "Read the advisories on the NHC website" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Full advisory (NHC)" })).toHaveAttribute(
       "href",
       "https://www.nhc.noaa.gov/",
     );
