@@ -6,13 +6,7 @@ import { traductions } from "./traductions";
 export const ALERTE = traductions(
   {
     page: {
-      titreOnglet: (ile: string) => `Alerte en cours : ${ile} · Siklon`,
-      introuvable: "Île introuvable · Siklon",
-      chargement: "Chargement de l'île…",
       menaces: (ile: string) => `${ile} : menaces en cours`,
-      checklist: "Checklist de préparation",
-      chargementVigilance: "Chargement de la vigilance Météo-France…",
-      chargementNhc: "Chargement des veilles et avertissements du NHC…",
     },
     vigilance: {
       indisponible: "Niveau de vigilance indisponible",
@@ -45,13 +39,7 @@ export const ALERTE = traductions(
   },
   {
     page: {
-      titreOnglet: (ile: string) => `Current alert: ${ile} · Siklon`,
-      introuvable: "Island not found · Siklon",
-      chargement: "Loading island…",
       menaces: (ile: string) => `${ile}: current threats`,
-      checklist: "Preparedness checklist",
-      chargementVigilance: "Loading Météo-France vigilance…",
-      chargementNhc: "Loading NHC watches and warnings…",
     },
     vigilance: {
       indisponible: "Vigilance level unavailable",

@@ -5,6 +5,10 @@ import { traductions } from "./traductions";
 
 const minuscule = (texte: string) => texte.charAt(0).toLowerCase() + texte.slice(1);
 
+// Îles dont le nom prend un article (« la Martinique », « the Dominican Republic ») ; les autres n'en ont pas.
+const AVEC_LA = new Set(["guadeloupe", "martinique", "dominique", "barbade", "jamaique", "republique-dominicaine"]);
+const AVEC_THE = new Set(["republique-dominicaine"]);
+
 export const FIL = traductions(
   {
     titre: "Ce qui a changé",
@@ -37,6 +41,7 @@ export const FIL = traductions(
       indisponible: "L'historique des alertes est momentanément indisponible.",
       sansIle: "Choisissez votre île sur l'accueil pour suivre ce qui change pour elle.",
       choisir: "Choisir mon île",
+      horsSuivi: (slug: string, nom: string) => `Vous ne suivez pas ${AVEC_LA.has(slug) ? "la " : ""}${nom}.`,
     },
   },
   {
@@ -66,6 +71,7 @@ export const FIL = traductions(
       indisponible: "The alert history is temporarily unavailable.",
       sansIle: "Choose your island on the home screen to follow what changes for it.",
       choisir: "Choose my island",
+      horsSuivi: (slug: string, nom: string) => `You don't follow ${AVEC_THE.has(slug) ? "the " : ""}${nom}.`,
     },
   },
 );

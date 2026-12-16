@@ -8,6 +8,8 @@ import { connexionGoogleActive } from "@/lib/auth/configuration";
 import { langueDeLaPage } from "@/lib/langueDeLaPage";
 import { COMPTE } from "@/lib/textes/compte";
 import { connecterAvecGoogle, inscrire } from "../actions";
+import { TitreEcran } from "@/components/ecran/TitreEcran";
+import { LienRetour } from "@/components/navigation/LienRetour";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { titre, description } = COMPTE[await langueDeLaPage()].pages.inscription;
@@ -17,11 +19,12 @@ export async function generateMetadata(): Promise<Metadata> {
 const LIEN = "inline-flex min-h-11 items-center text-accent underline underline-offset-4";
 
 export default async function Page() {
-  const textes = COMPTE[await langueDeLaPage()].pages.inscription;
+  const { inscription: textes, retourCompte } = COMPTE[await langueDeLaPage()].pages;
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-8">
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-4 py-8">
+      <LienRetour href="/compte">{retourCompte}</LienRetour>
       <LogoSiklon hauteur={36} />
-      <h1 className="text-3xl font-bold">{textes.titre}</h1>
+      <TitreEcran>{textes.titre}</TitreEcran>
       {connexionGoogleActive(process.env) && (
         <Suspense fallback={null}>
           <AlerteGoogle />

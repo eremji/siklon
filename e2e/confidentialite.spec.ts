@@ -6,7 +6,7 @@ test.beforeEach(async ({ page }) => {
   await page.route(/^https:\/\/tiles\.openfreemap\.org\//, (route) => route.abort());
 });
 
-for (const chemin of ["/", "/historique", "/iles/guadeloupe/alerte"]) {
+for (const chemin of ["/", "/historique", "/iles/guadeloupe/checklist"]) {
   test(`l'en-tête de la page ${chemin} mène à la page de confidentialité`, async ({ page }) => {
     await page.goto(chemin);
     await page.getByRole("banner").getByRole("link", { name: "Confidentialité" }).click();

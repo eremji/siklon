@@ -84,12 +84,12 @@ describe("EnTeteAlerteIle", () => {
     expect(entete()).not.toHaveTextContent("passera au plus près");
   });
 
-  it("mène en un geste à la page d'alerte, avec ses consignes, et à la checklist", () => {
+  it("mène en un geste au fil des alertes de l'île (onglet Alertes, #206) et à la checklist", () => {
     render(<EnTeteAlerteIle ile={guadeloupe} alerte={vigilance("jaune")} menaces={[]} langue="fr" />);
 
-    expect(within(entete()).getByRole("link", { name: "Voir l'alerte et les consignes" })).toHaveAttribute(
+    expect(within(entete()).getByRole("link", { name: "Voir le fil des alertes" })).toHaveAttribute(
       "href",
-      "/fr/iles/guadeloupe/alerte",
+      "/fr/alertes?ile=guadeloupe",
     );
     expect(within(entete()).getByRole("link", { name: "Checklist de préparation" })).toHaveAttribute(
       "href",
@@ -117,9 +117,9 @@ describe("EnTeteAlerteIle", () => {
     expect(within(entete()).getByText("Orange vigilance")).toBeInTheDocument();
     expect(within(entete()).getByText("(Vigilance orange · Préparez-vous)")).toBeInTheDocument();
     expect(entete()).toHaveTextContent("Kyle will pass closest tonight (Siklon estimate, NHC advisory 14).");
-    expect(within(entete()).getByRole("link", { name: "See the alert and what to do" })).toHaveAttribute(
+    expect(within(entete()).getByRole("link", { name: "See the alert feed" })).toHaveAttribute(
       "href",
-      "/en/iles/guadeloupe/alerte",
+      "/en/alertes?ile=guadeloupe",
     );
   });
 

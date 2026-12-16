@@ -50,6 +50,8 @@ export const COMPTE = traductions(
         carte: "Revenir à la carte",
       },
       chargement: "Chargement…",
+      retourCompte: "Retour au compte",
+      retourConnexion: "Retour à la connexion",
     },
     etat: {
       sansCompte:
@@ -234,6 +236,8 @@ export const COMPTE = traductions(
         carte: "Back to the map",
       },
       chargement: "Loading…",
+      retourCompte: "Back to account",
+      retourConnexion: "Back to sign in",
     },
     etat: {
       sansCompte:

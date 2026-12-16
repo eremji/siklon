@@ -39,3 +39,11 @@ describe("page introuvable (US-12)", () => {
     expect(await generateMetadata()).toMatchObject({ title: "Page not found · Siklon" });
   });
 });
+
+describe("page introuvable en G (#206)", () => {
+  it("titre d'écran G et action principale de 52 px", async () => {
+    await rendre("fr");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveClass("font-extrabold", "text-[32px]");
+    expect(screen.getByRole("link", { name: "Voir les systèmes actifs" })).toHaveClass("min-h-13");
+  });
+});

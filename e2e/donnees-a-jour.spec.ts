@@ -75,23 +75,24 @@ async function fixtureVigilance(context: BrowserContext, baseURL: string | undef
 const AVERTISSEMENT_VIGILANCE =
   /La mise à jour de la vigilance Météo-France a échoué\. Dernier niveau connu, publié le .+ \(heure des Antilles françaises\)\./;
 
-test("la page Alerte garde le dernier niveau de vigilance connu et avertit que la mise à jour a échoué", async ({
+test("le bandeau d'alerte garde le dernier niveau de vigilance connu et avertit que la mise à jour a échoué", async ({
   page,
   context,
   baseURL,
 }) => {
   await fixtureVigilance(context, baseURL, "ancien");
-  await page.goto("/iles/guadeloupe/alerte");
+  await page.goto("/iles/guadeloupe/checklist");
 
   await expect(page.getByRole("alert").filter({ hasText: AVERTISSEMENT_VIGILANCE })).toBeVisible();
-  await expect(page.getByText("Vigilance jaune")).toBeVisible();
+  const entete = page.locator("header", { has: page.getByRole("heading", { level: 1, name: "Guadeloupe" }) });
+  await expect(entete.getByText("Vigilance jaune")).toBeVisible();
   await expect(page.getByText("Niveau de vigilance indisponible")).toHaveCount(0);
 });
 
 test("l'avertissement de vigilance existe en anglais et sur la checklist", async ({ page, context, baseURL }) => {
   await fixtureVigilance(context, baseURL, "ancien");
 
-  await page.goto("/en/iles/martinique/alerte");
+  await page.goto("/en/iles/martinique/checklist");
   await expect(
     page.getByRole("alert").filter({ hasText: /The Météo-France vigilance update failed\. Last known level, issued .+\./ }),
   ).toBeVisible();
@@ -108,7 +109,7 @@ for (const colorScheme of ["light", "dark"] as const) {
   }) => {
     await fixtureVigilance(context, baseURL, "ancien");
     await page.emulateMedia({ colorScheme });
-    await page.goto("/iles/guadeloupe/alerte");
+    await page.goto("/iles/guadeloupe/checklist");
     await expect(page.getByRole("alert").filter({ hasText: AVERTISSEMENT_VIGILANCE })).toBeVisible();
 
     const { violations } = await new AxeBuilder({ page })
@@ -129,13 +130,13 @@ test("la page Alerte d'une île NHC garde les dernières alertes connues et aver
   baseURL,
 }) => {
   await fixtureNhc(context, baseURL, "ancien");
-  await page.goto("/iles/dominique/alerte");
+  await page.goto("/iles/dominique/checklist");
 
   await expect(page.getByRole("alert").filter({ hasText: AVERTISSEMENT_ALERTES_NHC })).toBeVisible();
   const entete = page.locator("header", { has: page.getByRole("heading", { level: 1, name: "Dominique" }) });
   await expect(entete.getByText("Avertissement d'ouragan", { exact: true })).toBeVisible();
 
-  await page.goto("/en/iles/dominique/alerte");
+  await page.goto("/en/iles/dominique/checklist");
   await expect(
     page.getByRole("alert").filter({ hasText: /The NHC watches and warnings update failed\. Last known data, read .+\./ }),
   ).toBeVisible();
@@ -149,7 +150,7 @@ for (const colorScheme of ["light", "dark"] as const) {
   }) => {
     await fixtureNhc(context, baseURL, "ancien");
     await page.emulateMedia({ colorScheme });
-    await page.goto("/iles/dominique/alerte");
+    await page.goto("/iles/dominique/checklist");
     await expect(page.getByRole("alert").filter({ hasText: AVERTISSEMENT_ALERTES_NHC })).toBeVisible();
 
     const { violations } = await new AxeBuilder({ page })

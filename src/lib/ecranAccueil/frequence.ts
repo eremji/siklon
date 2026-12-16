@@ -30,19 +30,19 @@ export function jourLocal(date: Date): string {
   return `${date.getFullYear()}-${deuxChiffres(date.getMonth() + 1)}-${deuxChiffres(date.getDate())}`;
 }
 
-/** Page d'une île ou l'une de ses sous-pages (alerte, checklist, historique), quelle que soit la langue. */
+/** Page d'une île ou l'une de ses sous-pages (checklist, historique), quelle que soit la langue. */
 export function estPageIle(chemin: string): boolean {
   const { langue, reste } = decouperChemin(chemin);
   return langue !== undefined && /^\/iles\/[^/]+(\/|$)/.test(reste);
 }
 
 /**
- * Page d'alerte ou checklist d'une île : elle affiche la vigilance ou les veilles et avertissements, et
- * choisit elle-même entre la feuille et le bandeau selon qu'une alerte est en cours.
+ * Checklist d'une île : elle affiche la vigilance ou les veilles et avertissements, et choisit elle-même
+ * entre la feuille et le bandeau selon qu'une alerte est en cours.
  */
 export function pageAvecAlertes(chemin: string): boolean {
   const { langue, reste } = decouperChemin(chemin);
-  return langue !== undefined && /^\/iles\/[^/]+\/(alerte|checklist)$/.test(reste);
+  return langue !== undefined && /^\/iles\/[^/]+\/checklist$/.test(reste);
 }
 
 export function noterVisite(memo: Memo, maintenant: Date): Memo {

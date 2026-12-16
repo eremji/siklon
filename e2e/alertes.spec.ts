@@ -114,3 +114,30 @@ for (const theme of ["light", "dark"] as const) {
     expect(resultats.violations).toEqual([]);
   });
 }
+
+// Décision du porteur (2026-12-16, #206) : l'ancienne page alerte redirige vers l'onglet, qui montre aussi
+// le fil d'une île non suivie, avec sa pastille choisie en dernier ; les îles suivies ne changent pas.
+test("l'ancienne page alerte d'une île non suivie ouvre son fil dans l'onglet Alertes", async ({ page, context, baseURL }) => {
+  await ile(context, baseURL, "guadeloupe");
+  await page.goto("/fr/iles/dominique/alerte");
+
+  await expect(page).toHaveURL("/fr/alertes?ile=dominique");
+  const filtres = principal(page).getByRole("navigation", { name: "Filtrer le fil" });
+  await expect(filtres.getByRole("link")).toHaveText(["Tout", "Guadeloupe", "Dominique", /Kyle/]);
+  await expect(filtres.getByRole("link", { name: "Dominique" })).toHaveAttribute("aria-current", "true");
+  await expect(principal(page).getByText("Vous ne suivez pas la Dominique.")).toBeVisible();
+  await expect(lignes(page)).toHaveCount(4);
+
+  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(violations).toEqual([]);
+});
+
+test("sans compte ni île choisie, le fil d'une île demandée s'affiche quand même", async ({ page, context, baseURL }) => {
+  await ile(context, baseURL);
+  await page.goto("/en/alertes?ile=dominique");
+
+  const filtres = principal(page).getByRole("navigation", { name: "Filter the feed" });
+  await expect(filtres.getByRole("link", { name: "Dominica" })).toHaveAttribute("aria-current", "true");
+  await expect(principal(page).getByText("You don't follow Dominica.")).toBeVisible();
+  await expect(principal(page).getByRole("list", { name: "Changes" }).getByRole("listitem")).toHaveCount(4);
+});

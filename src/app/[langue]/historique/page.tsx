@@ -5,6 +5,7 @@ import { RADIUS_IMPACT_KM } from "@/lib/constantes";
 import { ILES, nomIle } from "@/lib/iles";
 import { langueDeLaPage } from "@/lib/langueDeLaPage";
 import { HISTORIQUE } from "@/lib/textes/historique";
+import { Chevron } from "@/components/ecran/Chevron";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { titreOnglet, description } = HISTORIQUE[await langueDeLaPage()].accueil;
@@ -35,24 +36,5 @@ export default async function Page() {
       </ul>
       <SourceHurdat2 langue={langue} dernierImport={null} />
     </main>
-  );
-}
-
-function Chevron() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      width="20"
-      height="20"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="shrink-0 text-muted"
-    >
-      <path d="m9 6 6 6-6 6" />
-    </svg>
   );
 }

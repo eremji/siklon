@@ -446,10 +446,10 @@ test.describe("checklist", () => {
 });
 
 for (const [adresse, repere] of [
-  ["/fr/iles/guadeloupe/alerte", "Consulter la vigilance sur le site de Météo-France"],
-  ["/fr/iles/dominique/alerte", "Checklist de préparation"],
+  ["/fr/iles/guadeloupe/checklist", "Consulter la vigilance sur le site de Météo-France"],
+  ["/fr/iles/dominique/checklist", "Dominique : menaces en cours"],
 ]) {
-  test(`la page d'alerte ${adresse} se parcourt au clavier`, async ({ page, context, baseURL }) => {
+  test(`le bandeau d'alerte de ${adresse} se parcourt au clavier`, async ({ page, context, baseURL }) => {
     await fixtureVigilance(context, baseURL, "orange");
     await page.goto(adresse);
     await expect(page.getByRole("link", { name: repere }).filter({ visible: true })).toBeVisible();
@@ -567,8 +567,7 @@ test.describe("taille du texte", () => {
     "/fr/iles",
     "/fr/iles/guadeloupe",
     "/fr/iles/dominique",
-    "/fr/iles/guadeloupe/alerte",
-    "/fr/iles/dominique/alerte",
+    "/fr/iles/dominique/checklist",
     "/fr/iles/guadeloupe/checklist",
     "/fr/iles/guadeloupe/historique",
     "/fr/systemes/al112026",

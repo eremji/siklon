@@ -23,15 +23,17 @@ function adresse(filtre: FiltreFil): string {
 /**
  * US-29 (#202), livraison 2 : l'onglet Alertes. Le fil complet des changements des îles affichées,
  * du plus récent au plus ancien, et ses filtres : Tout, une île (s'il y en a plusieurs), un système.
- * Les filtres sont des liens : l'adresse garde le choix, sans script.
+ * Les filtres sont des liens : l'adresse garde le choix, sans script. `horsSuivi` : île demandée par
+ * l'adresse sans être suivie (#206), placée en dernier dans `iles` ; sa pastille s'affiche toujours.
  */
-export function FilAlertes({ iles, systemes, changements, filtre, langue }: {
+export function FilAlertes({ iles, systemes, changements, filtre, langue, horsSuivi }: {
   iles: Ile[];
   systemes: SystemeDuFil[];
   /** Tous les changements des îles, du plus récent au plus ancien ; null si l'historique est illisible. */
   changements: Changement[] | null;
   filtre: FiltreFil;
   langue: Langue;
+  horsSuivi?: Ile;
 }) {
   const textes = FIL[langue];
   const { onglet } = textes;
@@ -45,11 +47,18 @@ export function FilAlertes({ iles, systemes, changements, filtre, langue }: {
       </div>
     );
   }
-  if (changements === null) return <p className="text-base">{onglet.indisponible}</p>;
-  if (changements.length === 0) return <p className="text-base">{onglet.aucun}</p>;
+  const avertissement = horsSuivi && <p className="text-base">{onglet.horsSuivi(horsSuivi.slug, nomIle(horsSuivi, langue))}</p>;
+  if (changements === null || changements.length === 0) {
+    return (
+      <>
+        {avertissement}
+        <p className="text-base">{changements === null ? onglet.indisponible : onglet.aucun}</p>
+      </>
+    );
+  }
   const choix: { filtre: FiltreFil; libelle: string }[] = [
     { filtre: { sorte: "tout" }, libelle: onglet.tout },
-    ...(iles.length > 1 ? iles.map((ile) => ({ filtre: { sorte: "ile", ile: ile.slug } as const, libelle: nomIle(ile, langue) })) : []),
+    ...(iles.length > 1 || horsSuivi ? iles.map((ile) => ({ filtre: { sorte: "ile", ile: ile.slug } as const, libelle: nomIle(ile, langue) })) : []),
     ...systemes.map(({ id, nom }) => ({ filtre: { sorte: "systeme", systemeId: id } as const, libelle: nom })),
   ];
   return (
@@ -73,6 +82,7 @@ export function FilAlertes({ iles, systemes, changements, filtre, langue }: {
           })}
         </nav>
       )}
+      {avertissement}
       <ListeChangements changements={filtrerChangements(changements, filtre)} nom={onglet.liste} langue={langue} />
       <p className="text-sm text-muted">{textes.heures(libelleHeureAntilles(langue))}</p>
     </>

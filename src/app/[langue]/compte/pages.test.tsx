@@ -171,3 +171,38 @@ describe("pages du compte en anglais (US-10)", () => {
   });
 });
 
+
+// Refonte G (#206, livraison 3) : retour en tête, titre d'écran en Bricolage, formulaire posé sur le fond.
+describe("pages du compte en G (#206)", () => {
+  const jeton = { searchParams: Promise.resolve({ jeton: "jeton-test" }), params: Promise.resolve({ langue: "fr" }) };
+
+  it.each([
+    ["connexion", () => Connexion.default(), "Retour au compte", "/fr/compte"],
+    ["inscription", () => Inscription.default(), "Retour au compte", "/fr/compte"],
+    ["mot de passe oublié", () => Oubli.default(), "Retour à la connexion", "/fr/compte/connexion"],
+    ["confirmation", () => Confirmer.default(jeton as never), "Retour au compte", "/fr/compte"],
+    ["nouveau mot de passe", () => NouveauMotDePasse.default(jeton as never), "Retour au compte", "/fr/compte"],
+  ])("page %s : retour en tête, titre d'écran G et formulaire sans carte", async (_nom, page, retour, href) => {
+    const { container } = render(await page());
+    expect(screen.getByRole("link", { name: retour })).toHaveAttribute("href", href);
+    expect(await screen.findByRole("heading", { level: 1 })).toHaveClass("font-extrabold", "text-[32px]");
+    // Confirmation et nouveau mot de passe : le formulaire, lu sous Suspense, est vérifié par les e2e.
+    for (const formulaire of container.querySelectorAll("form")) expect(formulaire).not.toHaveClass("bg-surface");
+  });
+
+  it("la page Compte supprimé : titre G et action principale de 52 px", async () => {
+    render(await Supprime.default());
+    expect(screen.getByRole("heading", { level: 1 })).toHaveClass("font-extrabold");
+    expect(screen.getByRole("link", { name: "Revenir à la carte" })).toHaveClass("min-h-13");
+  });
+
+  it("retours en anglais", async () => {
+    racine.langue = "en";
+    const { unmount } = render(<FournisseurLangue langue="en">{await Connexion.default()}</FournisseurLangue>);
+    expect(screen.getByRole("link", { name: "Back to account" })).toHaveAttribute("href", "/en/compte");
+    unmount();
+    render(<FournisseurLangue langue="en">{await Oubli.default()}</FournisseurLangue>);
+    expect(screen.getByRole("link", { name: "Back to sign in" })).toHaveAttribute("href", "/en/compte/connexion");
+    racine.langue = "fr";
+  });
+});

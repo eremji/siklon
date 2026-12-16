@@ -42,6 +42,9 @@ export type ActionGoogle = (donnees: FormData) => Promise<void>;
 
 const CHAMP = "min-h-12 w-full rounded-xl border border-field bg-surface px-3 text-base text-foreground";
 const BOUTON = "min-h-12 rounded-full bg-accent px-6 text-base font-bold text-on-accent aria-disabled:opacity-70";
+// Pages du compte (refonte G, #206) : formulaire posé sur le fond, sans carte ; action principale de 52 px.
+const FORMULAIRE_PAGE = "flex flex-col gap-4";
+const BOUTON_PAGE = "min-h-13 rounded-full bg-accent px-6 text-base font-bold text-on-accent aria-disabled:opacity-70";
 
 // Identifiants fixes et propres à chaque formulaire, plutôt que useId : Next.js garde la page
 // précédente cachée dans le DOM, et useId y redonnerait les mêmes identifiants.
@@ -113,7 +116,7 @@ function Confirmation({ message }: { message?: string }) {
 
 const LIEN = "inline-flex min-h-11 items-center text-accent underline underline-offset-4";
 const BOUTON_GOOGLE =
-  "flex min-h-12 items-center justify-center gap-3 rounded-full border border-field bg-surface px-6 text-base font-bold text-foreground";
+  "flex min-h-13 items-center justify-center gap-3 rounded-full border border-field bg-surface px-6 text-base font-bold text-foreground";
 
 // Logo « G » de Google, dans ses couleurs d'origine : ses règles d'usage interdisent de le modifier.
 function LogoGoogle() {
@@ -174,7 +177,7 @@ export function FormulaireInscription({ action, google }: { action: Action; goog
   const langue = useLangue();
   const textes = COMPTE[langue].formulaires;
   return (
-    <form action={envoyer} className="flex flex-col gap-4 rounded-2xl bg-surface p-4">
+    <form action={envoyer} className={FORMULAIRE_PAGE}>
       <ChampLangueInterface />
       <Erreur message={etat.message} />
       <ChampEmail formulaire="inscription" defaut={etat.email} />
@@ -191,7 +194,7 @@ export function FormulaireInscription({ action, google }: { action: Action; goog
           </label>
         ))}
       </fieldset>
-      <BoutonEnvoi enCours={enCours} className={BOUTON}>
+      <BoutonEnvoi enCours={enCours} className={BOUTON_PAGE}>
         {enCours ? textes.inscription.enCours : textes.inscription.creer}
       </BoutonEnvoi>
       {google && (
@@ -213,12 +216,12 @@ export function FormulaireConnexion({ action }: { action: Action }) {
   const [etat, envoyer, enCours] = useActionState(action, {});
   const textes = useTextes();
   return (
-    <form action={envoyer} className="flex flex-col gap-4 rounded-2xl bg-surface p-4">
+    <form action={envoyer} className={FORMULAIRE_PAGE}>
       <ChampLangueInterface />
       <Erreur message={etat.message} />
       <ChampEmail formulaire="connexion" defaut={etat.email} />
       <ChampMotDePasse formulaire="connexion" nouveau={false} />
-      <BoutonEnvoi enCours={enCours} className={BOUTON}>
+      <BoutonEnvoi enCours={enCours} className={BOUTON_PAGE}>
         {enCours ? textes.connexion.enCours : textes.connexion.bouton}
       </BoutonEnvoi>
     </form>
@@ -377,11 +380,11 @@ export function FormulaireConfirmationAdresse({ action, jeton }: { action: Actio
     );
   }
   return (
-    <form action={envoyer} className="flex flex-col gap-4 rounded-2xl bg-surface p-4">
+    <form action={envoyer} className={FORMULAIRE_PAGE}>
       <ChampLangueInterface />
       <Erreur message={etat.message} />
       <input type="hidden" name="jeton" value={jeton} />
-      <BoutonEnvoi enCours={enCours} className={BOUTON}>
+      <BoutonEnvoi enCours={enCours} className={BOUTON_PAGE}>
         {enCours ? textes.confirmation.enCours : textes.confirmation.bouton}
       </BoutonEnvoi>
     </form>
@@ -412,11 +415,11 @@ export function FormulaireMotDePasseOublie({ action }: { action: Action }) {
   const textes = useTextes();
   if (etat.confirmation) return <Confirmation message={etat.confirmation} />;
   return (
-    <form action={envoyer} className="flex flex-col gap-4 rounded-2xl bg-surface p-4">
+    <form action={envoyer} className={FORMULAIRE_PAGE}>
       <ChampLangueInterface />
       <Erreur message={etat.message} />
       <ChampEmail formulaire="oubli" defaut={etat.email} />
-      <BoutonEnvoi enCours={enCours} className={BOUTON}>
+      <BoutonEnvoi enCours={enCours} className={BOUTON_PAGE}>
         {enCours ? textes.envoi : textes.oubli}
       </BoutonEnvoi>
     </form>
@@ -438,7 +441,7 @@ export function FormulaireNouveauMotDePasse({ action, jeton }: { action: Action;
     );
   }
   return (
-    <form action={envoyer} className="flex flex-col gap-4 rounded-2xl bg-surface p-4">
+    <form action={envoyer} className={FORMULAIRE_PAGE}>
       <ChampLangueInterface />
       <Erreur message={etat.message} />
       {etat.message && (
@@ -448,7 +451,7 @@ export function FormulaireNouveauMotDePasse({ action, jeton }: { action: Action;
       )}
       <input type="hidden" name="jeton" value={jeton} />
       <ChampMotDePasse formulaire="nouveau" nouveau libelle={textes.nouveauMotDePasse} />
-      <BoutonEnvoi enCours={enCours} className={BOUTON}>
+      <BoutonEnvoi enCours={enCours} className={BOUTON_PAGE}>
         {enCours ? textes.enregistrement : textes.nouveau.bouton}
       </BoutonEnvoi>
     </form>

@@ -57,6 +57,17 @@ describe("écran d'aide : ajouter Siklon à l'écran d'accueil (US-07c)", () => 
   });
 });
 
+// Refonte G (#206) : titre d'écran, étapes en lignes séparées par un filet plutôt qu'en cartes.
+describe("écran d'aide en G", () => {
+  it("titre d'écran G et étapes en lignes, numéros à l'encre", async () => {
+    render(await Page());
+    expect(screen.getByRole("heading", { level: 1 })).toHaveClass("font-extrabold", "text-[32px]");
+    const etapes = screen.getByRole("list", { name: /étapes/i });
+    expect(etapes).toHaveClass("divide-y", "divide-soft");
+    for (const etape of etapes.querySelectorAll(":scope > li")) expect(etape).not.toHaveClass("bg-surface");
+  });
+});
+
 describe("écran d'aide en anglais (US-10)", () => {
   afterEach(() => {
     racine.langue = "fr";

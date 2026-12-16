@@ -100,7 +100,7 @@ export function EnTeteAlerteIle({ ile, alerte, menaces, langue }: {
       {niveau.echec && <p className="text-base font-bold">{niveau.echec}</p>}
       <p className="text-sm">{niveau.source}</p>
       <div className="flex flex-wrap gap-x-6">
-        <Lien href={`/iles/${ile.slug}/alerte`} className={LIEN}>
+        <Lien href={`/alertes?ile=${ile.slug}`} className={LIEN}>
           {textes.voirAlerte}
         </Lien>
         <Lien href={`/iles/${ile.slug}/checklist`} className={LIEN}>

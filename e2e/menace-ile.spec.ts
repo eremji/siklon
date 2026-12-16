@@ -122,7 +122,7 @@ test.describe("en anglais (US-10)", () => {
     await page.goto("/en/iles/guadeloupe");
 
     const autres = page.getByRole("navigation", { name: "More about Guadeloupe" });
-    for (const lien of ["Current alert", "Preparedness checklist", "Hurricane history"]) {
+    for (const lien of ["Alert feed", "Preparedness checklist", "Hurricane history"]) {
       await expect(autres.getByRole("link", { name: lien })).toBeVisible();
     }
     await expect(page.getByRole("heading", { level: 2, name: "Systems threatening the island" })).toBeVisible();
