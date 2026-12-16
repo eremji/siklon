@@ -20,6 +20,13 @@ export const SAISONS = traductions(
     titre: "Saisons cycloniques",
     intro: "Tempêtes et ouragans du bassin Atlantique, comparés à la moyenne annuelle 1991-2020 publiée par la NOAA.",
     chargement: "Chargement des bilans…",
+    // Livraison 3 : la ligne de l'accueil qui mène à la page.
+    resume: (annee: number, enCours: boolean, tempetes: number, ouragans: number) => {
+      const saison = `Saison ${annee}${enCours ? " en cours" : ""}`;
+      if (tempetes === 0) return `${saison} : aucune tempête nommée${enCours ? " pour l'instant" : ""}`;
+      const dont = ouragans === 0 ? "aucun ouragan" : `dont ${ouragans} ${pluriel(ouragans, "ouragan", "ouragans")}`;
+      return `${saison} : ${tempetes} ${pluriel(tempetes, "tempête nommée", "tempêtes nommées")}, ${dont}`;
+    },
     bilan: {
       titre: (annee: number) => `Saison ${annee}`,
       enCours: "En cours",
@@ -73,6 +80,12 @@ export const SAISONS = traductions(
     titre: "Hurricane seasons",
     intro: "Atlantic basin storms and hurricanes, compared with the 1991-2020 annual average published by NOAA.",
     chargement: "Loading the summaries…",
+    resume: (annee: number, enCours: boolean, tempetes: number, ouragans: number) => {
+      const saison = `${annee} season${enCours ? " so far" : ""}`;
+      if (tempetes === 0) return `${saison}: no named storms${enCours ? " yet" : ""}`;
+      const dont = ouragans === 0 ? "no hurricanes" : `including ${ouragans} ${pluriel(ouragans, "hurricane", "hurricanes")}`;
+      return `${saison}: ${tempetes} ${pluriel(tempetes, "named storm", "named storms")}, ${dont}`;
+    },
     bilan: {
       titre: (annee: number) => `${annee} season`,
       enCours: "Ongoing",

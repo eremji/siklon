@@ -1,6 +1,8 @@
 import { cookies } from "next/headers";
 import { connection } from "next/server";
+import { Suspense } from "react";
 import { compteChecklist } from "@/components/checklist/compteChecklist";
+import { ResumeSaison } from "@/components/saisons/ResumeSaison";
 import { ileEnAction } from "@/lib/accueil/ecranAction";
 import { COOKIE_ILE, ileDuCookie } from "@/lib/accueil/ileChoisie";
 import { ilesSuiviesCourantes } from "@/lib/accueil/ilesSuiviesCourantes";
@@ -8,6 +10,8 @@ import { alerteDeLIle, fixturesDeLaRequete } from "@/lib/accueil/lectures";
 import { filDesIlesEnCache } from "@/lib/db/filEnCache";
 import type { Langue } from "@/lib/langues";
 import { fluxNhc, positionsNhc } from "@/lib/nhc/lecture";
+import type { NomFixture } from "@/lib/nhc/source";
+import { chargerBilans } from "@/lib/saisons/chargement";
 import { Accueil } from "./Accueil";
 
 /**
@@ -16,6 +20,7 @@ import { Accueil } from "./Accueil";
  * ou en violet, les gestes cochés de l'utilisateur pour l'écran d'action (US-26). Les positions
  * prévues des systèmes actifs, pour dire leur passage en mots (US-25). L'historique des alertes des
  * îles, pour le fil de ce qui a changé (US-29) ; une base illisible n'empêche jamais l'accueil.
+ * Le résumé de la saison (US-18) se charge à part, sans texte d'attente : il ne retarde jamais la consigne.
  */
 export async function ContenuAccueil({ langue }: { langue: Langue }) {
   await connection();
@@ -42,7 +47,19 @@ export async function ContenuAccueil({ langue }: { langue: Langue }) {
       positions={positions}
       changements={changements}
       maintenant={new Date()}
+      saison={
+        <Suspense fallback={null}>
+          <SaisonAccueil fixture={fixtures.nhc} langue={langue} />
+        </Suspense>
+      }
       langue={langue}
     />
   );
+}
+
+/** US-18, livraison 3 : la plus récente saison de la page « Saisons » ; rien si sa lecture échoue. */
+async function SaisonAccueil({ fixture, langue }: { fixture: NomFixture | null; langue: Langue }) {
+  const lus = await chargerBilans(fixture).catch(() => null);
+  const premier = lus?.bilans[0];
+  return premier ? <ResumeSaison affiche={premier} versionHurdat2={lus.versionHurdat2} langue={langue} /> : null;
 }

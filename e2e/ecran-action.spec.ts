@@ -49,6 +49,14 @@ test("en vigilance violette, le visiteur voit la consigne, le délai et les 3 pr
   await expect(visible(page.getByText("Se méfier du calme de l'œil", { exact: true }))).toBeVisible();
 });
 
+test("l'écran d'action ne montre pas le résumé de la saison (US-18)", async ({ page, context, baseURL }) => {
+  await fixtures(context, baseURL, "rouge");
+  await page.goto("/");
+  await choisir(page, "Guadeloupe");
+  await expect(gestes(page)).toBeVisible();
+  await expect(visible(page.getByRole("link", { name: /^Saison 2026/ }))).toHaveCount(0);
+});
+
 test("connecté, on coche un geste au clavier depuis l'accueil et on le retrouve coché dans la checklist", async (
   { page, context, baseURL },
   testInfo,
