@@ -43,9 +43,12 @@ describe("page d'une île", () => {
 });
 
 describe("pages qui affichent les alertes d'une île", () => {
-  it("la page d'alerte et la checklist d'une île, qui gèrent elles-mêmes la proposition", () => {
-    expect(pageAvecAlertes("/fr/iles/guadeloupe/alerte")).toBe(true);
+  it("la checklist d'une île, qui gère elle-même la proposition", () => {
     expect(pageAvecAlertes("/en/iles/martinique/checklist")).toBe(true);
+  });
+
+  it("plus l'ancienne page d'alerte, devenue une redirection vers l'onglet Alertes (#206)", () => {
+    expect(pageAvecAlertes("/fr/iles/guadeloupe/alerte")).toBe(false);
   });
 
   it("pas la page principale d'une île ni les autres pages", () => {

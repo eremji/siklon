@@ -45,3 +45,16 @@ describe("liste des îles", () => {
     expect(await generateMetadata()).toEqual({ title, description });
   });
 });
+
+// Refonte G (#206) : îles en lignes de 56 px séparées par un filet, avec chevron, comme l'historique.
+describe("liste des îles en G", () => {
+  it("titre d'écran G, îles en lignes de 56 px séparées par un filet", async () => {
+    render(await Page());
+    expect(screen.getByRole("heading", { level: 1 })).toHaveClass("font-extrabold", "text-[32px]");
+    expect(screen.getByRole("list")).toHaveClass("divide-y", "divide-soft");
+    const lien = screen.getByRole("link", { name: "Dominique" });
+    expect(lien).toHaveClass("min-h-14");
+    expect(lien).not.toHaveClass("bg-surface");
+    expect(lien.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+  });
+});

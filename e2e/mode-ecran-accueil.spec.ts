@@ -20,7 +20,6 @@ const PAGES = [
   "/fr/systemes/al112026",
   "/fr/iles",
   "/fr/iles/guadeloupe",
-  "/fr/iles/guadeloupe/alerte",
   "/fr/iles/guadeloupe/checklist",
   "/fr/iles/guadeloupe/historique",
   "/fr/historique",

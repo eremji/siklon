@@ -122,9 +122,9 @@ describe("PropositionEcranAccueil (US-07c)", () => {
 });
 
 describe("PropositionHorsPagesAlertes", () => {
-  it("laisse les pages d'alerte et de checklist choisir entre feuille et bandeau", () => {
+  it("laisse la checklist choisir entre feuille et bandeau", () => {
     dejaVenuHier();
-    chemin.actuel = "/fr/iles/guadeloupe/alerte";
+    chemin.actuel = "/fr/iles/guadeloupe/checklist";
     render(<PropositionHorsPagesAlertes />);
     expect(feuille()).toBeNull();
   });

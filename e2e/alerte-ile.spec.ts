@@ -1,3 +1,5 @@
+// Bandeau d'alerte d'une île (vigilance Météo-France, veilles et avertissements NHC). Depuis #206, l'ancienne
+// page « alerte » redirige vers l'onglet Alertes : le bandeau se vérifie sur la checklist, qui l'affiche.
 import AxeBuilder from "@axe-core/playwright";
 import { type BrowserContext, expect, type Page, test } from "@playwright/test";
 
@@ -12,7 +14,7 @@ test("la page d'une île française affiche la vigilance en cours, sa source et 
   baseURL,
 }) => {
   await fixtureVigilance(context, baseURL, "orange");
-  await page.goto("/iles/guadeloupe/alerte");
+  await page.goto("/iles/guadeloupe/checklist");
 
   const entete = page.locator("header", { has: page.getByRole("heading", { level: 1, name: "Guadeloupe" }) });
   await expect(entete.getByText("Vigilance orange")).toBeVisible();
@@ -27,7 +29,7 @@ test("la page d'une île française affiche la vigilance en cours, sa source et 
 
 test("la page indique qu'aucune alerte n'est en cours en vigilance verte", async ({ page, context, baseURL }) => {
   await fixtureVigilance(context, baseURL, "vert");
-  await page.goto("/iles/martinique/alerte");
+  await page.goto("/iles/martinique/checklist");
 
   await expect(page.getByText("Vigilance verte")).toBeVisible();
   await expect(page.getByText("Aucune alerte en cours pour Martinique.")).toBeVisible();
@@ -35,10 +37,10 @@ test("la page indique qu'aucune alerte n'est en cours en vigilance verte", async
 
 test("la page signale un flux indisponible sans afficher de niveau", async ({ page, context, baseURL }) => {
   await fixtureVigilance(context, baseURL, "indisponible");
-  await page.goto("/iles/saint-barthelemy/alerte");
+  await page.goto("/iles/saint-barthelemy/checklist");
 
   await expect(page.getByText("Niveau de vigilance indisponible")).toBeVisible();
-  await expect(page.getByText(/^Vigilance /)).toHaveCount(0);
+  await expect(enteteIle(page, "Saint-Barthélemy").getByText(/^Vigilance /)).toHaveCount(0);
 });
 
 // Choisit la fixture NHC lue par le serveur (voir src/lib/nhc/source.ts) ; « actifs » par défaut.
@@ -53,7 +55,7 @@ function enteteIle(page: Page, nom: string) {
 test("la page d'une île non française affiche le warning NHC en cours, son système, sa source et son heure", async ({
   page,
 }) => {
-  await page.goto("/iles/dominique/alerte");
+  await page.goto("/iles/dominique/checklist");
 
   const entete = enteteIle(page, "Dominique");
   await expect(entete.getByText("Avertissement d'ouragan", { exact: true })).toBeVisible();
@@ -70,12 +72,12 @@ test("la page d'une île non française affiche le warning NHC en cours, son sys
     "href",
     "https://www.nhc.noaa.gov/",
   );
-  await expect(page.getByText(/^Vigilance /)).toHaveCount(0);
+  await expect(entete.getByText(/^Vigilance /)).toHaveCount(0);
   await expect(page.getByText("Siklon ne remplace pas les consignes officielles.")).toBeVisible();
 });
 
 test("la page liste toutes les alertes NHC de l'île, de la plus grave à la moins grave", async ({ page }) => {
-  await page.goto("/iles/sainte-lucie/alerte");
+  await page.goto("/iles/sainte-lucie/checklist");
 
   await expect(enteteIle(page, "Sainte-Lucie").getByText("Avertissement de tempête tropicale", { exact: true })).toBeVisible();
   const alertes = page.getByRole("list", { name: "Veilles et avertissements NHC en cours" }).getByRole("listitem");
@@ -85,7 +87,7 @@ test("la page liste toutes les alertes NHC de l'île, de la plus grave à la moi
 });
 
 test("la page rattache une veille pour l'ouest de Cuba à Cuba, avec son propre avis", async ({ page }) => {
-  await page.goto("/iles/cuba/alerte");
+  await page.goto("/iles/cuba/checklist");
 
   await expect(enteteIle(page, "Cuba").getByText("Veille de tempête tropicale", { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Thirteen" })).toBeVisible();
@@ -93,18 +95,18 @@ test("la page rattache une veille pour l'ouest de Cuba à Cuba, avec son propre 
 });
 
 test("la page indique qu'aucune veille ni aucun avertissement NHC n'est en cours", async ({ page, context, baseURL }) => {
-  await page.goto("/iles/barbade/alerte");
+  await page.goto("/iles/barbade/checklist");
   await expect(page.getByText("Aucune veille ni aucun avertissement NHC en cours pour Barbade.")).toBeVisible();
 
   await fixtureNhc(context, baseURL, "vide");
-  await page.goto("/iles/dominique/alerte");
+  await page.goto("/iles/dominique/checklist");
   await expect(page.getByText("Aucune veille ni aucun avertissement NHC en cours pour Dominique.")).toBeVisible();
   await expect(page.getByText(/^Source : NHC, données lues le /)).toBeVisible();
 });
 
 test("la page signale des données NHC indisponibles sans afficher d'alerte", async ({ page, context, baseURL }) => {
   await fixtureNhc(context, baseURL, "indisponible");
-  await page.goto("/iles/dominique/alerte");
+  await page.goto("/iles/dominique/checklist");
 
   await expect(page.getByText("Veilles et avertissements NHC indisponibles")).toBeVisible();
   await expect(page.getByText(/^(Avertissement|Veille) d/)).toHaveCount(0);
@@ -114,7 +116,7 @@ test("la page signale des données NHC indisponibles sans afficher d'alerte", as
 
 // L'île est lue sous Suspense (App Shell commun) : la page 404 arrive en streaming, avec un statut 200.
 test("une île inconnue affiche une page introuvable, non indexée", async ({ page }) => {
-  await page.goto("/iles/atlantide/alerte");
+  await page.goto("/iles/atlantide/checklist");
 
   await expect(page.getByRole("heading", { level: 1, name: "Page introuvable" })).toBeVisible();
   await expect(page.locator('meta[name="robots"][content*="noindex"]').first()).toBeAttached();
@@ -123,14 +125,14 @@ test("une île inconnue affiche une page introuvable, non indexée", async ({ pa
 
 for (const colorScheme of ["light", "dark"] as const) {
   for (const fixture of ["vert", "jaune", "orange", "rouge", "violet", "gris", "indisponible"]) {
-    test(`la page d'alerte (${fixture}) respecte WCAG AA en thème ${colorScheme === "light" ? "clair" : "sombre"}`, async ({
+    test(`le bandeau d'alerte (${fixture}) respecte WCAG AA en thème ${colorScheme === "light" ? "clair" : "sombre"}`, async ({
       page,
       context,
       baseURL,
     }) => {
       await fixtureVigilance(context, baseURL, fixture);
       await page.emulateMedia({ colorScheme });
-      await page.goto("/iles/saint-martin/alerte");
+      await page.goto("/iles/saint-martin/checklist");
       await expect(page.getByRole("heading", { level: 1, name: "Saint-Martin" })).toBeVisible();
 
       const { violations } = await new AxeBuilder({ page })
@@ -154,14 +156,14 @@ const PAGES_NHC = [
 
 for (const colorScheme of ["light", "dark"] as const) {
   for (const { slug, nom, fixture, cas } of PAGES_NHC) {
-    test(`la page d'alerte NHC (${cas}) respecte WCAG AA en thème ${colorScheme === "light" ? "clair" : "sombre"}`, async ({
+    test(`le bandeau d'alerte NHC (${cas}) respecte WCAG AA en thème ${colorScheme === "light" ? "clair" : "sombre"}`, async ({
       page,
       context,
       baseURL,
     }) => {
       await fixtureNhc(context, baseURL, fixture);
       await page.emulateMedia({ colorScheme });
-      await page.goto(`/iles/${slug}/alerte`);
+      await page.goto(`/iles/${slug}/checklist`);
       await expect(page.getByText(/^Source : NHC/)).toBeVisible();
       await expect(page.getByRole("heading", { level: 1, name: nom })).toBeVisible();
 
@@ -176,9 +178,9 @@ for (const colorScheme of ["light", "dark"] as const) {
 test.describe("en anglais (US-10)", () => {
   test("la vigilance est traduite et garde son terme d'origine Météo-France", async ({ page, context, baseURL }) => {
     await fixtureVigilance(context, baseURL, "orange");
-    await page.goto("/en/iles/guadeloupe/alerte");
+    await page.goto("/en/iles/guadeloupe/checklist");
 
-    await expect(page).toHaveTitle("Current alert: Guadeloupe · Siklon");
+    await expect(page).toHaveTitle("Preparedness checklist: Guadeloupe · Siklon");
     const entete = enteteIle(page, "Guadeloupe");
     await expect(entete.getByText("Orange vigilance")).toBeVisible();
     await expect(entete.getByText("Get prepared")).toBeVisible();
@@ -196,7 +198,7 @@ test.describe("en anglais (US-10)", () => {
     baseURL,
   }) => {
     await fixtureNhc(context, baseURL, "actifs");
-    await page.goto("/en/iles/dominique/alerte");
+    await page.goto("/en/iles/dominique/checklist");
 
     const entete = enteteIle(page, "Dominica");
     await expect(entete.getByText("Hurricane Warning", { exact: true })).toBeVisible();

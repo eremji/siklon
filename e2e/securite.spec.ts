@@ -50,8 +50,7 @@ test("la carte interactive se charge sans violation de la CSP", async ({ page, c
 const PAGES = [
   "/iles",
   "/iles/guadeloupe",
-  "/iles/guadeloupe/alerte",
-  "/iles/dominique/alerte",
+  "/iles/dominique/checklist",
   "/systemes/al112026",
   "/historique",
   "/compte",

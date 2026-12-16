@@ -141,7 +141,7 @@ test.describe("sur iPhone, dans Safari : la feuille du bas", () => {
   test("cède la place à un bandeau quand une vigilance est en cours sur la page", async ({ page, context, baseURL }) => {
     await context.addCookies([{ name: "siklon-fixture-vigilance", value: "jaune", url: baseURL ?? "http://localhost:3000" }]);
     await dejaVenuUnAutreJour(page);
-    await page.goto("/fr/iles/guadeloupe/alerte");
+    await page.goto("/fr/iles/guadeloupe/checklist");
 
     const bandeau = page.getByRole("region", { name: "Ajouter Siklon à l'écran d'accueil" }).filter({ visible: true });
     await expect(bandeau).toBeVisible();
@@ -156,7 +156,7 @@ test.describe("sur iPhone, dans Safari : la feuille du bas", () => {
   test("s'ouvre sur la page d'alerte quand aucune vigilance n'est en cours", async ({ page, context, baseURL }) => {
     await context.addCookies([{ name: "siklon-fixture-vigilance", value: "vert", url: baseURL ?? "http://localhost:3000" }]);
     await dejaVenuUnAutreJour(page);
-    await page.goto("/fr/iles/guadeloupe/alerte");
+    await page.goto("/fr/iles/guadeloupe/checklist");
     await expect(feuille(page)).toBeVisible();
     await expect(page.getByRole("region", { name: "Ajouter Siklon à l'écran d'accueil" })).toHaveCount(0);
   });

@@ -27,7 +27,7 @@ test("la page d'une île française en vigilance orange l'affiche en haut, avec 
   await expect(entete).toHaveCSS("background-color", "rgb(234, 122, 0)");
 });
 
-test("la page d'une île sous avertissement NHC l'affiche en haut et mène en un geste à l'alerte", async ({ page }) => {
+test("la page d'une île sous avertissement NHC l'affiche en haut et mène en un geste au fil de ses alertes", async ({ page }) => {
   await page.goto("/iles/dominique");
 
   const entete = enteteIle(page, "Dominique");
@@ -39,9 +39,9 @@ test("la page d'une île sous avertissement NHC l'affiche en haut et mène en un
     "/fr/iles/dominique/checklist",
   );
 
-  await entete.getByRole("link", { name: "Voir l'alerte et les consignes" }).click();
-  await expect(page).toHaveURL("/fr/iles/dominique/alerte");
-  await expect(page.getByRole("list", { name: "Veilles et avertissements NHC en cours" }).filter({ visible: true })).toBeVisible();
+  await entete.getByRole("link", { name: "Voir le fil des alertes" }).click();
+  await expect(page).toHaveURL("/fr/alertes?ile=dominique");
+  await expect(page.getByRole("heading", { level: 1, name: "Alertes" }).filter({ visible: true })).toBeVisible();
 });
 
 test("la page d'une île sous veille NHC l'affiche en haut", async ({ page }) => {
