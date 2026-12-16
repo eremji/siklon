@@ -406,6 +406,9 @@ active.
   n'est pas dans HURDAT2 ; la source et l'heure de mise à jour sont
   affichées.
 - La page d'accueil affiche un résumé d'une ligne qui mène à la page.
+  Décision du 2026-12-16 : en dernier sur l'accueil, avant la mention
+  officielle, avec sa source et son heure dessous ; jamais sur l'écran
+  d'action (rouge ou violet) ; chargé à part, il ne retarde pas la consigne.
 - Les comparaisons sont écrites en toutes lettres (« 2 de plus que la
   moyenne »), pas seulement en couleur.
 - Décisions du 2026-12-07 :

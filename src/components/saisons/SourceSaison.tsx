@@ -14,15 +14,19 @@ interface Props {
   versionHurdat2?: string | null;
 }
 
+/** La phrase de source : version de HURDAT2, ou heure de la dernière mise à jour des best tracks (UTC). */
+export function texteSource({ langue, source, versionHurdat2 = null }: Props) {
+  const textes = SAISONS[langue].source;
+  return source.type === "hurdat2"
+    ? textes.hurdat2(versionHurdat2 ? formaterDate(new Date(`${versionHurdat2}T00:00:00Z`), "UTC", langue) : null)
+    : textes.provisoire(source.misAJourLe ? formaterDateHeureUtc(new Date(source.misAJourLe), langue) : null);
+}
+
 export function SourceSaison({ langue, source, versionHurdat2 = null }: Props) {
   const textes = SAISONS[langue].source;
   return (
     <footer className="flex flex-col gap-1 text-sm text-muted">
-      <p>
-        {source.type === "hurdat2"
-          ? textes.hurdat2(versionHurdat2 ? formaterDate(new Date(`${versionHurdat2}T00:00:00Z`), "UTC", langue) : null)
-          : textes.provisoire(source.misAJourLe ? formaterDateHeureUtc(new Date(source.misAJourLe), langue) : null)}
-      </p>
+      <p>{texteSource({ langue, source, versionHurdat2 })}</p>
       <a
         href={source.type === "hurdat2" ? URL_HURDAT2 : URL_BEST_TRACKS}
         className="inline-flex min-h-11 items-center self-start text-accent underline underline-offset-4"

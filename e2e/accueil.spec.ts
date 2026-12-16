@@ -34,3 +34,17 @@ test("la pastille de catégorie est alignée en haut de chaque système, avec so
     expect(Math.abs(pastille!.y - nom!.y)).toBeLessThanOrEqual(2);
   }
 });
+
+// US-18, livraison 3 : en mode fixture, la saison 2026 vient des b-decks de src/lib/saisons/__fixtures__.
+test("en bas de l'accueil, le résumé de la saison cite sa source et mène au bilan", async ({ page }) => {
+  await page.goto("/");
+  const resume = page.getByRole("link", { name: "Saison 2026 : 3 tempêtes nommées, dont 1 ouragan" }).filter({ visible: true });
+  await expect(resume).toBeVisible();
+  await expect(
+    page.getByText("Source : « best tracks » provisoires du National Hurricane Center (NHC), mis à jour le 22 octobre 2026 à 20 h 36 UTC.").filter({ visible: true }),
+  ).toBeVisible();
+  expect((await resume.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await resume.click();
+  await expect(page).toHaveURL("/fr/saisons");
+  await expect(page.getByRole("heading", { level: 1, name: "Saisons cycloniques" })).toBeVisible();
+});

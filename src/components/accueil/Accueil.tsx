@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { CompteChecklist } from "@/components/checklist/Checklist";
 import { ListeChangements } from "@/components/fil/ListeChangements";
 import { Lien } from "@/components/langue/Lien";
@@ -33,8 +34,9 @@ export type EtatGestes = Pick<NonNullable<CompteChecklist>, "coches" | "masques"
  * « Rien à signaler » vient une seule fois, après les îles.
  * US-27 (#200) : les îles sont classées par gravité (échelle Siklon) ; seule la plus grave garde ce
  * groupe, les autres suivent sous « Vos autres îles » en lignes compactes (décisions du 2026-12-15).
+ * US-18, livraison 3 (décision du 2026-12-16) : en dernier, le résumé de la saison, jamais sur l'écran d'action.
  */
-export function Accueil({ iles, compte, gestes, flux, positions, changements, maintenant, langue }: {
+export function Accueil({ iles, compte, gestes, flux, positions, changements, maintenant, saison, langue }: {
   iles: { ile: Ile; alerte: AlerteIle }[];
   compte: boolean;
   /** Gestes de l'utilisateur connecté, lus seulement pour l'écran d'action ; null sinon. */
@@ -45,6 +47,8 @@ export function Accueil({ iles, compte, gestes, flux, positions, changements, ma
   /** Changements d'alerte des îles affichées, du plus récent au plus ancien ; null si l'historique est illisible. */
   changements?: Changement[] | null;
   maintenant: Date;
+  /** Résumé de la saison (US-18), chargé à part pour ne jamais retarder la consigne. */
+  saison?: ReactNode;
   langue: Langue;
 }) {
   const textes = ACCUEIL[langue];
@@ -121,6 +125,7 @@ export function Accueil({ iles, compte, gestes, flux, positions, changements, ma
           {textes.carte}
         </Lien>
       )}
+      {!action && saison}
     </>
   );
 }

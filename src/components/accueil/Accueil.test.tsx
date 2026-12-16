@@ -437,3 +437,30 @@ describe("Accueil : plusieurs îles classées par gravité (US-27)", () => {
     expect(within(autresIles).getByRole("link", { name: /Martinique/ })).toHaveAttribute("href", "/en/iles/martinique");
   });
 });
+
+describe("Accueil : résumé de la saison (US-18, livraison 3)", () => {
+  const resume = <p>Saison 2026 : 13 tempêtes nommées, dont 6 ouragans</p>;
+
+  it("sans système actif : en dernier, après « Rien à signaler »", () => {
+    const { container } = render(
+      <Accueil iles={[{ ile: guadeloupe, alerte: orange }]} compte={false} gestes={null} flux={calme} positions={{}} maintenant={maintenant} saison={resume} langue="fr" />,
+    );
+    expect(container.lastElementChild).toHaveTextContent("Saison 2026 : 13 tempêtes nommées, dont 6 ouragans");
+  });
+
+  it("avec un système actif ou sans île : en dernier aussi", () => {
+    const { container, rerender } = render(
+      <Accueil iles={[{ ile: guadeloupe, alerte: orange }]} compte={false} gestes={null} flux={actif} positions={{}} maintenant={maintenant} saison={resume} langue="fr" />,
+    );
+    expect(container.lastElementChild).toHaveTextContent("Saison 2026");
+    rerender(<Accueil iles={[]} compte={false} gestes={null} flux={calme} positions={{}} maintenant={maintenant} saison={resume} langue="fr" />);
+    expect(container.lastElementChild).toHaveTextContent("Saison 2026");
+  });
+
+  it("jamais sur l'écran d'action (rouge ou violet)", () => {
+    render(
+      <Accueil iles={[{ ile: guadeloupe, alerte: rouge }]} compte={false} gestes={null} flux={actif} positions={{}} maintenant={maintenant} saison={resume} langue="fr" />,
+    );
+    expect(screen.queryByText(/Saison 2026/)).toBeNull();
+  });
+});
