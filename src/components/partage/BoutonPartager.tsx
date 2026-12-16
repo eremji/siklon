@@ -13,7 +13,19 @@ type Retour = { etat: "aucun" } | { etat: "copie" } | { etat: "copieImpossible";
 
 const estAnnulation = (erreur: unknown) => erreur instanceof DOMException && erreur.name === "AbortError";
 
-export function BoutonPartager({ chemin, contenu }: { chemin: string; contenu: () => ContenuPartage }) {
+/**
+ * `forme="rond"` (fiche d'un système, #206) : cercle de 52 px à côté de « Avis complet (NHC) », comme le
+ * prototype G ; le texte du bouton devient son nom accessible.
+ */
+export function BoutonPartager({
+  chemin,
+  contenu,
+  forme = "pilule",
+}: {
+  chemin: string;
+  contenu: () => ContenuPartage;
+  forme?: "pilule" | "rond";
+}) {
   const textes = PARTAGE[useLangue()];
   const [retour, setRetour] = useState<Retour>({ etat: "aucun" });
 
@@ -47,7 +59,12 @@ export function BoutonPartager({ chemin, contenu }: { chemin: string; contenu: (
       <button
         type="button"
         onClick={partager}
-        className="flex min-h-13 items-center justify-center gap-2.5 rounded-full bg-accent px-6 text-lg font-bold text-on-accent"
+        aria-label={forme === "rond" ? textes.bouton : undefined}
+        className={
+          forme === "rond"
+            ? "flex size-13 shrink-0 items-center justify-center rounded-full border-2 border-foreground text-foreground"
+            : "flex min-h-13 items-center justify-center gap-2.5 rounded-full bg-accent px-6 text-lg font-bold text-on-accent"
+        }
       >
         <svg
           aria-hidden="true"
@@ -62,7 +79,7 @@ export function BoutonPartager({ chemin, contenu }: { chemin: string; contenu: (
           <path d="M12 3v12M7 8l5-5 5 5" />
           <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />
         </svg>
-        {textes.bouton}
+        {forme === "pilule" && textes.bouton}
       </button>
       {/* Zone annoncée par les lecteurs d'écran : présente dès l'affichage, remplie après le clic. */}
       <div

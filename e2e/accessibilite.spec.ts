@@ -28,8 +28,8 @@ async function fixtureNhc(context: BrowserContext, baseURL: string | undefined, 
 }
 
 /** Carte dessinée et crédits reçus : le bouton d'attribution est affiché. */
-async function carteAvecCredits(page: Page) {
-  const carte = page.getByRole("region", { name: "Carte des systèmes actifs" }).locator(".maplibregl-map");
+async function carteAvecCredits(page: Page, region = "Carte des systèmes actifs") {
+  const carte = page.getByRole("region", { name: region }).locator(".maplibregl-map");
   // Sans carte graphique, Chromium de test met plusieurs secondes à dessiner la carte (#53).
   await expect(carte).toHaveAttribute("aria-busy", "false", { timeout: 15_000 });
   const bouton = carte.locator(".maplibregl-ctrl-attrib-button");
@@ -214,10 +214,12 @@ test("la page d'une île se parcourt au clavier", async ({ page }) => {
   await parcourirAuClavier(page);
 });
 
-test("la fiche d'un système se parcourt au clavier", async ({ page }) => {
+test("la fiche d'un système se parcourt au clavier, carte et crédits compris", async ({ page }) => {
   await page.goto("/fr/systemes/al112026");
   await expect(page.getByRole("heading", { level: 1, name: "Kyle" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Partager" })).toBeVisible();
+  // #206 : la fiche a sa carte, dont les commandes s'ajoutent au parcours une fois chargée.
+  await carteAvecCredits(page, "Carte de Kyle");
 
   await parcourirAuClavier(page);
 });
@@ -517,6 +519,8 @@ const PHRASES_SECONDAIRES = [
   // US-25 : la petite ligne qui garde l'heure et la distance exactes du passage au plus près.
   /^Au plus près : /,
   /^(Historique lu|Avis n°|Trajectoire et cône)/,
+  // Fiche d'un système en G (#206) : l'avis NHC, son heure et son ancienneté sous le titre.
+  /^Avis NHC n° \d+ · /,
   /cyclones? passés? à moins de \d+ km/,
   /^Saison officielle :/,
   /Veilleuse : noir pur/,

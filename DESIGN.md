@@ -285,6 +285,22 @@ Le prototype G n'a pas d'écran d'historique : ces pages reprennent son vocabula
 - **Saison à risque** : barres à l'encre `--text` ; la saison officielle a un fond `--soft` et,
   pour le 3:1, un filet `--text-2` de 4 px sous ses mois, repris dans la légende.
 
+## Fiche d'un système (#206)
+D'après le prototype G, aucune fonction ne change :
+- **Retour** vers la carte (`LienRetour`), puis le **nom** en titre de 40 px, sa catégorie en gras
+  à côté, et dessous, en `--text-2` 14 px avec une horloge, l'avis NHC, son heure et son ancienneté
+  (« Avis NHC n° 14 · 10 septembre à 11 h 00 · il y a 2 h »).
+- **Carte** du système seul (`CarteSystemes` en mode fiche, 192 px de haut), avec sa trajectoire et
+  son cône. La pastille de chaque système porte un liseré `--map-sea` de 2 px : son contour rouge ou
+  Lagon n'a que 1,0 à 1,5:1 sur les terres (3:1 en clair et en Veilleuse). Le cône et la trajectoire
+  gardent leur halo `--surface`.
+- **Quatre chiffres** en lignes de 44 px séparées par un filet `--soft` : libellé `--text-2` à
+  gauche, valeur en gras à droite ; le déplacement a une flèche tournée vers sa direction.
+- Puis « Pour vos îles » (US-27), la chronologie des alertes (US-09) et les valeurs d'origine du NHC.
+- **Actions** : « Avis complet (NHC) », pilule de 52 px à l'encre (`--text` sur `--bg` inversés),
+  et « Partager », rond de 52 px au contour `--text` (nom accessible « Partager cette alerte »).
+- La source datée de l'avis termine la fiche.
+
 ## Accessibilité
 - Vrais éléments interactifs (`button`, `a`, `input` avec `label`),
   `aria-label` sur les boutons à icône seule, `aria-pressed` sur les

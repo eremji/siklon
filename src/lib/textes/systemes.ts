@@ -40,6 +40,9 @@ export const SYSTEMES = traductions(
       credits: "Afficher ou masquer les crédits de la carte",
       signaler: "Signaler une erreur sur la carte",
       echec: "La carte interactive n'a pas pu s'afficher : voici une carte simplifiée. La liste des systèmes reste à jour ci-dessous.",
+      // Fiche d'un système (#206) : une seule trajectoire, et pas de liste sous la carte.
+      echecFiche: "La carte interactive n'a pas pu s'afficher : voici une carte simplifiée.",
+      regionSysteme: (nom: string) => `Carte de ${nom}`,
       econome: "Connexion lente ou économiseur de données : voici une carte simplifiée, plus légère.",
       simplifiee: "Carte simplifiée des systèmes actifs",
       choixIle: "Centrer la carte sur une île",
@@ -75,8 +78,17 @@ export const SYSTEMES = traductions(
       noeuds: (kt: number, mph: number) => `${kt} nœuds (${mph} mph)`,
       conversion:
         "Siklon convertit ces valeurs en unités métriques ; les vents sont arrondis à 5 km/h près, comme dans les avis du NHC.",
-      lireAvis: (numero: string) => `Lire l'avis n° ${numero} sur le site du NHC (en anglais)`,
-      lireAvisTous: "Lire les avis sur le site du NHC (en anglais)",
+      // Refonte G (#206) : heure de l'avis et son ancienneté sous le titre, action « Avis complet (NHC) ».
+      avisNhc: (numero: string, heure: string, anciennete: string) => `Avis NHC n° ${numero} · ${heure} · ${anciennete}`,
+      anciennete: (minutes: number) =>
+        minutes < 60
+          ? "il y a moins d'une heure"
+          : minutes < 48 * 60
+            ? `il y a ${Math.floor(minutes / 60)} h`
+            : `il y a ${Math.floor(minutes / (24 * 60))} jours`,
+      avisComplet: "Avis complet (NHC)",
+      // Ajouté au nom accessible de « Avis complet (NHC) » : quel avis, et dans quelle langue.
+      avisCompletDetail: (numero: string | null) => (numero ? `, avis n° ${numero}, en anglais` : ", en anglais"),
     },
   },
   {
@@ -111,6 +123,8 @@ export const SYSTEMES = traductions(
       credits: "Show or hide map credits",
       signaler: "Report an error on the map",
       echec: "The interactive map could not be displayed, so here is a simplified map. The list of systems below is still up to date.",
+      echecFiche: "The interactive map could not be displayed, so here is a simplified map.",
+      regionSysteme: (nom: string) => `Map of ${nom}`,
       econome: "Slow connection or data saver: here is a lighter, simplified map.",
       simplifiee: "Simplified map of active systems",
       choixIle: "Center the map on an island",
@@ -145,8 +159,15 @@ export const SYSTEMES = traductions(
       noeuds: (kt: number, mph: number) => `${kt} knots (${mph} mph)`,
       conversion:
         "Siklon converts these values to metric units; winds are rounded to the nearest 5 km/h, as in NHC advisories.",
-      lireAvis: (numero: string) => `Read advisory ${numero} on the NHC website`,
-      lireAvisTous: "Read the advisories on the NHC website",
+      avisNhc: (numero: string, heure: string, anciennete: string) => `NHC advisory ${numero} · ${heure} · ${anciennete}`,
+      anciennete: (minutes: number) =>
+        minutes < 60
+          ? "less than an hour ago"
+          : minutes < 48 * 60
+            ? `${Math.floor(minutes / 60)} h ago`
+            : `${Math.floor(minutes / (24 * 60))} days ago`,
+      avisComplet: "Full advisory (NHC)",
+      avisCompletDetail: (numero: string | null) => (numero ? `, advisory ${numero}` : ""),
     },
   },
 );
