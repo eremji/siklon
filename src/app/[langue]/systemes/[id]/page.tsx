@@ -6,9 +6,12 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { ChronologieDuSysteme } from "@/components/systemes/ChronologieDuSysteme";
 import { FicheSystemeActif } from "@/components/systemes/FicheSystemeActif";
+import { PourVosIlesDuSysteme } from "@/components/systemes/PourVosIlesDuSysteme";
+import { PartageSysteme } from "@/components/partage/PartageSysteme";
 import { langueDeLaPage } from "@/lib/langueDeLaPage";
 import { estIdSysteme } from "@/lib/nhc/identifiant";
 import { fluxNhc } from "@/lib/nhc/lecture";
+import type { SystemeActif } from "@/lib/nhc/systemes";
 import { COOKIE_FIXTURE, fixtureDemandee } from "@/lib/nhc/source";
 import { MentionOfficielle } from "@/components/MentionOfficielle";
 import { CHRONOLOGIE } from "@/lib/textes/chronologie";
@@ -47,5 +50,11 @@ async function Fiche({ params }: Pick<PageProps<"/[langue]/systemes/[id]">, "par
       <ChronologieDuSysteme langue={langue} id={id} />
     </Suspense>
   );
-  return <FicheSystemeActif langue={langue} flux={flux} id={id} chronologie={chronologie} />;
+  // US-27 : « Pour vos îles » lit les îles suivies du compte ; en attendant, le bouton de partage seul.
+  const pourVosIles = (systeme: SystemeActif, nhcAncien: string | null) => (
+    <Suspense fallback={<PartageSysteme systeme={systeme} nhcAncien={nhcAncien} />}>
+      <PourVosIlesDuSysteme langue={langue} systeme={systeme} nhcAncien={nhcAncien} />
+    </Suspense>
+  );
+  return <FicheSystemeActif langue={langue} flux={flux} id={id} chronologie={chronologie} pourVosIles={pourVosIles} />;
 }
