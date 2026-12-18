@@ -1,8 +1,9 @@
 // Importe les arrêtés de catastrophe naturelle des communes des Antilles françaises (US-20) :
 //   npm run import:catnat -- <chemin>/catnat_gaspar_AAAA-MM-JJ.csv
 // Le fichier vient de l'archive gaspar.zip de Géorisques (base GASPAR, Licence Ouverte 2.0), extraite avec unzip.
-// La date du nom de fichier est citée comme millésime. À relancer à chaque nouvelle version de la base, et après
-// chaque import HURDAT2 : les arrêtés sont rapprochés des trajectoires en base (table catnat_cyclones).
+// La date du nom de fichier est citée comme millésime. À relancer à chaque nouvelle version de la base : les arrêtés
+// sont rapprochés des trajectoires en base (table catnat_cyclones). L'import HURDAT2 refait ce rapprochement avec
+// les arrêtés déjà en base (US-34) : inutile de relancer celui-ci après lui.
 // La connexion vient de DATABASE_URL, comme pour l'import HURDAT2. Tout ou rien, en une transaction.
 import { readFileSync } from "node:fs";
 import { basename } from "node:path";

@@ -1,8 +1,9 @@
 // Accès aux arrêtés de catastrophe naturelle en base (US-20). Requêtes paramétrées uniquement.
 // Les dates restent des chaînes AAAA-MM-JJ (to_char) : converties en Date, elles changeraient de jour selon le fuseau.
 import type { ArreteCatnat } from "../catnat/parseur";
-import type { LienCatnat, PeriodeLocale } from "../catnat/rapprochement";
+import { type LienCatnat, liensCyclones, type PeriodeLocale } from "../catnat/rapprochement";
 import { millesimeFichier } from "../catnat/parseur";
+import type { TempeteHurdat2 } from "../hurdat2/parseur";
 import type { Executeur } from "./historique";
 
 export interface ImportCatnat {
@@ -105,7 +106,6 @@ export async function remplacerArretes(db: Executeur, { fichier, arretes, liens 
   await db.query("begin");
   try {
     await db.query("delete from public.catnat_arretes");
-    await db.query("delete from public.catnat_cyclones");
     await db.query(
       `insert into public.catnat_arretes
          (id_gaspar, code_commune, commune, ile_slug, type, date_debut, date_fin, date_signature, date_publication_jo)
@@ -123,11 +123,7 @@ export async function remplacerArretes(db: Executeur, { fichier, arretes, liens 
         colonne("datePublicationJo"),
       ],
     );
-    await db.query(
-      `insert into public.catnat_cyclones (ile_slug, tempete_id, id_gaspar)
-       select * from unnest($1::text[], $2::text[], $3::text[])`,
-      [liens.map((l) => l.ileSlug), liens.map((l) => l.tempeteId), liens.map((l) => l.idGaspar)],
-    );
+    await ecrireLiens(db, liens);
     await db.query(
       `insert into public.catnat_imports (fichier, millesime, iles, premier_evenement, nb_arretes)
        values ($1, $2, $3, $4, $5)`,
@@ -138,4 +134,33 @@ export async function remplacerArretes(db: Executeur, { fichier, arretes, liens 
     await db.query("rollback");
     throw erreur;
   }
+}
+
+/** Remplace tous les liens arrêtés-cyclones, dans la transaction de l'appelant. */
+async function ecrireLiens(db: Executeur, liens: readonly LienCatnat[]): Promise<void> {
+  await db.query("delete from public.catnat_cyclones");
+  await db.query(
+    `insert into public.catnat_cyclones (ile_slug, tempete_id, id_gaspar)
+     select * from unnest($1::text[], $2::text[], $3::text[])`,
+    [liens.map((l) => l.ileSlug), liens.map((l) => l.tempeteId), liens.map((l) => l.idGaspar)],
+  );
+}
+
+/**
+ * Rapproche les arrêtés déjà en base des cyclones donnés et remplace tous les liens (US-34) ; sans arrêté en base, la
+ * table des liens reste vide. À appeler dans la transaction de l'import HURDAT2, qui fournit les cyclones.
+ */
+export async function recalculerLiensCatnat(
+  db: Executeur,
+  tempetes: readonly Pick<TempeteHurdat2, "id" | "points">[],
+): Promise<LienCatnat[]> {
+  // Une ligne par commune : seuls l'arrêté, l'île et les dates de l'événement comptent pour le rapprochement.
+  const { rows } = await db.query(
+    `select distinct id_gaspar as "idGaspar", ile_slug as "ileSlug", ${jour("date_debut", "dateDebut")},
+            ${jour("date_fin", "dateFin")}
+       from public.catnat_arretes`,
+  );
+  const liens = liensCyclones(tempetes, rows as Pick<ArreteCatnat, "idGaspar" | "ileSlug" | "dateDebut" | "dateFin">[]);
+  await ecrireLiens(db, liens);
+  return liens;
 }

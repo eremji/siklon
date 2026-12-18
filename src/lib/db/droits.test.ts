@@ -4,6 +4,8 @@
 import type { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { baseMigree } from "../test/poolPglite";
+import { remplacerArretes } from "./catnat";
+import { remplacerHistorique } from "./historique";
 
 // Démarrer PGlite et appliquer les migrations prend plusieurs secondes quand les fichiers tournent en parallèle.
 const DEMARRAGE_PGLITE_MS = 30_000;
@@ -139,6 +141,68 @@ describe("droits des rôles de l'API Supabase", () => {
     it.each(["anon", "authenticated", "siklon_import"])("%s n'y accède pas", async (role) => {
       await expect(enTantQue(role, () => db.query("select 1 from public.historique_alertes"))).rejects.toThrow(
         /permission denied/,
+      );
+    });
+  });
+
+  describe("liens arrêtés-cyclones recalculés à l'import HURDAT2 (US-34)", () => {
+    // Droits de siklon_import sur les tables des arrêtés et de leurs liens aux cyclones.
+    const DROITS_IMPORT_CATNAT = `
+      select c.relname as "table", a.privilege_type as droit
+        from pg_class c join pg_namespace n on n.oid = c.relnamespace, aclexplode(c.relacl) a
+        join pg_roles r on r.oid = a.grantee
+       where n.nspname = 'public' and c.relname in ('catnat_arretes', 'catnat_cyclones') and r.rolname = 'siklon_import'
+       order by 1, 2
+    `;
+
+    it("siklon_import remplace l'historique et recalcule les liens", async () => {
+      await enTantQue("siklon_import", async () => {
+        await remplacerArretes(db, {
+          fichier: "catnat_gaspar_2026-11-02.csv",
+          arretes: [
+            {
+              idGaspar: "INTE8900001A",
+              codeCommune: "97120",
+              commune: "Pointe-à-Pitre",
+              ileSlug: "guadeloupe",
+              type: "VCY",
+              dateDebut: "1989-09-17",
+              dateFin: "1989-09-18",
+              dateSignature: "1989-10-05",
+              datePublicationJo: "1989-10-07",
+            },
+          ],
+          liens: [],
+        });
+        await remplacerHistorique(db, {
+          fichier: "hurdat2-1851-2024-040425.txt",
+          sha256: "a".repeat(64),
+          versionNhc: "2025-04-04",
+          tempetes: [
+            {
+              id: "AL111989",
+              bassin: "AL",
+              numero: 11,
+              annee: 1989,
+              nom: "HUGO",
+              points: [
+                { horodatage: new Date("1989-09-17T06:00Z"), identifiant: "L", statut: "HU", lat: 16.2, lon: -61.5, ventKt: 120, pressionMb: 941 },
+              ],
+            },
+          ],
+          passages: [],
+        });
+      });
+      expect((await db.query("select ile_slug, tempete_id, id_gaspar from public.catnat_cyclones")).rows).toEqual([
+        { ile_slug: "guadeloupe", tempete_id: "AL111989", id_gaspar: "INTE8900001A" },
+      ]);
+    });
+
+    it("sans droit en plus : lire, ajouter et supprimer, jamais modifier", async () => {
+      expect((await db.query(DROITS_IMPORT_CATNAT)).rows).toEqual(
+        ["catnat_arretes", "catnat_cyclones"].flatMap((table) =>
+          ["DELETE", "INSERT", "SELECT"].map((droit) => ({ table, droit })),
+        ),
       );
     });
   });

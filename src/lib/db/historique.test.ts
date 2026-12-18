@@ -4,9 +4,12 @@ import { PGlite } from "@electric-sql/pglite";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import type { ArreteCatnat } from "../catnat/parseur";
 import type { PassageIle } from "../hurdat2/passages";
 import type { TempeteHurdat2 } from "../hurdat2/parseur";
+import { remplacerArretes } from "./catnat";
 import {
+  type Executeur,
   type ImportHistorique,
   lireDernierImport,
   lirePassages,
@@ -183,6 +186,82 @@ describe("remplacerHistorique", () => {
     await expect(remplacerHistorique(db, invalide)).rejects.toThrow();
     expect(await lirePassages(db, { ileSlug: "guadeloupe" })).toHaveLength(3);
     expect((await lireDernierImport(db))?.versionNhc).toBe("2025-04-04");
+  });
+});
+
+describe("liens arrêtés-cyclones recalculés à l'import (US-34)", () => {
+  // HUGO 1989 et MARIA 2017 passent le 1er septembre (UTC) près de la Guadeloupe et de la Martinique.
+  const arrete = (idGaspar: string, ileSlug: string, dateDebut: string, dateFin: string): ArreteCatnat => ({
+    idGaspar,
+    codeCommune: ileSlug === "guadeloupe" ? "97120" : "97209",
+    commune: ileSlug === "guadeloupe" ? "Pointe-à-Pitre" : "Fort-de-France",
+    ileSlug,
+    type: "VCY",
+    dateDebut,
+    dateFin,
+    dateSignature: "2018-01-10",
+    datePublicationJo: "2018-01-12",
+  });
+  const hugo = arrete("INTE8900001A", "guadeloupe", "1989-09-01", "1989-09-02");
+  const horsPassage = arrete("INTE8900002A", "guadeloupe", "1989-06-10", "1989-06-11");
+  const maria = arrete("INTE1700003A", "martinique", "2017-08-30", "2017-08-31");
+  const perime = { ileSlug: "guadeloupe", tempeteId: "AL011990", idGaspar: "INTE8900002A" };
+
+  const liens = async () =>
+    (
+      await db.query(
+        `select ile_slug as "ileSlug", tempete_id as "tempeteId", id_gaspar as "idGaspar"
+           from public.catnat_cyclones order by ile_slug, tempete_id, id_gaspar`,
+      )
+    ).rows;
+
+  beforeEach(async () => {
+    await db.exec("truncate public.catnat_imports, public.catnat_arretes, public.catnat_cyclones");
+    await remplacerArretes(db, {
+      fichier: "catnat_gaspar_2026-11-02.csv",
+      arretes: [hugo, horsPassage, maria],
+      liens: [perime],
+    });
+  });
+
+  it("recalcule les liens à partir des arrêtés en base, sans fichier GASPAR", async () => {
+    await remplacerHistorique(db, donnees("2026-04-10"));
+    expect(await liens()).toEqual([
+      { ileSlug: "guadeloupe", tempeteId: "AL111989", idGaspar: "INTE8900001A" },
+      { ileSlug: "martinique", tempeteId: "AL152017", idGaspar: "INTE1700003A" },
+    ]);
+  });
+
+  it("garde les arrêtés eux-mêmes", async () => {
+    await remplacerHistorique(db, donnees("2026-04-10"));
+    const { rows } = await db.query("select count(*)::int as n from public.catnat_arretes");
+    expect(rows).toEqual([{ n: 3 }]);
+  });
+
+  it("sans arrêté en base, réussit et laisse la table des liens vide", async () => {
+    await db.exec("truncate public.catnat_imports, public.catnat_arretes, public.catnat_cyclones");
+    await remplacerHistorique(db, donnees("2026-04-10"));
+    expect(await liens()).toEqual([]);
+    expect((await lireDernierImport(db))?.versionNhc).toBe("2026-04-10");
+  });
+
+  it("garde les anciens liens si l'import de l'historique échoue", async () => {
+    const invalide = donnees("2026-04-10");
+    invalide.passages.push(passage("AL000000", "guadeloupe", 2020, 1));
+    await expect(remplacerHistorique(db, invalide)).rejects.toThrow();
+    expect(await liens()).toEqual([perime]);
+  });
+
+  it("garde l'ancien historique si l'écriture des liens échoue", async () => {
+    const refuseLesLiens: Executeur = {
+      query: (texte, params) =>
+        texte.includes("insert into public.catnat_cyclones")
+          ? Promise.reject(new Error("écriture refusée"))
+          : db.query(texte, params),
+    };
+    await expect(remplacerHistorique(refuseLesLiens, donnees("2026-04-10"))).rejects.toThrow("écriture refusée");
+    expect((await lireDernierImport(db))?.versionNhc).toBe("2025-04-04");
+    expect(await liens()).toEqual([perime]);
   });
 });
 
