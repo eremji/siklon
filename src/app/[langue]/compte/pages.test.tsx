@@ -190,6 +190,11 @@ describe("pages du compte en G (#206)", () => {
     for (const formulaire of container.querySelectorAll("form")) expect(formulaire).not.toHaveClass("bg-surface");
   });
 
+  it("la page Compte : titre d'écran G", async () => {
+    render(await Compte.default());
+    expect(screen.getByRole("heading", { level: 1, name: "Compte" })).toHaveClass("font-extrabold", "text-[32px]");
+  });
+
   it("la page Compte supprimé : titre G et action principale de 52 px", async () => {
     render(await Supprime.default());
     expect(screen.getByRole("heading", { level: 1 })).toHaveClass("font-extrabold");

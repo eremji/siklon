@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ContenuAlertes } from "@/components/alertes/ContenuAlertes";
+import { TitreEcran } from "@/components/ecran/TitreEcran";
 import { MentionOfficielle } from "@/components/MentionOfficielle";
 import { langueDeLaPage } from "@/lib/langueDeLaPage";
 import { FIL } from "@/lib/textes/fil";
@@ -16,8 +17,7 @@ export default async function Page({ searchParams }: PageProps<"/[langue]/alerte
   const { onglet } = FIL[langue];
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-8">
-      <h1 className="text-3xl font-bold">{onglet.titre}</h1>
-      <p className="text-base">{onglet.description}</p>
+      <TitreEcran intro={onglet.description}>{onglet.titre}</TitreEcran>
       <Suspense fallback={<p className="text-base text-muted">{onglet.chargement}</p>}>
         <ContenuAlertes langue={langue} recherche={searchParams} />
       </Suspense>

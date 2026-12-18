@@ -23,6 +23,12 @@ describe("page Alertes", () => {
     expect(screen.getByText(/Siklon ne remplace pas les consignes officielles/)).toBeInTheDocument();
   });
 
+  it("titre d'écran G, suivi de son introduction en texte secondaire (#206)", async () => {
+    render(await Page(props));
+    expect(screen.getByRole("heading", { level: 1 })).toHaveClass("font-extrabold", "text-[32px]");
+    expect(screen.getByText(/Ce qui a changé pour vos îles/)).toHaveClass("text-muted");
+  });
+
   it("titre d'onglet du navigateur", async () => {
     expect(await generateMetadata()).toMatchObject({ title: "Alertes · Siklon" });
   });

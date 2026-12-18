@@ -4,6 +4,7 @@ import { Lien } from "@/components/langue/Lien";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { TitreEcran } from "@/components/ecran/TitreEcran";
 import { MenaceIle } from "@/components/menace/MenaceIle";
 import { PartageIle } from "@/components/partage/PartageIle";
 import { EnTeteAlerteIle } from "@/components/vigilance/EnTeteAlerteIle";
@@ -77,7 +78,7 @@ async function ContenuIle({ params }: Pick<Props, "params">) {
 
   return (
     <>
-      <Suspense fallback={<h1 className="text-3xl font-bold">{nom}</h1>}>
+      <Suspense fallback={<TitreEcran>{nom}</TitreEcran>}>
         <EnTete ile={ile} langue={langue} />
       </Suspense>
       <nav aria-label={textes.autresInfos(nom)} className="flex flex-wrap gap-x-4">

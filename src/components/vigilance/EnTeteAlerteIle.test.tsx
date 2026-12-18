@@ -135,4 +135,11 @@ describe("EnTeteAlerteIle", () => {
     expect(screen.queryByRole("banner")).not.toBeInTheDocument();
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
   });
+
+  it("sans alerte : le nom de l'île seul, en titre d'écran G (#206)", () => {
+    render(<EnTeteAlerteIle ile={guadeloupe} alerte={vigilance("vert")} menaces={[]} langue="fr" />);
+
+    expect(screen.queryByRole("banner")).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Guadeloupe" })).toHaveClass("font-extrabold", "text-[32px]");
+  });
 });
