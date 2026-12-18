@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { EtatCompte } from "@/components/compte/EtatCompte";
 import { AlerteGoogle } from "@/components/compte/Formulaires";
+import { TitreEcran } from "@/components/ecran/TitreEcran";
 import { MentionOfficielle } from "@/components/MentionOfficielle";
 import { ChoixTheme } from "@/components/theme/ChoixTheme";
 import { connexionGoogleActive } from "@/lib/auth/configuration";
@@ -59,7 +60,7 @@ export default async function Page() {
   const textes = COMPTE[langue].pages.compte;
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-8">
-      <h1 className="text-3xl font-bold">{textes.titre}</h1>
+      <TitreEcran>{textes.titre}</TitreEcran>
       {/* Retour de Google en échec, par exemple en se reconnectant avant de supprimer son compte. */}
       <Suspense fallback={null}>
         <AlerteGoogle />

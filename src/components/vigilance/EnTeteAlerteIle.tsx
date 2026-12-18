@@ -1,3 +1,4 @@
+import { TitreEcran } from "@/components/ecran/TitreEcran";
 import { Lien } from "@/components/langue/Lien";
 import { vigilanceEnCours, alertesNhcEnCours } from "@/lib/ecranAccueil/alerteEnCours";
 import { type Ile, nomIle } from "@/lib/iles";
@@ -74,7 +75,7 @@ export function EnTeteAlerteIle({ ile, alerte, menaces, langue }: {
 }) {
   const nom = nomIle(ile, langue);
   const niveau = niveauEnCours(alerte, langue);
-  if (!niveau) return <h1 className="text-3xl font-bold">{nom}</h1>;
+  if (!niveau) return <TitreEcran>{nom}</TitreEcran>;
 
   const textes = ILES_TEXTES[langue].ile;
   const [prochaine] = menaces;
