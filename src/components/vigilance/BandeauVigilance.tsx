@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { CLASSE_TITRE_ECRAN } from "@/components/ecran/TitreEcran";
 import type { FichierVigilance } from "@/lib/iles";
 import type { Langue } from "@/lib/langues";
 import { formaterHeureAntilles } from "@/lib/nhc/fraicheur";
@@ -28,7 +29,7 @@ export function EnTeteIle({ nomIle, className = COULEURS_VIGILANCE.vert, titre: 
 }) {
   return (
     <header className={`flex flex-col gap-2 rounded-3xl p-6 ${className}`}>
-      <Titre className="text-3xl font-bold">{nomIle}</Titre>
+      <Titre className={CLASSE_TITRE_ECRAN}>{nomIle}</Titre>
       {children}
     </header>
   );
