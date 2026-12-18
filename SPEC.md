@@ -479,9 +479,11 @@ faire valoir mes droits auprès de mon assureur.
   les îles non françaises.
 - Un script importe les arrêtés dans Postgres
   (`npm run import:catnat -- <chemin>/catnat_gaspar_AAAA-MM-JJ.csv`), à
-  relancer à chaque nouvelle version de la base et après chaque import
-  HURDAT2 (une fois par an) : il calcule aussi le rapprochement des arrêtés
-  et des cyclones (table `catnat_cyclones`).
+  relancer à chaque nouvelle version de la base : il calcule aussi le
+  rapprochement des arrêtés et des cyclones (table `catnat_cyclones`).
+  L'import HURDAT2 (une fois par an) refait ce rapprochement avec les
+  arrêtés déjà en base, dans sa transaction (US-34) : pas de second import
+  à relancer.
 
 ### US-21 : Partager une alerte
 En tant que visiteur, je veux partager en un geste la menace qui pèse sur
