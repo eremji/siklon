@@ -142,4 +142,10 @@ describe("EnTeteAlerteIle", () => {
     expect(screen.queryByRole("banner")).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1, name: "Guadeloupe" })).toHaveClass("font-extrabold", "text-[32px]");
   });
+
+  it("en alerte : le nom de l'île de l'en-tête coloré, en titre d'écran G (#206)", () => {
+    render(<EnTeteAlerteIle ile={guadeloupe} alerte={vigilance("orange")} menaces={[]} langue="fr" />);
+
+    expect(within(entete()).getByRole("heading", { level: 1, name: "Guadeloupe" })).toHaveClass("font-extrabold", "text-[32px]");
+  });
 });
