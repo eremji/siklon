@@ -47,6 +47,14 @@ async function nouvelUtilisateur() {
   return id;
 }
 
+// L'horloge de PGlite n'avance qu'à la milliseconde (Postgres : à la microseconde) : deux ajouts de suite
+// y reçoivent souvent le même `cree_le`, et l'identifiant aléatoire les départage alors.
+async function attendreHorlogeSuivante() {
+  const maintenant = async () => (await db.query<{ t: string }>("select current_timestamp::text as t")).rows[0].t;
+  const depart = await maintenant();
+  while ((await maintenant()) === depart);
+}
+
 describe("état de la checklist", () => {
   it("aucun élément n'est coché au départ", async () => {
     expect(await lireElementsCoches(db, utilisateur)).toEqual([]);
@@ -123,6 +131,7 @@ describe("éléments ajoutés par l'utilisateur", () => {
 
   it("ajoute des éléments, sans espaces autour, dans l'ordre d'ajout", async () => {
     await ajouterElementPerso(db, utilisateur, "  Croquettes du chien ");
+    await attendreHorlogeSuivante();
     await ajouterElementPerso(db, utilisateur, "Lunettes de rechange");
     expect(await lireElementsPerso(db, utilisateur)).toEqual([
       { id: expect.any(String), texte: "Croquettes du chien", coche: false },
