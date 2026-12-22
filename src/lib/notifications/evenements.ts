@@ -7,6 +7,7 @@ import type { Menace, Passage } from "@/lib/nhc/menace";
 import type { SystemeActif } from "@/lib/nhc/systemes";
 import type { CodeAlerte } from "@/lib/nhc/watches";
 import type { Niveau } from "@/lib/vigilance/niveaux";
+import type { PhenomeneVigilance } from "@/lib/vigilance/phenomenes";
 import type { EtatVigilance } from "@/lib/vigilance/vigilance";
 
 /** Niveau d'alerte d'une île : vigilance Météo-France, ou watch/warning NHC le plus grave. */
@@ -16,6 +17,8 @@ export interface ObservationNiveau {
   niveau: NiveauAlerte;
   /** Heure de mise à jour de la source (ISO 8601). */
   misAJour: string;
+  /** Phénomènes du bulletin Météo-France (US-30), cités par l'e-mail (US-35). */
+  phenomenes?: PhenomeneVigilance[];
 }
 
 export interface EvenementRayon {
@@ -36,6 +39,7 @@ export interface EvenementNiveau {
   precedent: NiveauAlerte;
   niveau: NiveauAlerte;
   misAJour: string;
+  phenomenes?: PhenomeneVigilance[];
 }
 
 export type Evenement = EvenementRayon | EvenementNiveau;
@@ -56,7 +60,7 @@ export function entreesRayon(ile: Ile, menaces: Menace<SystemeActif>[]): Eveneme
 }
 
 export function niveauVigilance(etat: EtatVigilance): ObservationNiveau | null {
-  return etat.etat === "ok" ? { niveau: etat.niveau, misAJour: etat.misAJour } : null;
+  return etat.etat === "ok" ? { niveau: etat.niveau, misAJour: etat.misAJour, phenomenes: etat.phenomenes } : null;
 }
 
 /** Les alertes arrivent triées de la plus grave à la moins grave (chargerAlertesNhc). */
@@ -89,5 +93,6 @@ export function changementNiveau(
     precedent: avant,
     niveau: actuel.niveau,
     misAJour: actuel.misAJour,
+    phenomenes: actuel.phenomenes,
   };
 }

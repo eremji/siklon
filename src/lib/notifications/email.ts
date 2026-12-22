@@ -6,39 +6,9 @@ import { QUOTA_EMAILS_JOUR, RESERVE_EMAILS_AUTH } from "../constantes";
 import type { Executeur } from "../db/historique";
 import { compterEmailsAlerteDuJour, reserverEnvoi } from "../db/notifications";
 import { QuotaEmailsError } from "../emails/brevo";
-import { bouton, discret, echapper, lien as lienEnLigne, pageEmail, paragraphe, titre as enTitre } from "../emails/gabarit";
-import type { ContenuEmail } from "../emails/messages";
 import type { ServiceEmails } from "../emails/types";
-import { chemin } from "../langues";
-import { COMMUN } from "../textes/commun";
-import { NOTIFICATIONS } from "../textes/notifications";
-import type { ContenuNotification } from "./textes";
+import { messageEmailAlerte } from "./messageEmail";
 import type { BilanEnvoi, Canal } from "./verification";
-
-/** E-mail d'alerte dans la langue du contenu, c'est-à-dire celle du compte (US-10). */
-export function messageEmailAlerte({ titre, corps, lien, source, langue }: ContenuNotification, base: string): ContenuEmail {
-  const textes = NOTIFICATIONS[langue].email;
-  const { mention } = COMMUN[langue];
-  const compte = `${base}${chemin(langue, "/compte")}`;
-  const texte = [
-    corps,
-    "",
-    textes.ligne(textes.source, `${source.nom} (${source.url})`),
-    textes.ligne(textes.fiche, lien),
-    "",
-    mention,
-    textes.ligne(textes.compte, compte),
-  ].join("\n");
-  const html = pageEmail(langue, [
-    enTitre(titre),
-    paragraphe(corps),
-    discret(`${echapper(textes.ligne(textes.source, ""))}${lienEnLigne(source.nom, source.url)}`),
-    bouton(textes.fiche, lien),
-    discret(echapper(mention)),
-    discret(lienEnLigne(textes.compte, compte)),
-  ]);
-  return { sujet: `${titre} · Siklon`, texte, html };
-}
 
 const RIEN: BilanEnvoi = { envoyes: 0, echecs: 0 };
 
@@ -53,11 +23,12 @@ export function canalEmail(
     service,
     base,
     plafond = QUOTA_EMAILS_JOUR - RESERVE_EMAILS_AUTH,
-  }: { service: ServiceEmails; base: string; plafond?: number },
+    maintenant = () => new Date(),
+  }: { service: ServiceEmails; base: string; plafond?: number; maintenant?: () => Date },
 ): Canal {
   let suspendu = false;
 
-  return async ({ destinataire, cle, contenu }) => {
+  return async ({ destinataire, cle, evenement }) => {
     if (!destinataire.alertesEmail || suspendu) return RIEN;
     if ((await compterEmailsAlerteDuJour(db)) >= plafond) {
       suspendu = true;
@@ -67,7 +38,8 @@ export function canalEmail(
     if (!(await reserverEnvoi(db, destinataire.id, cle, "email"))) return RIEN;
 
     try {
-      await service.envoyer({ a: destinataire.email, ...messageEmailAlerte(contenu, base) });
+      const message = messageEmailAlerte(evenement, { base, langue: destinataire.langue, maintenant: maintenant() });
+      await service.envoyer({ a: destinataire.email, ...message });
       return { envoyes: 1, echecs: 0 };
     } catch (erreur) {
       if (erreur instanceof QuotaEmailsError) {
