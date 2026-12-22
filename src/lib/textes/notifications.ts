@@ -1,4 +1,4 @@
-// Textes des alertes envoyées par web push et par e-mail (US-07), dans la langue du compte (US-10).
+// Textes des notifications push (US-07), dans la langue du compte (US-10) ; ceux des e-mails sont dans emailsAlerte.ts (US-35).
 // Libellés officiels comme sur la page Alerte : en anglais, la vigilance garde son terme d'origine
 // français ; le NHC, son terme seul. Ton G (#207, textes validés le 2026-12-15) : le fait d'abord,
 // « Estimation Siklon » en toutes lettres.
@@ -28,12 +28,6 @@ export const NOTIFICATIONS = traductions(
       finCorps: (heure: string) => `Plus aucune veille ni aucun avertissement du NHC pour l'île. Lu le ${heure}.`,
     },
     push: { source: (nom: string) => `Source : ${nom}.` },
-    email: {
-      ligne: (libelle: string, valeur: string) => `${libelle} : ${valeur}`,
-      source: "Source",
-      fiche: "Voir la fiche",
-      compte: "Gérer vos alertes",
-    },
   },
   {
     rayon: {
@@ -57,11 +51,5 @@ export const NOTIFICATIONS = traductions(
       finCorps: (heure: string) => `No NHC watch or warning remains in effect for the island. Read ${heure}.`,
     },
     push: { source: (nom: string) => `Source: ${nom}.` },
-    email: {
-      ligne: (libelle: string, valeur: string) => `${libelle}: ${valeur}`,
-      source: "Source",
-      fiche: "View details",
-      compte: "Manage your alerts",
-    },
   },
 );

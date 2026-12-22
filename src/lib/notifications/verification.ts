@@ -47,8 +47,13 @@ export interface BilanEnvoi {
   echecs: number;
 }
 
+/** Une alerte à envoyer : le contenu court du push, et l'événement dont l'e-mail tire le sien (US-35). */
+export interface Alerte extends AlertePush {
+  evenement: Evenement;
+}
+
 /** Un canal de notification : envoie une alerte à un destinataire, une seule fois par alerte. */
-export type Canal = (alerte: AlertePush) => Promise<BilanEnvoi>;
+export type Canal = (alerte: Alerte) => Promise<BilanEnvoi>;
 
 export interface BilanVerification {
   evenements: number;
@@ -281,7 +286,7 @@ export async function verifierAlertes(
         // Chaque canal à part : une panne de l'un n'empêche pas l'autre de prévenir.
         for (const envoyer of canaux) {
           try {
-            const resultat = await envoyer({ destinataire, cle: evenement.cle, contenu });
+            const resultat = await envoyer({ destinataire, cle: evenement.cle, contenu, evenement });
             bilan.envoyes += resultat.envoyes;
             bilan.echecs += resultat.echecs;
           } catch (erreur) {

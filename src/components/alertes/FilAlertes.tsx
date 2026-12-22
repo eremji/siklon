@@ -1,7 +1,7 @@
 import { ListeChangements } from "@/components/fil/ListeChangements";
 import { Lien } from "@/components/langue/Lien";
 import { type Changement, type FiltreFil, filtrerChangements } from "@/lib/fil/changements";
-import { type Ile, nomIle } from "@/lib/iles";
+import { type Ile, nomAvecArticle, nomIle } from "@/lib/iles";
 import type { Langue } from "@/lib/langues";
 import { libelleHeureAntilles } from "@/lib/nhc/fraicheur";
 import { FIL } from "@/lib/textes/fil";
@@ -47,7 +47,7 @@ export function FilAlertes({ iles, systemes, changements, filtre, langue, horsSu
       </div>
     );
   }
-  const avertissement = horsSuivi && <p className="text-base">{onglet.horsSuivi(horsSuivi.slug, nomIle(horsSuivi, langue))}</p>;
+  const avertissement = horsSuivi && <p className="text-base">{onglet.horsSuivi(nomAvecArticle(horsSuivi, langue))}</p>;
   if (changements === null || changements.length === 0) {
     return (
       <>

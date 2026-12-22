@@ -177,6 +177,19 @@ export function nomIle(ile: Ile, langue: Langue): string {
   return (langue === "en" && NOMS_ANGLAIS[ile.slug]?.ile) || ile.nom;
 }
 
+// Îles dont le nom prend un article (« la Martinique », « the Dominican Republic ») ; les autres n'en ont pas.
+const AVEC_ARTICLE: Readonly<Record<Langue, ReadonlySet<string>>> = {
+  fr: new Set(["guadeloupe", "martinique", "dominique", "barbade", "jamaique", "republique-dominicaine"]),
+  en: new Set(["republique-dominicaine"]),
+};
+const ARTICLE: Readonly<Record<Langue, string>> = { fr: "la", en: "the" };
+
+/** « la Martinique », « Saint-Martin » ; en anglais « Martinique », « the Dominican Republic ». */
+export function nomAvecArticle(ile: Ile, langue: Langue): string {
+  const nom = nomIle(ile, langue);
+  return AVEC_ARTICLE[langue].has(ile.slug) ? `${ARTICLE[langue]} ${nom}` : nom;
+}
+
 /** Nom de la ville de référence de l'île dans la langue de la page. */
 export function nomVille(ile: Ile, langue: Langue): string {
   return (langue === "en" && NOMS_ANGLAIS[ile.slug]?.ville) || ile.pointReference.nom;

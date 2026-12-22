@@ -69,6 +69,13 @@ describe("niveau observé", () => {
     });
   });
 
+  it("garde les phénomènes du bulletin, pour les citer dans l'e-mail (US-35)", () => {
+    const phenomenes = [{ phenomene: "vent" as const, niveau: "orange" as const, chronologie: [] }];
+    const observation = niveauVigilance({ etat: "ok", niveau: "orange", misAJour: "2026-09-10T16:00:00Z", phenomenes });
+
+    expect(changementNiveau(guadeloupe, "jaune", observation)).toMatchObject({ niveau: "orange", phenomenes });
+  });
+
   it("retient la veille ou l'avertissement NHC le plus grave, avec l'heure de son avis", () => {
     // chargerAlertesNhc trie déjà les alertes de la plus grave à la moins grave.
     const etat = { etat: "ok" as const, alertes: [alerte("HWR"), alerte("TWA")], luLe: "2026-09-10T15:10:00.000Z" };
