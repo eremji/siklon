@@ -18,6 +18,9 @@ async function choisir(page: Page, ile: string) {
   await page.getByRole("combobox", { name: "Île" }).filter({ visible: true }).selectOption({ label: ile });
   await page.getByRole("button", { name: "Afficher cette île" }).filter({ visible: true }).click();
   await expect(bloc(page, ile)).toBeVisible();
+  // Au réaffichage, Next remplace le <title>, rendu sous son propre Suspense : il peut arriver après le
+  // bloc, et une analyse axe faite entre-temps relève « document-title ».
+  await expect(page).toHaveTitle("Siklon");
 }
 
 test.beforeEach(async ({ page }) => {
