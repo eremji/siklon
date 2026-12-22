@@ -1,7 +1,9 @@
 // Accès à l'historique HURDAT2 en base. Requêtes paramétrées uniquement ($1, $2…) :
 // aucune valeur n'est jamais concaténée dans le SQL.
+import type { LienCatnat } from "../catnat/rapprochement";
 import type { Categorie, PassageIle } from "../hurdat2/passages";
 import type { PointHurdat2, TempeteHurdat2 } from "../hurdat2/parseur";
+import { recalculerLiensCatnat } from "./catnat";
 
 /** Ce dont ces fonctions ont besoin d'une connexion : un pool ou un client `pg`, ou PGlite. */
 export interface Executeur {
@@ -120,10 +122,11 @@ export async function lireDernierImport(db: Executeur): Promise<DernierImport | 
 }
 
 /**
- * Remplace tout l'historique en une transaction : en cas d'erreur, l'ancien reste en place.
- * Demande une connexion unique (client `pg` ou PGlite), pas un pool.
+ * Remplace tout l'historique et recalcule les liens des arrêtés de catastrophe naturelle en base aux cyclones (US-34),
+ * en une transaction : en cas d'erreur, l'ancien historique et les anciens liens restent en place.
+ * Demande une connexion unique (client `pg` ou PGlite), pas un pool. Renvoie les nouveaux liens.
  */
-export async function remplacerHistorique(db: Executeur, donnees: ImportHistorique): Promise<void> {
+export async function remplacerHistorique(db: Executeur, donnees: ImportHistorique): Promise<LienCatnat[]> {
   const points = donnees.tempetes.flatMap((t) => t.points.map((p, rang) => ({ ...p, tempeteId: t.id, rang })));
   await db.query("begin");
   try {
@@ -165,7 +168,9 @@ export async function remplacerHistorique(db: Executeur, donnees: ImportHistoriq
       "insert into public.hurdat2_imports (fichier, sha256, version_nhc, nb_tempetes) values ($1, $2, $3, $4)",
       [donnees.fichier, donnees.sha256, donnees.versionNhc, donnees.tempetes.length],
     );
+    const liens = await recalculerLiensCatnat(db, donnees.tempetes);
     await db.query("commit");
+    return liens;
   } catch (erreur) {
     await db.query("rollback");
     throw erreur;
