@@ -29,10 +29,18 @@ export const JETONS_CLAIR = {
 /** Thème Veilleuse (sombre, noir pur). */
 export const JETONS_SOMBRE = {
   bg: "#000000",
+  soft: "#262C2F",
   text: "#EEF0EC",
   "text-2": "#A3AAAD",
   header: "#121618",
+  "header-text": "#EEF0EC",
   /** Turquoise de la spirale sur l'icône (DESIGN.md, « Logo et icône »). */
   accent: "#5EC4C9",
   "on-accent": "#00282C",
+  // Les autres couleurs d'alerte sont celles du thème clair.
+  "vig-rouge": "#DC2626",
+  "vig-violet": "#9333EA",
+  "vig-gris": "#64748B",
+  "nhc-hwr": "#DB2777",
+  "nhc-twr": "#2563EB",
 } as const;

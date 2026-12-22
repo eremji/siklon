@@ -195,7 +195,29 @@ téléchargée, aucune image). Lien principal en bouton `--accent` / `--on-accen
 de 44 px ; source, mention et réglages en `--text-2`. Une règle
 `prefers-color-scheme: dark` passe en Veilleuse les clients qui la lisent ;
 les autres inversent eux-mêmes des couleurs restées lisibles. Le texte brut
-reste identique au HTML.
+porte les mêmes informations que le HTML.
+
+E-mails d'alerte (US-35), dans cet ordre :
+- **Sujet** : le fait principal (« Guadeloupe : vigilance orange,
+  préparez-vous », « Martinique : fin de la vigilance jaune »). L'aperçu,
+  masqué à l'ouverture, cite les phénomènes en cause ou le retour au vert,
+  puis l'heure.
+- **Bandeau de niveau** : tableau arrondi (20 px, marge intérieure 20 px)
+  aux couleurs de vigilance ou des watches/warnings ci-dessus, dans les
+  deux thèmes. Nom de l'île en gras, consigne en titre de 30 px (graisse
+  800), niveau en toutes lettres. Au retour au vert : « Pas de vigilance
+  particulière », libellé de Météo-France, sur `--header`. Une entrée dans
+  le rayon garde `--header` et écrit « Estimation Siklon » : jamais la
+  couleur ni la consigne d'un niveau officiel.
+- **Niveau précédent** : une phrase courte, une seule fois.
+- **Phénomènes en vigilance** : mêmes libellés et même tri que l'US-30, une
+  ligne par phénomène au moins jaune, filet `--soft`, pastille à droite
+  qui écrit le niveau. Sans icône : aucune image dans un e-mail.
+- **Source et heure** : chaque heure est suivie de son fuseau (« 16 h 42,
+  heure de la Guadeloupe »), et précédée de la date si elle n'est pas du
+  jour.
+- **Bouton** : il dit où il mène (« Voir quoi faire », « Voir la
+  Martinique », « Voir la fiche de Kyle »).
 
 ## Formes et espacements
 - Rayons : 12 / 16 / 20 / 24 px ; boutons et pastilles en pilule.

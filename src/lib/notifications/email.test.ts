@@ -5,20 +5,26 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type Destinataire, enregistrerAccordEmail, reserverEnvoi } from "../db/notifications";
 import { EnvoiEmailError, QuotaEmailsError } from "../emails/brevo";
 import type { EmailSortant, ServiceEmails } from "../emails/types";
+import { trouverIle } from "../iles";
 import { baseMigree } from "../test/poolPglite";
-import { canalEmail, messageEmailAlerte } from "./email";
-import type { ContenuNotification } from "./textes";
+import { canalEmail } from "./email";
+import type { Evenement } from "./evenements";
+import { messageEmailAlerte } from "./messageEmail";
+import { contenuNotification } from "./textes";
 
 const DEMARRAGE_PGLITE_MS = 30_000;
 const BASE = "https://siklon.exemple";
 
-const CONTENU: ContenuNotification = {
-  titre: "Haïti : Veille d'ouragan (Hurricane Watch)",
-  corps: "Le NHC a émis pour l'île une veille d'ouragan (Hurricane Watch) : conditions possibles. Avis du 10 septembre à 11 h.",
-  lien: `${BASE}/fr/iles/haiti/alerte`,
-  source: { nom: "NHC", url: "https://www.nhc.noaa.gov/" },
-  langue: "fr",
+const EVENEMENT: Evenement = {
+  type: "changement-niveau",
+  cle: "niveau:haiti:HWA:2026-09-10T15:00:00.000Z",
+  ile: trouverIle("haiti")!,
+  precedent: "aucune",
+  niveau: "HWA",
+  misAJour: "2026-09-10T15:00:00.000Z",
 };
+const MAINTENANT = new Date("2026-09-10T15:05:00.000Z");
+const CONTENU = contenuNotification(EVENEMENT, BASE, "fr");
 
 let db: PGlite;
 let numero = 0;
@@ -59,87 +65,40 @@ function serviceSimule(echec?: (message: EmailSortant) => Error | undefined) {
   return { service, envoyes };
 }
 
-describe("contenu de l'e-mail d'alerte", () => {
-  it("reprend le titre, le texte, la source officielle, le lien de la fiche, et dit où gérer ses alertes", () => {
-    const { sujet, texte, html } = messageEmailAlerte(CONTENU, BASE);
-
-    expect(sujet).toBe("Haïti : Veille d'ouragan (Hurricane Watch) · Siklon");
-    expect(texte).toBe(
-      [
-        CONTENU.corps,
-        "",
-        "Source : NHC (https://www.nhc.noaa.gov/)",
-        `Voir la fiche : ${CONTENU.lien}`,
-        "",
-        "Siklon ne remplace pas les consignes officielles. Suivez les autorités locales.",
-        `Gérer vos alertes : ${BASE}/fr/compte`,
-      ].join("\n"),
-    );
-    expect(html).toContain('<html lang="fr">');
-    expect(html).toContain('<meta name="color-scheme" content="light dark">');
-    expect(html).toMatch(/<h1 class="titre"[^>]*>Haïti : Veille d'ouragan \(Hurricane Watch\)<\/h1>/);
-    expect(html).toMatch(new RegExp(`<a class="bouton" href="${CONTENU.lien}"[^>]*>Voir la fiche</a>`));
-    expect(html).toMatch(new RegExp(`<a href="${BASE}/fr/compte"[^>]*>Gérer vos alertes</a>`));
-  });
-
-  it("écrit en anglais pour un compte en anglais", () => {
-    const contenu: ContenuNotification = {
-      titre: "Haiti: Hurricane Watch",
-      corps: "The NHC has issued a Hurricane Watch for the island: conditions possible.",
-      lien: `${BASE}/en/iles/haiti/alerte`,
-      source: { nom: "NHC", url: "https://www.nhc.noaa.gov/" },
-      langue: "en",
-    };
-    const { sujet, texte, html } = messageEmailAlerte(contenu, BASE);
-
-    expect(sujet).toBe("Haiti: Hurricane Watch · Siklon");
-    expect(texte).toBe(
-      [
-        contenu.corps,
-        "",
-        "Source: NHC (https://www.nhc.noaa.gov/)",
-        `View details: ${contenu.lien}`,
-        "",
-        "Siklon does not replace official instructions. Follow local authorities.",
-        `Manage your alerts: ${BASE}/en/compte`,
-      ].join("\n"),
-    );
-    expect(html).toContain('<html lang="en">');
-    expect(html).toMatch(/<p class="discret"[^>]*>Source: <a href="https:\/\/www\.nhc\.noaa\.gov\/"[^>]*>NHC<\/a><\/p>/);
-    expect(html).toMatch(new RegExp(`<a class="bouton" href="${contenu.lien}"[^>]*>View details</a>`));
-    expect(html).toMatch(new RegExp(`<a href="${BASE}/en/compte"[^>]*>Manage your alerts</a>`));
-  });
-
-  it("échappe le HTML du contenu", () => {
-    const { html } = messageEmailAlerte({ ...CONTENU, titre: "<b>Titre</b>", corps: "a < b & c" }, BASE);
-    expect(html).toContain("a &lt; b &amp; c");
-    expect(html).not.toContain("<b>Titre</b>");
-  });
-});
-
 describe("envoi d'une alerte par e-mail", () => {
   it("n'écrit pas à un utilisateur qui n'a pas donné son accord, et ne réserve rien", async () => {
     const sans = await destinataire({ accord: false });
     const { service, envoyes } = serviceSimule();
 
-    const bilan = await canalEmail(db, { service, base: BASE })({ destinataire: sans, cle: "rayon:haiti:al072026", contenu: CONTENU });
+    const bilan = await canalEmail(db, { service, base: BASE })({ destinataire: sans, cle: "rayon:haiti:al072026", contenu: CONTENU, evenement: EVENEMENT });
 
     expect(bilan).toEqual({ envoyes: 0, echecs: 0 });
     expect(envoyes).toEqual([]);
     expect(await reserverEnvoi(db, sans.id, "rayon:haiti:al072026", "email")).toBe(true);
   });
 
+  it("écrit dans la langue du compte (US-10)", async () => {
+    const avec: Destinataire = { ...(await destinataire()), langue: "en" };
+    const { service, envoyes } = serviceSimule();
+    const contenu = contenuNotification(EVENEMENT, BASE, "en");
+
+    await canalEmail(db, { service, base: BASE })({ destinataire: avec, cle: EVENEMENT.cle, contenu, evenement: EVENEMENT });
+
+    expect(envoyes[0].sujet).toBe("Haiti: Hurricane Watch, conditions possible");
+  });
+
   it("écrit une seule fois la même alerte à un utilisateur qui a donné son accord", async () => {
     const avec = await destinataire();
     const { service, envoyes } = serviceSimule();
-    const envoyer = canalEmail(db, { service, base: BASE });
-    const alerte = { destinataire: avec, cle: "rayon:haiti:al072026", contenu: CONTENU };
+    const envoyer = canalEmail(db, { service, base: BASE, maintenant: () => MAINTENANT });
+    const alerte = { destinataire: avec, cle: "rayon:haiti:al072026", contenu: CONTENU, evenement: EVENEMENT };
 
     expect(await envoyer(alerte)).toEqual({ envoyes: 1, echecs: 0 });
     expect(await envoyer(alerte)).toEqual({ envoyes: 0, echecs: 0 });
 
-    expect(envoyes.map((e) => e.a)).toEqual([avec.email]);
-    expect(envoyes[0].sujet).toBe(messageEmailAlerte(CONTENU, BASE).sujet);
+    expect(envoyes).toEqual([
+      { a: avec.email, ...messageEmailAlerte(EVENEMENT, { base: BASE, langue: "fr", maintenant: MAINTENANT }) },
+    ]);
   });
 
   it("au plafond quotidien, n'écrit plus et ne réserve rien, pour laisser la place aux e-mails de connexion", async () => {
@@ -148,7 +107,7 @@ describe("envoi d'une alerte par e-mail", () => {
     const journal = vi.spyOn(console, "warn").mockImplementation(() => {});
     const envoyer = canalEmail(db, { service, base: BASE, plafond: 2 });
 
-    for (const d of [a, b, c]) await envoyer({ destinataire: d, cle: "rayon:haiti:al072026", contenu: CONTENU });
+    for (const d of [a, b, c]) await envoyer({ destinataire: d, cle: "rayon:haiti:al072026", contenu: CONTENU, evenement: EVENEMENT });
 
     expect(envoyes.map((e) => e.a)).toEqual([a.email, b.email]);
     // Le jour suivant, cette alerte pourra encore partir.
@@ -164,8 +123,8 @@ describe("envoi d'une alerte par e-mail", () => {
     const journal = vi.spyOn(console, "error").mockImplementation(() => {});
     const envoyer = canalEmail(db, { service, base: BASE });
 
-    expect(await envoyer({ destinataire: a, cle: "rayon:cuba:al072026", contenu: CONTENU })).toEqual({ envoyes: 0, echecs: 1 });
-    expect(await envoyer({ destinataire: b, cle: "rayon:cuba:al072026", contenu: CONTENU })).toEqual({ envoyes: 0, echecs: 0 });
+    expect(await envoyer({ destinataire: a, cle: "rayon:cuba:al072026", contenu: CONTENU, evenement: EVENEMENT })).toEqual({ envoyes: 0, echecs: 1 });
+    expect(await envoyer({ destinataire: b, cle: "rayon:cuba:al072026", contenu: CONTENU, evenement: EVENEMENT })).toEqual({ envoyes: 0, echecs: 0 });
 
     expect(service.envoyer).toHaveBeenCalledOnce();
     expect(journal).toHaveBeenCalledWith("[alertes] Brevo signale le quota d'e-mails atteint : e-mails d'alerte suspendus pour ce passage");
@@ -179,8 +138,8 @@ describe("envoi d'une alerte par e-mail", () => {
     const journal = vi.spyOn(console, "error").mockImplementation(() => {});
     const envoyer = canalEmail(db, { service, base: BASE });
 
-    expect(await envoyer({ destinataire: a, cle: "rayon:cuba:al072026", contenu: CONTENU })).toEqual({ envoyes: 0, echecs: 1 });
-    expect(await envoyer({ destinataire: b, cle: "rayon:cuba:al072026", contenu: CONTENU })).toEqual({ envoyes: 1, echecs: 0 });
+    expect(await envoyer({ destinataire: a, cle: "rayon:cuba:al072026", contenu: CONTENU, evenement: EVENEMENT })).toEqual({ envoyes: 0, echecs: 1 });
+    expect(await envoyer({ destinataire: b, cle: "rayon:cuba:al072026", contenu: CONTENU, evenement: EVENEMENT })).toEqual({ envoyes: 1, echecs: 0 });
 
     expect(envoyes.map((e) => e.a)).toEqual([b.email]);
     expect(journal).toHaveBeenCalledWith("[alertes] échec d'un e-mail d'alerte (EnvoiEmailError)");

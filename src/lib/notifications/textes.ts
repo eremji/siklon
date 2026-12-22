@@ -1,5 +1,6 @@
-// Contenu d'une notification (US-07), commun à tous les canaux : titre, texte, lien vers la fiche
-// concernée et source officielle avec son heure de mise à jour. Rédigé dans la langue du compte (US-10).
+// Contenu court d'une notification push (US-07) : titre, texte, lien vers la fiche concernée et source
+// officielle avec son heure de mise à jour. Rédigé dans la langue du compte (US-10). L'e-mail a le sien
+// (messageEmail.ts, US-35).
 import { RADIUS_WATCH_KM } from "@/lib/constantes";
 import { nomIle } from "@/lib/iles";
 import { type Langue, chemin } from "@/lib/langues";
@@ -22,7 +23,7 @@ export interface ContenuNotification {
   langue: Langue;
 }
 
-const SITE_NHC = "https://www.nhc.noaa.gov/";
+export const SITE_NHC = "https://www.nhc.noaa.gov/";
 
 function minuscule(texte: string): string {
   return texte.charAt(0).toLowerCase() + texte.slice(1);
