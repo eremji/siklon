@@ -161,6 +161,10 @@ async function focusVisible(page: Page) {
  * L'ordre est aussi celui de la lecture à l'écran : aucun arrêt n'est au-dessus du précédent.
  */
 async function parcourirAuClavier(page: Page) {
+  // React ne met un bloc arrivé par le flux à sa place qu'après un court délai, parfois après
+  // l'événement « load » : relevée avant, la liste manque ce bloc, ou garde les nœuds du contenu de
+  // secours qu'il remplace. `template#B:…` marque l'emplacement d'un bloc encore en attente.
+  await expect(page.locator('template[id^="B:"]')).toHaveCount(0);
   const liste = await attendus(page);
   const atteints: string[] = [];
   const invisibles: string[] = [];
